@@ -1,0 +1,105 @@
+:root {
+  --renk-ana: #ef8022;
+  --renk-ana-koyu: #d46a10;
+  --renk-arka: #fdd18f;
+  --renk-arka-acik: #fbe8c4;
+  --renk-yazi: #111111;
+  --renk-yazi-soluk: #5c5c5c;
+  --renk-beyaz: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--renk-beyaz);
+  color: var(--renk-yazi);
+  line-height: 1.5;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+.bolum {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 50px 20px 0;
+}
+
+.bolum-baslik {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.bolum-baslik h2 {
+  font-size: 1.6rem;
+}
+
+.bolum-baslik a {
+  color: var(--renk-ana-koyu);
+  font-weight: 600;
+}
+
+.kategori-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+
+.urun-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+@media (max-width: 900px) {
+  .kategori-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .urun-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .urun-grid {
+    gap: 12px;
+  }
+}
+.filtre-cubugu {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.filtre-btn {
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 1.5px solid var(--renk-ana);
+  background: var(--renk-beyaz);
+  color: var(--renk-yazi);
+  font-weight: 500;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.filtre-btn:hover,
+.filtre-btn.secili {
+  background: var(--renk-ana);
+  color: var(--renk-beyaz);
+}

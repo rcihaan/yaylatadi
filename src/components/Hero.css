@@ -1,0 +1,94 @@
+.hero {
+  background: linear-gradient(135deg, var(--renk-arka) 0%, var(--renk-arka-acik) 100%);
+  padding: 50px 20px;
+}
+
+.hero-ic {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+}
+
+.hero-yazi {
+  flex: 1;
+}
+
+.hero-yazi h1 {
+  font-size: 2.8rem;
+  letter-spacing: 3px;
+  margin-bottom: 12px;
+}
+
+.hero-yazi p {
+  font-size: 1.1rem;
+  color: var(--renk-yazi-soluk);
+  max-width: 480px;
+  margin-bottom: 24px;
+}
+
+.hero-butonlar {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.hero-logo {
+  width: 280px;
+  border-radius: 20px;
+}
+
+.btn {
+  display: inline-block;
+  padding: 12px 26px;
+  border-radius: 8px;
+  font-weight: 600;
+  border: 2px solid var(--renk-ana);
+  transition: 0.2s;
+}
+
+.btn-ana {
+  background: var(--renk-ana);
+  color: var(--renk-beyaz);
+}
+
+.btn-ana:hover {
+  background: var(--renk-ana-koyu);
+  border-color: var(--renk-ana-koyu);
+}
+
+.btn-ikinci {
+  background: transparent;
+  color: var(--renk-yazi);
+}
+
+.btn-ikinci:hover {
+  background: var(--renk-ana);
+  color: var(--renk-beyaz);
+}
+
+@media (max-width: 768px) {
+  .hero-ic {
+    flex-direction: column-reverse;
+    text-align: center;
+  }
+
+  .hero-yazi h1 {
+    font-size: 2rem;
+  }
+
+  .hero-yazi p {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .hero-butonlar {
+    justify-content: center;
+  }
+
+  .hero-logo {
+    width: 180px;
+  }
+}

@@ -1,0 +1,48 @@
+.kategori-kart {
+  background: var(--renk-beyaz);
+  border: 1px solid #eee;
+  border-radius: 14px;
+  padding: 18px;
+  text-align: center;
+  transition: 0.2s;
+}
+
+.kategori-kart:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+  border-color: var(--renk-ana);
+}
+
+.kategori-gorsel {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
+  background: var(--renk-arka-acik);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.kategori-gorsel img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.kategori-gorsel span {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--renk-ana);
+}
+
+.kategori-kart h3 {
+  font-size: 1.05rem;
+  margin-bottom: 4px;
+}
+
+.kategori-kart p {
+  font-size: 0.85rem;
+  color: var(--renk-yazi-soluk);
+}
