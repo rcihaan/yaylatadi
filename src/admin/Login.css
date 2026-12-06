@@ -1,0 +1,68 @@
+.login-sayfa {
+  display: flex;
+  justify-content: center;
+  padding: 60px 20px;
+}
+
+.login-kutu {
+  width: 100%;
+  max-width: 400px;
+  background: var(--renk-beyaz);
+  border: 1px solid #eee;
+  border-radius: 16px;
+  padding: 30px 26px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.login-kutu img {
+  width: 80px;
+  height: 80px;
+  border-radius: 14px;
+  margin: 0 auto;
+}
+
+.login-kutu h1 {
+  font-size: 1.4rem;
+  text-align: center;
+}
+
+.login-kutu label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.login-kutu input {
+  padding: 11px 12px;
+  border: 1.5px solid #ddd;
+  border-radius: 8px;
+  font-size: 1rem;
+}
+
+.login-kutu input:focus {
+  outline: none;
+  border-color: var(--renk-ana);
+}
+
+.login-kutu .btn {
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.login-kutu .btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.login-hata {
+  background: #fdecea;
+  color: #b3261e;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
