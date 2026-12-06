@@ -271,3 +271,46 @@ body {
     margin-top: 40px;
   }
 }
+/* ---------- SON RÖTUŞLAR ---------- */
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Klavye ile gezenler için net odak çerçevesi */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--renk-ana);
+  outline-offset: 2px;
+}
+
+/* Kart görsellerinde yumuşak yakınlaşma */
+.urun-gorsel img,
+.kategori-gorsel img {
+  transition: transform 0.35s ease;
+}
+
+.urun-kart:hover .urun-gorsel img,
+.kategori-kart:hover .kategori-gorsel img {
+  transform: scale(1.05);
+}
+
+.urun-gorsel,
+.kategori-gorsel,
+.detay-gorsel {
+  overflow: hidden;
+}
+
+/* Hareketi azaltmak isteyenler için animasyonları kapat */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}

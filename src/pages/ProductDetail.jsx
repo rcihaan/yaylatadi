@@ -1,10 +1,28 @@
+import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useProduct } from '../hooks/useProduct'
+import RelatedProducts from '../components/RelatedProducts'
 import './ProductDetail.css'
 
 function ProductDetail() {
   const { slug } = useParams()
   const { urun, yukleniyor, hata } = useProduct(slug)
+  const [kopyalandi, setKopyalandi] = useState(false)
+
+  const paylas = async () => {
+    const adres = window.location.href
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: urun.name, url: adres })
+        return
+      }
+      await navigator.clipboard.writeText(adres)
+      setKopyalandi(true)
+      setTimeout(() => setKopyalandi(false), 2000)
+    } catch {
+      // kullanıcı paylaşımı iptal etti, sorun yok
+    }
+  }
 
   if (yukleniyor) {
     return (
@@ -66,8 +84,16 @@ function ProductDetail() {
           )}
 
           {urun.description && <p className="detay-aciklama">{urun.description}</p>}
+
+          <button className="btn btn-ikinci detay-paylas" onClick={paylas}>
+            {kopyalandi ? 'Bağlantı kopyalandı ✓' : 'Paylaş'}
+          </button>
         </div>
       </div>
+
+      {urun.categories && (
+        <RelatedProducts kategoriSlug={urun.categories.slug} mevcutSlug={urun.slug} />
+      )}
     </section>
   )
 }
