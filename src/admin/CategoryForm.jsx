@@ -1,0 +1,92 @@
+import { useState } from 'react'
+import { slugOlustur } from '../utils/slug'
+
+function CategoryForm({ kategori, onKaydet, onIptal, kaydediliyor, hata }) {
+  const duzenleme = !!kategori
+
+  const [ad, setAd] = useState(kategori?.name ?? '')
+  const [slug, setSlug] = useState(kategori?.slug ?? '')
+  const [slugElle, setSlugElle] = useState(false)
+  const [aciklama, setAciklama] = useState(kategori?.description ?? '')
+  const [aktif, setAktif] = useState(kategori?.is_active ?? true)
+  const [yerelHata, setYerelHata] = useState('')
+
+  const adDegisti = (e) => {
+    const yeni = e.target.value
+    setAd(yeni)
+    if (!duzenleme && !slugElle) setSlug(slugOlustur(yeni))
+  }
+
+  const gonder = (e) => {
+    e.preventDefault()
+    setYerelHata('')
+
+    const temizAd = ad.trim()
+    const temizSlug = slugOlustur(slug)
+
+    if (!temizAd) return setYerelHata('Kategori adı boş olamaz.')
+    if (!temizSlug) return setYerelHata('Kategori adresi (slug) boş olamaz.')
+
+    onKaydet({
+      name: temizAd,
+      slug: temizSlug,
+      description: aciklama.trim() || null,
+      is_active: aktif,
+    })
+  }
+
+  return (
+    <form className="admin-kutu form" onSubmit={gonder}>
+      <h3>{duzenleme ? 'Kategoriyi düzenle' : 'Yeni kategori ekle'}</h3>
+
+      <label>
+        Kategori adı *
+        <input value={ad} onChange={adDegisti} maxLength={100} required />
+      </label>
+
+      <label>
+        Kategori adresi (slug) *
+        <input
+          value={slug}
+          onChange={(e) => {
+            setSlug(e.target.value)
+            setSlugElle(true)
+          }}
+          disabled={duzenleme}
+          maxLength={100}
+          required
+        />
+        <small>
+          {duzenleme
+            ? 'Bağlantılar bozulmasın diye kategori oluşturulduktan sonra değiştirilemez.'
+            : 'Otomatik üretilir. İstersen değiştirebilirsin, kaydedildikten sonra sabit kalır.'}
+        </small>
+      </label>
+
+      <label>
+        Açıklama
+        <textarea rows={4} value={aciklama} onChange={(e) => setAciklama(e.target.value)} />
+      </label>
+
+      <div className="form-secenekler">
+        <label className="onay">
+          <input type="checkbox" checked={aktif} onChange={(e) => setAktif(e.target.checked)} />
+          Aktif (sitede görünsün)
+        </label>
+      </div>
+
+      {(yerelHata || hata) && <p className="login-hata">{yerelHata || hata}</p>}
+
+      <div className="form-butonlar">
+        <button type="submit" className="btn btn-ana" disabled={kaydediliyor}>
+          {kaydediliyor ? 'Kaydediliyor...' : 'Kaydet'}
+        </button>
+        <button type="button" className="btn btn-ikinci" onClick={onIptal} disabled={kaydediliyor}>
+          Vazgeç
+        </button>
+      </div>
+    </form>
+  )
+}
+
+export default CategoryForm
