@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { slugOlustur } from '../utils/slug'
+import ImageUpload from './ImageUpload'
 
 function ProductForm({ urun, kategoriler, onKaydet, onIptal, kaydediliyor, hata }) {
   const duzenleme = !!urun
@@ -12,12 +13,13 @@ function ProductForm({ urun, kategoriler, onKaydet, onIptal, kaydediliyor, hata 
   const [kategoriId, setKategoriId] = useState(urun?.category_id ?? '')
   const [aktif, setAktif] = useState(urun?.is_active ?? true)
   const [oneCikan, setOneCikan] = useState(urun?.is_featured ?? false)
+  const [gorselDosya, setGorselDosya] = useState(null)
+  const [gorselKaldir, setGorselKaldir] = useState(false)
   const [yerelHata, setYerelHata] = useState('')
 
   const adDegisti = (e) => {
     const yeni = e.target.value
     setAd(yeni)
-    // Yeni üründe slug, kullanıcı elle değiştirmediyse addan otomatik üretilir
     if (!duzenleme && !slugElle) setSlug(slugOlustur(yeni))
   }
 
@@ -39,15 +41,18 @@ function ProductForm({ urun, kategoriler, onKaydet, onIptal, kaydediliyor, hata 
       }
     }
 
-    onKaydet({
-      name: temizAd,
-      slug: temizSlug,
-      description: aciklama.trim() || null,
-      price: fiyatSayi,
-      category_id: kategoriId || null,
-      is_active: aktif,
-      is_featured: oneCikan,
-    })
+    onKaydet(
+      {
+        name: temizAd,
+        slug: temizSlug,
+        description: aciklama.trim() || null,
+        price: fiyatSayi,
+        category_id: kategoriId || null,
+        is_active: aktif,
+        is_featured: oneCikan,
+      },
+      { dosya: gorselDosya, kaldir: gorselKaldir }
+    )
   }
 
   return (
@@ -78,6 +83,21 @@ function ProductForm({ urun, kategoriler, onKaydet, onIptal, kaydediliyor, hata 
         </small>
       </label>
 
+      <ImageUpload
+        mevcutUrl={urun?.image_url}
+        dosya={gorselDosya}
+        kaldir={gorselKaldir}
+        onDosya={(d) => {
+          setGorselDosya(d)
+          setGorselKaldir(false)
+        }}
+        onKaldir={() => {
+          setGorselDosya(null)
+          setGorselKaldir(true)
+        }}
+        onHata={setYerelHata}
+      />
+
       <label>
         Kategori
         <select value={kategoriId} onChange={(e) => setKategoriId(e.target.value)}>
@@ -103,11 +123,7 @@ function ProductForm({ urun, kategoriler, onKaydet, onIptal, kaydediliyor, hata 
 
       <label>
         Açıklama
-        <textarea
-          rows={5}
-          value={aciklama}
-          onChange={(e) => setAciklama(e.target.value)}
-        />
+        <textarea rows={5} value={aciklama} onChange={(e) => setAciklama(e.target.value)} />
       </label>
 
       <div className="form-secenekler">

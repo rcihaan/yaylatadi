@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { slugOlustur } from '../utils/slug'
+import ImageUpload from './ImageUpload'
 
 function CategoryForm({ kategori, onKaydet, onIptal, kaydediliyor, hata }) {
   const duzenleme = !!kategori
@@ -9,6 +10,8 @@ function CategoryForm({ kategori, onKaydet, onIptal, kaydediliyor, hata }) {
   const [slugElle, setSlugElle] = useState(false)
   const [aciklama, setAciklama] = useState(kategori?.description ?? '')
   const [aktif, setAktif] = useState(kategori?.is_active ?? true)
+  const [gorselDosya, setGorselDosya] = useState(null)
+  const [gorselKaldir, setGorselKaldir] = useState(false)
   const [yerelHata, setYerelHata] = useState('')
 
   const adDegisti = (e) => {
@@ -27,12 +30,15 @@ function CategoryForm({ kategori, onKaydet, onIptal, kaydediliyor, hata }) {
     if (!temizAd) return setYerelHata('Kategori adı boş olamaz.')
     if (!temizSlug) return setYerelHata('Kategori adresi (slug) boş olamaz.')
 
-    onKaydet({
-      name: temizAd,
-      slug: temizSlug,
-      description: aciklama.trim() || null,
-      is_active: aktif,
-    })
+    onKaydet(
+      {
+        name: temizAd,
+        slug: temizSlug,
+        description: aciklama.trim() || null,
+        is_active: aktif,
+      },
+      { dosya: gorselDosya, kaldir: gorselKaldir }
+    )
   }
 
   return (
@@ -62,6 +68,21 @@ function CategoryForm({ kategori, onKaydet, onIptal, kaydediliyor, hata }) {
             : 'Otomatik üretilir. İstersen değiştirebilirsin, kaydedildikten sonra sabit kalır.'}
         </small>
       </label>
+
+      <ImageUpload
+        mevcutUrl={kategori?.image_url}
+        dosya={gorselDosya}
+        kaldir={gorselKaldir}
+        onDosya={(d) => {
+          setGorselDosya(d)
+          setGorselKaldir(false)
+        }}
+        onKaldir={() => {
+          setGorselDosya(null)
+          setGorselKaldir(true)
+        }}
+        onHata={setYerelHata}
+      />
 
       <label>
         Açıklama

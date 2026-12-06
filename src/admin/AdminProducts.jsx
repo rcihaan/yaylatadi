@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { gorselIsle, gorselSil } from '../utils/gorsel'
 import ProductForm from './ProductForm'
 import './AdminProducts.css'
 
@@ -49,10 +50,23 @@ function AdminProducts() {
     setTimeout(() => setBilgi(''), 3000)
   }
 
-  const kaydet = async (veri) => {
+  const kaydet = async (veri, gorsel) => {
     setKaydediliyor(true)
     setFormHata('')
 
+    const eskiUrl = form === 'yeni' ? null : form.urun.image_url
+
+    // 1) Fotoğrafı hazırla (gerekirse yükle)
+    let g
+    try {
+      g = await gorselIsle('products', eskiUrl, gorsel)
+    } catch (e) {
+      setKaydediliyor(false)
+      return setFormHata('Fotoğraf yüklenemedi: ' + e.message)
+    }
+    if (g.imageUrl !== undefined) veri.image_url = g.imageUrl
+
+    // 2) Veritabanına kaydet
     let sonuc
     if (form === 'yeni') {
       sonuc = await supabase.from('products').insert(veri)
@@ -66,6 +80,8 @@ function AdminProducts() {
     setKaydediliyor(false)
 
     if (sonuc.error) {
+      // Kayıt olmadıysa yeni yüklenen fotoğrafı da temizle
+      await gorselSil('products', g.yeniYuklenen)
       if (sonuc.error.code === '23505') {
         setFormHata('Bu ürün adresi (slug) zaten kullanılıyor. Lütfen farklı bir adres yaz.')
       } else {
@@ -73,6 +89,9 @@ function AdminProducts() {
       }
       return
     }
+
+    // 3) Kayıt başarılıysa eski fotoğrafı sil
+    await gorselSil('products', g.silinecek)
 
     mesajGoster(form === 'yeni' ? 'Ürün eklendi ✓' : 'Ürün güncellendi ✓')
     setForm(null)
@@ -99,6 +118,8 @@ function AdminProducts() {
 
     const { error } = await supabase.from('products').delete().eq('id', urun.id)
     if (error) return setHata('Silinemedi: ' + error.message)
+
+    await gorselSil('products', urun.image_url)
 
     mesajGoster('Ürün silindi ✓')
     setYenile((n) => n + 1)
@@ -166,6 +187,7 @@ function AdminProducts() {
           <table className="tablo">
             <thead>
               <tr>
+                <th>Görsel</th>
                 <th>Ürün</th>
                 <th>Kategori</th>
                 <th>Fiyat</th>
@@ -176,6 +198,11 @@ function AdminProducts() {
             <tbody>
               {gorunen.map((u) => (
                 <tr key={u.id} className={u.is_active ? '' : 'pasif-satir'}>
+                  <td>
+                    <div className="kucuk-gorsel">
+                      {u.image_url ? <img src={u.image_url} alt="" /> : <span>Yok</span>}
+                    </div>
+                  </td>
                   <td>
                     <strong>{u.name}</strong>
                     {u.is_featured && <span className="etiket">Öne çıkan</span>}

@@ -196,3 +196,65 @@
   opacity: 0.6;
   cursor: wait;
 }
+/* Fotoğraf alanı */
+.gorsel-alan {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gorsel-etiket {
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.gorsel-onizleme {
+  width: 200px;
+  aspect-ratio: 1 / 1;
+  background: var(--renk-arka-acik);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--renk-yazi-soluk);
+  font-size: 0.9rem;
+}
+
+.gorsel-onizleme img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gorsel-butonlar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.gorsel-butonlar .btn {
+  cursor: pointer;
+  padding: 8px 16px;
+  font-size: 0.9rem;
+}
+
+/* Tablodaki küçük görsel */
+.kucuk-gorsel {
+  width: 52px;
+  height: 52px;
+  border-radius: 8px;
+  background: var(--renk-arka-acik);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--renk-yazi-soluk);
+  font-size: 0.7rem;
+}
+
+.kucuk-gorsel img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

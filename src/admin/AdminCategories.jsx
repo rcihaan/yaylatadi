@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { gorselIsle, gorselSil } from '../utils/gorsel'
 import CategoryForm from './CategoryForm'
 import './AdminProducts.css'
 
@@ -45,10 +46,23 @@ function AdminCategories() {
 
   const urunSayisi = (k) => k.products?.[0]?.count ?? 0
 
-  const kaydet = async (veri) => {
+  const kaydet = async (veri, gorsel) => {
     setKaydediliyor(true)
     setFormHata('')
 
+    const eskiUrl = form === 'yeni' ? null : form.kategori.image_url
+
+    // 1) Fotoğrafı hazırla (gerekirse yükle)
+    let g
+    try {
+      g = await gorselIsle('categories', eskiUrl, gorsel)
+    } catch (e) {
+      setKaydediliyor(false)
+      return setFormHata('Fotoğraf yüklenemedi: ' + e.message)
+    }
+    if (g.imageUrl !== undefined) veri.image_url = g.imageUrl
+
+    // 2) Veritabanına kaydet
     let sonuc
     if (form === 'yeni') {
       sonuc = await supabase.from('categories').insert(veri)
@@ -62,6 +76,7 @@ function AdminCategories() {
     setKaydediliyor(false)
 
     if (sonuc.error) {
+      await gorselSil('categories', g.yeniYuklenen)
       if (sonuc.error.code === '23505') {
         setFormHata('Bu kategori adresi (slug) zaten kullanılıyor. Lütfen farklı bir adres yaz.')
       } else {
@@ -69,6 +84,9 @@ function AdminCategories() {
       }
       return
     }
+
+    // 3) Kayıt başarılıysa eski fotoğrafı sil
+    await gorselSil('categories', g.silinecek)
 
     mesajGoster(form === 'yeni' ? 'Kategori eklendi ✓' : 'Kategori güncellendi ✓')
     setForm(null)
@@ -101,6 +119,8 @@ function AdminCategories() {
 
     const { error } = await supabase.from('categories').delete().eq('id', kategori.id)
     if (error) return setHata('Silinemedi: ' + error.message)
+
+    await gorselSil('categories', kategori.image_url)
 
     mesajGoster('Kategori silindi ✓')
     setYenile((n) => n + 1)
@@ -149,6 +169,7 @@ function AdminCategories() {
           <table className="tablo">
             <thead>
               <tr>
+                <th>Görsel</th>
                 <th>Kategori</th>
                 <th>Ürün sayısı</th>
                 <th>Durum</th>
@@ -158,6 +179,11 @@ function AdminCategories() {
             <tbody>
               {kategoriler.map((k) => (
                 <tr key={k.id} className={k.is_active ? '' : 'pasif-satir'}>
+                  <td>
+                    <div className="kucuk-gorsel">
+                      {k.image_url ? <img src={k.image_url} alt="" /> : <span>Yok</span>}
+                    </div>
+                  </td>
                   <td>
                     <strong>{k.name}</strong>
                     <br />
