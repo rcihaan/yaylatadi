@@ -8,6 +8,7 @@ function QRCard({ urun }) {
 
   const canliLink = urunBaglantisi(urun.slug)
   const yerelLink = `${window.location.origin}/product/${urun.slug}`
+  const pasif = urun.is_active === false
 
   useEffect(() => {
     let iptal = false
@@ -30,7 +31,11 @@ function QRCard({ urun }) {
   }
 
   return (
-    <div className="qr-kart">
+    <div className={`qr-kart ${pasif ? 'qr-pasif' : ''}`}>
+      {pasif && (
+        <p className="qr-uyari">Pasif ürün: aktif yapılana kadar QR "Ürün bulunamadı" gösterir.</p>
+      )}
+
       <div className="qr-gorsel">
         {qr ? <img src={qr} alt={`${urun.name} QR kodu`} /> : <span>Hazırlanıyor...</span>}
       </div>
