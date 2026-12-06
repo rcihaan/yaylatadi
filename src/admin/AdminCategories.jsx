@@ -1,18 +1,24 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { gorselIsle, gorselSil } from '../utils/gorsel'
 import CategoryForm from './CategoryForm'
+import ConfirmDialog from './ConfirmDialog'
+import Toast from './Toast'
 import './AdminProducts.css'
 
 function AdminCategories() {
   const [kategoriler, setKategoriler] = useState([])
   const [yukleniyor, setYukleniyor] = useState(true)
   const [hata, setHata] = useState('')
-  const [bilgi, setBilgi] = useState('')
+  const [bildirim, setBildirim] = useState({ mesaj: '', tur: 'basari' })
   const [form, setForm] = useState(null) // null = kapalı, 'yeni' = ekleme, {kategori} = düzenleme
   const [kaydediliyor, setKaydediliyor] = useState(false)
   const [formHata, setFormHata] = useState('')
   const [yenile, setYenile] = useState(0)
+  const [silinecek, setSilinecek] = useState(null)
+
+  const bildir = (mesaj, tur = 'basari') => setBildirim({ mesaj, tur })
+  const bildirimKapat = useCallback(() => setBildirim({ mesaj: '', tur: 'basari' }), [])
 
   useEffect(() => {
     let iptal = false
@@ -39,11 +45,6 @@ function AdminCategories() {
     }
   }, [yenile])
 
-  const mesajGoster = (metin) => {
-    setBilgi(metin)
-    setTimeout(() => setBilgi(''), 3000)
-  }
-
   const urunSayisi = (k) => k.products?.[0]?.count ?? 0
 
   const kaydet = async (veri, gorsel) => {
@@ -52,7 +53,6 @@ function AdminCategories() {
 
     const eskiUrl = form === 'yeni' ? null : form.kategori.image_url
 
-    // 1) Fotoğrafı hazırla (gerekirse yükle)
     let g
     try {
       g = await gorselIsle('categories', eskiUrl, gorsel)
@@ -62,7 +62,6 @@ function AdminCategories() {
     }
     if (g.imageUrl !== undefined) veri.image_url = g.imageUrl
 
-    // 2) Veritabanına kaydet
     let sonuc
     if (form === 'yeni') {
       sonuc = await supabase.from('categories').insert(veri)
@@ -85,10 +84,9 @@ function AdminCategories() {
       return
     }
 
-    // 3) Kayıt başarılıysa eski fotoğrafı sil
     await gorselSil('categories', g.silinecek)
 
-    mesajGoster(form === 'yeni' ? 'Kategori eklendi ✓' : 'Kategori güncellendi ✓')
+    bildir(form === 'yeni' ? 'Kategori eklendi ✓' : 'Kategori güncellendi ✓')
     setForm(null)
     setYenile((n) => n + 1)
   }
@@ -99,31 +97,33 @@ function AdminCategories() {
       .update({ is_active: !kategori.is_active })
       .eq('id', kategori.id)
 
-    if (error) return setHata('Durum değiştirilemedi: ' + error.message)
+    if (error) return bildir('Durum değiştirilemedi: ' + error.message, 'hata')
     setKategoriler((liste) =>
       liste.map((k) => (k.id === kategori.id ? { ...k, is_active: !k.is_active } : k))
     )
+    bildir(kategori.is_active ? 'Kategori pasif yapıldı' : 'Kategori aktif yapıldı')
   }
 
-  const sil = async (kategori) => {
-    const adet = urunSayisi(kategori)
-    const uyari =
-      adet > 0
-        ? `Bu kategoride ${adet} ürün var. Kategori silinirse bu ürünler SİLİNMEZ, "kategorisiz" olarak kalır.\n\n`
-        : ''
-
-    const eminMi = window.confirm(
-      `"${kategori.name}" kategorisi kalıcı olarak silinecek. Bu işlem geri alınamaz.\n\n${uyari}Devam edilsin mi?`
-    )
-    if (!eminMi) return
+  const silOnayli = async () => {
+    const kategori = silinecek
+    setSilinecek(null)
 
     const { error } = await supabase.from('categories').delete().eq('id', kategori.id)
-    if (error) return setHata('Silinemedi: ' + error.message)
+    if (error) return bildir('Silinemedi: ' + error.message, 'hata')
 
     await gorselSil('categories', kategori.image_url)
 
-    mesajGoster('Kategori silindi ✓')
+    bildir('Kategori silindi ✓')
     setYenile((n) => n + 1)
+  }
+
+  const silMesaji = (k) => {
+    const adet = urunSayisi(k)
+    const urunNotu =
+      adet > 0
+        ? `Bu kategoride ${adet} ürün var. Ürünler SİLİNMEZ, "kategorisiz" olarak kalır.\n\n`
+        : ''
+    return `"${k.name}" kategorisi kalıcı olarak silinecek. Bu işlem geri alınamaz.\n\n${urunNotu}Kategoriyi silmek yerine sitede gizlemek istiyorsan "Pasif" yapabilirsin.`
   }
 
   if (form) {
@@ -154,7 +154,6 @@ function AdminCategories() {
         </button>
       </div>
 
-      {bilgi && <p className="basari">{bilgi}</p>}
       {hata && <p className="login-hata" style={{ marginBottom: '14px' }}>{hata}</p>}
 
       {yukleniyor && <p>Yükleniyor...</p>}
@@ -202,7 +201,7 @@ function AdminCategories() {
                   <td>
                     <div className="islemler">
                       <button onClick={() => setForm({ kategori: k })}>Düzenle</button>
-                      <button className="tehlike" onClick={() => sil(k)}>Sil</button>
+                      <button className="tehlike" onClick={() => setSilinecek(k)}>Sil</button>
                     </div>
                   </td>
                 </tr>
@@ -211,6 +210,17 @@ function AdminCategories() {
           </table>
         </div>
       )}
+
+      {silinecek && (
+        <ConfirmDialog
+          baslik="Kategoriyi sil"
+          mesaj={silMesaji(silinecek)}
+          onOnay={silOnayli}
+          onIptal={() => setSilinecek(null)}
+        />
+      )}
+
+      <Toast mesaj={bildirim.mesaj} tur={bildirim.tur} onKapat={bildirimKapat} />
     </>
   )
 }

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import ConfirmDialog from './ConfirmDialog'
 import { slugOlustur } from '../utils/slug'
 import ImageUpload from './ImageUpload'
 
@@ -16,7 +17,23 @@ function ProductForm({ urun, kategoriler, onKaydet, onIptal, kaydediliyor, hata 
   const [gorselDosya, setGorselDosya] = useState(null)
   const [gorselKaldir, setGorselKaldir] = useState(false)
   const [yerelHata, setYerelHata] = useState('')
+  const [vazgecOnay, setVazgecOnay] = useState(false)
 
+  const degisti =
+    ad !== (urun?.name ?? '') ||
+    aciklama !== (urun?.description ?? '') ||
+    String(fiyat) !== String(urun?.price ?? '') ||
+    kategoriId !== (urun?.category_id ?? '') ||
+    aktif !== (urun?.is_active ?? true) ||
+    oneCikan !== (urun?.is_featured ?? false) ||
+    !!gorselDosya ||
+    gorselKaldir ||
+    (!duzenleme && slug !== '')
+
+  const vazgec = () => {
+    if (degisti) setVazgecOnay(true)
+    else onIptal()
+  }
   const adDegisti = (e) => {
     const yeni = e.target.value
     setAd(yeni)
@@ -143,10 +160,19 @@ function ProductForm({ urun, kategoriler, onKaydet, onIptal, kaydediliyor, hata 
         <button type="submit" className="btn btn-ana" disabled={kaydediliyor}>
           {kaydediliyor ? 'Kaydediliyor...' : 'Kaydet'}
         </button>
-        <button type="button" className="btn btn-ikinci" onClick={onIptal} disabled={kaydediliyor}>
+                <button type="button" className="btn btn-ikinci" onClick={vazgec} disabled={kaydediliyor}>
           Vazgeç
         </button>
       </div>
+          {vazgecOnay && (
+        <ConfirmDialog
+          baslik="Değişiklikler kaydedilmedi"
+          mesaj="Yaptığın değişiklikler kaybolacak. Çıkmak istediğine emin misin?"
+          onayMetni="Evet, çık"
+          onOnay={onIptal}
+          onIptal={() => setVazgecOnay(false)}
+        />
+      )}
     </form>
   )
 }

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { slugOlustur } from '../utils/slug'
 import ImageUpload from './ImageUpload'
+import ConfirmDialog from './ConfirmDialog'
 
 function CategoryForm({ kategori, onKaydet, onIptal, kaydediliyor, hata }) {
   const duzenleme = !!kategori
@@ -13,7 +14,20 @@ function CategoryForm({ kategori, onKaydet, onIptal, kaydediliyor, hata }) {
   const [gorselDosya, setGorselDosya] = useState(null)
   const [gorselKaldir, setGorselKaldir] = useState(false)
   const [yerelHata, setYerelHata] = useState('')
+  const [vazgecOnay, setVazgecOnay] = useState(false)
 
+  const degisti =
+    ad !== (kategori?.name ?? '') ||
+    aciklama !== (kategori?.description ?? '') ||
+    aktif !== (kategori?.is_active ?? true) ||
+    !!gorselDosya ||
+    gorselKaldir ||
+    (!duzenleme && slug !== '')
+
+  const vazgec = () => {
+    if (degisti) setVazgecOnay(true)
+    else onIptal()
+  }
   const adDegisti = (e) => {
     const yeni = e.target.value
     setAd(yeni)
@@ -102,12 +116,56 @@ function CategoryForm({ kategori, onKaydet, onIptal, kaydediliyor, hata }) {
         <button type="submit" className="btn btn-ana" disabled={kaydediliyor}>
           {kaydediliyor ? 'Kaydediliyor...' : 'Kaydet'}
         </button>
-        <button type="button" className="btn btn-ikinci" onClick={onIptal} disabled={kaydediliyor}>
+        <button type="button" className="btn btn-ikinci" onClick={vazgec} disabled={kaydediliyor}>
           Vazgeç
         </button>
       </div>
-    </form>
-  )
+          {vazgecOnay && (
+        <ConfirmDialog
+          baslik="Değişiklikler kaydedilmedi"
+          mesaj="Yaptığın değişiklikler kaybolacak. Çıkmak istediğine emin misin?"
+          onayMetni="Evet, çık"
+          onOnay={onIptal}
+          onIptal={() => setVazgecOnay(false)}
+        />
+      )}
+          {vazgecOnay && (
+        <ConfirmDialog
+          baslik="Değişiklikler kaydedilmedi"
+          mesaj="Yaptığın değişiklikler kaybolacak. Çıkmak istediğine emin misin?"
+          onayMetni="Evet, çık"
+          onOnay={onIptal}
+          onIptal={() => setVazgecOnay(false)}
+        />
+      )}
+          {vazgecOnay && (
+        <ConfirmDialog
+          baslik="Değişiklikler kaydedilmedi"
+          mesaj="Yaptığın değişiklikler kaybolacak. Çıkmak istediğine emin misin?"
+          onayMetni="Evet, çık"
+          onOnay={onIptal}
+          onIptal={() => setVazgecOnay(false)}
+        />
+      )}
+      {vazgecOnay && (
+        <ConfirmDialog
+          baslik="Değişiklikler kaydedilmedi"
+          mesaj="Yaptığın değişiklikler kaybolacak. Çıkmak istediğine emin misin?"
+          onayMetni="Evet, çık"
+          onOnay={onIptal}
+          onIptal={() => setVazgecOnay(false)}
+        />
+      )}
+          {vazgecOnay && (
+        <ConfirmDialog
+          baslik="Değişiklikler kaydedilmedi"
+          mesaj="Yaptığın değişiklikler kaybolacak. Çıkmak istediğine emin misin?"
+          onayMetni="Evet, çık"
+          onOnay={onIptal}
+          onIptal={() => setVazgecOnay(false)}
+        />
+      )}
+    </form>  )
 }
 
 export default CategoryForm

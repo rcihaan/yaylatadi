@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { gorselIsle, gorselSil } from '../utils/gorsel'
 import ProductForm from './ProductForm'
+import ConfirmDialog from './ConfirmDialog'
+import Toast from './Toast'
 import './AdminProducts.css'
 
 function AdminProducts() {
@@ -9,12 +11,16 @@ function AdminProducts() {
   const [kategoriler, setKategoriler] = useState([])
   const [yukleniyor, setYukleniyor] = useState(true)
   const [hata, setHata] = useState('')
-  const [bilgi, setBilgi] = useState('')
+  const [bildirim, setBildirim] = useState({ mesaj: '', tur: 'basari' })
   const [arama, setArama] = useState('')
   const [form, setForm] = useState(null) // null = kapalı, 'yeni' = ekleme, {urun} = düzenleme
   const [kaydediliyor, setKaydediliyor] = useState(false)
   const [formHata, setFormHata] = useState('')
   const [yenile, setYenile] = useState(0)
+  const [silinecek, setSilinecek] = useState(null)
+
+  const bildir = (mesaj, tur = 'basari') => setBildirim({ mesaj, tur })
+  const bildirimKapat = useCallback(() => setBildirim({ mesaj: '', tur: 'basari' }), [])
 
   useEffect(() => {
     let iptal = false
@@ -45,18 +51,12 @@ function AdminProducts() {
     }
   }, [yenile])
 
-  const mesajGoster = (metin) => {
-    setBilgi(metin)
-    setTimeout(() => setBilgi(''), 3000)
-  }
-
   const kaydet = async (veri, gorsel) => {
     setKaydediliyor(true)
     setFormHata('')
 
     const eskiUrl = form === 'yeni' ? null : form.urun.image_url
 
-    // 1) Fotoğrafı hazırla (gerekirse yükle)
     let g
     try {
       g = await gorselIsle('products', eskiUrl, gorsel)
@@ -66,7 +66,6 @@ function AdminProducts() {
     }
     if (g.imageUrl !== undefined) veri.image_url = g.imageUrl
 
-    // 2) Veritabanına kaydet
     let sonuc
     if (form === 'yeni') {
       sonuc = await supabase.from('products').insert(veri)
@@ -80,7 +79,6 @@ function AdminProducts() {
     setKaydediliyor(false)
 
     if (sonuc.error) {
-      // Kayıt olmadıysa yeni yüklenen fotoğrafı da temizle
       await gorselSil('products', g.yeniYuklenen)
       if (sonuc.error.code === '23505') {
         setFormHata('Bu ürün adresi (slug) zaten kullanılıyor. Lütfen farklı bir adres yaz.')
@@ -90,10 +88,9 @@ function AdminProducts() {
       return
     }
 
-    // 3) Kayıt başarılıysa eski fotoğrafı sil
     await gorselSil('products', g.silinecek)
 
-    mesajGoster(form === 'yeni' ? 'Ürün eklendi ✓' : 'Ürün güncellendi ✓')
+    bildir(form === 'yeni' ? 'Ürün eklendi ✓' : 'Ürün güncellendi ✓')
     setForm(null)
     setYenile((n) => n + 1)
   }
@@ -104,24 +101,23 @@ function AdminProducts() {
       .update({ is_active: !urun.is_active })
       .eq('id', urun.id)
 
-    if (error) return setHata('Durum değiştirilemedi: ' + error.message)
+    if (error) return bildir('Durum değiştirilemedi: ' + error.message, 'hata')
     setUrunler((liste) =>
       liste.map((u) => (u.id === urun.id ? { ...u, is_active: !u.is_active } : u))
     )
+    bildir(urun.is_active ? 'Ürün pasif yapıldı' : 'Ürün aktif yapıldı')
   }
 
-  const sil = async (urun) => {
-    const eminMi = window.confirm(
-      `"${urun.name}" ürünü kalıcı olarak silinecek. Bu işlem geri alınamaz ve bu ürünün QR kodu çalışmaz hale gelir.\n\nDevam edilsin mi?`
-    )
-    if (!eminMi) return
+  const silOnayli = async () => {
+    const urun = silinecek
+    setSilinecek(null)
 
     const { error } = await supabase.from('products').delete().eq('id', urun.id)
-    if (error) return setHata('Silinemedi: ' + error.message)
+    if (error) return bildir('Silinemedi: ' + error.message, 'hata')
 
     await gorselSil('products', urun.image_url)
 
-    mesajGoster('Ürün silindi ✓')
+    bildir('Ürün silindi ✓')
     setYenile((n) => n + 1)
   }
 
@@ -164,7 +160,6 @@ function AdminProducts() {
         </button>
       </div>
 
-      {bilgi && <p className="basari">{bilgi}</p>}
       {hata && <p className="login-hata" style={{ marginBottom: '14px' }}>{hata}</p>}
 
       <input
@@ -227,7 +222,7 @@ function AdminProducts() {
                   <td>
                     <div className="islemler">
                       <button onClick={() => setForm({ urun: u })}>Düzenle</button>
-                      <button className="tehlike" onClick={() => sil(u)}>Sil</button>
+                      <button className="tehlike" onClick={() => setSilinecek(u)}>Sil</button>
                     </div>
                   </td>
                 </tr>
@@ -236,6 +231,17 @@ function AdminProducts() {
           </table>
         </div>
       )}
+
+      {silinecek && (
+        <ConfirmDialog
+          baslik="Ürünü sil"
+          mesaj={`"${silinecek.name}" kalıcı olarak silinecek.\n\nBu işlem geri alınamaz ve bu ürünün QR kodu çalışmaz hale gelir.\n\nÜrünü silmek yerine sitede gizlemek istiyorsan "Pasif" yapabilirsin.`}
+          onOnay={silOnayli}
+          onIptal={() => setSilinecek(null)}
+        />
+      )}
+
+      <Toast mesaj={bildirim.mesaj} tur={bildirim.tur} onKapat={bildirimKapat} />
     </>
   )
 }
