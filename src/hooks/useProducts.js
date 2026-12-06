@@ -1,7 +1,21 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 
-export function useProducts({ kategoriSlug = null, sadeceOneCikan = false, limit = null } = {}) {
+// Arama metnindeki sorguyu bozabilecek karakterleri temizler
+function aramaTemizle(metin) {
+  return (metin || '')
+    .replace(/[%,()*\\_"'.:]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 60)
+}
+
+export function useProducts({
+  kategoriSlug = null,
+  sadeceOneCikan = false,
+  limit = null,
+  arama = '',
+} = {}) {
   const [urunler, setUrunler] = useState([])
   const [yukleniyor, setYukleniyor] = useState(true)
   const [hata, setHata] = useState(null)
@@ -13,7 +27,6 @@ export function useProducts({ kategoriSlug = null, sadeceOneCikan = false, limit
       setYukleniyor(true)
       setHata(null)
 
-      // Kategori seçiliyse "categories!inner" ile sadece o kategorideki ürünleri getiriyoruz
       let sorgu = supabase
         .from('products')
         .select(
@@ -26,6 +39,12 @@ export function useProducts({ kategoriSlug = null, sadeceOneCikan = false, limit
 
       if (kategoriSlug) sorgu = sorgu.eq('categories.slug', kategoriSlug)
       if (sadeceOneCikan) sorgu = sorgu.eq('is_featured', true)
+
+      const temiz = aramaTemizle(arama)
+      if (temiz) {
+        sorgu = sorgu.or(`name.ilike.*${temiz}*,description.ilike.*${temiz}*`)
+      }
+
       if (limit) sorgu = sorgu.limit(limit)
 
       const { data, error } = await sorgu
@@ -40,7 +59,7 @@ export function useProducts({ kategoriSlug = null, sadeceOneCikan = false, limit
     return () => {
       iptal = true
     }
-  }, [kategoriSlug, sadeceOneCikan, limit])
+  }, [kategoriSlug, sadeceOneCikan, limit, arama])
 
   return { urunler, yukleniyor, hata }
 }

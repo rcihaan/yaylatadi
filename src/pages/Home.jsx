@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import Hero from '../components/Hero'
 import CategoryCard from '../components/CategoryCard'
 import ProductCard from '../components/ProductCard'
@@ -9,10 +10,31 @@ function Home() {
   const kat = useCategories()
   const oneCikan = useProducts({ sadeceOneCikan: true, limit: 3 })
   const tumu = useProducts({ limit: 6 })
+  const navigate = useNavigate()
+  const [arama, setArama] = useState('')
+
+  const araGit = (e) => {
+    e.preventDefault()
+    const metin = arama.trim()
+    navigate(metin ? `/urunler?ara=${encodeURIComponent(metin)}` : '/urunler')
+  }
 
   return (
     <>
       <Hero />
+
+      <form className="ana-arama" onSubmit={araGit}>
+        <input
+          type="search"
+          className="site-arama"
+          placeholder="Ürün ara..."
+          value={arama}
+          onChange={(e) => setArama(e.target.value)}
+          maxLength={60}
+          aria-label="Ürün ara"
+        />
+        <button type="submit" className="btn btn-ana">Ara</button>
+      </form>
 
       <section className="bolum">
         <div className="bolum-baslik">
