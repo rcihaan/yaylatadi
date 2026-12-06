@@ -1,0 +1,171 @@
+.admin {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  min-height: 100vh;
+  background: #f7f7f8;
+}
+
+.admin-yan {
+  background: var(--renk-beyaz);
+  border-right: 1px solid #eee;
+  padding: 20px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.admin-marka {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  padding: 0 6px;
+}
+
+.admin-marka img {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+}
+
+.admin-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.admin-menu a {
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+.admin-menu a:hover {
+  background: var(--renk-arka-acik);
+}
+
+.admin-menu a.active {
+  background: var(--renk-ana);
+  color: var(--renk-beyaz);
+}
+
+.admin-alt {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+
+.admin-alt a {
+  color: var(--renk-ana-koyu);
+  font-weight: 600;
+}
+
+.admin-alt small {
+  color: var(--renk-yazi-soluk);
+  word-break: break-all;
+}
+
+.admin-alt button {
+  padding: 9px;
+  border-radius: 8px;
+  border: 1.5px solid var(--renk-ana);
+  background: var(--renk-beyaz);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-alt button:hover {
+  background: var(--renk-ana);
+  color: var(--renk-beyaz);
+}
+
+.admin-icerik {
+  padding: 30px;
+  min-width: 0;
+}
+
+.admin-baslik {
+  font-size: 1.6rem;
+  margin-bottom: 22px;
+}
+
+.admin-kutu {
+  background: var(--renk-beyaz);
+  border: 1px solid #eee;
+  border-radius: 14px;
+  padding: 22px;
+}
+
+.istatistik-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.istatistik {
+  background: var(--renk-beyaz);
+  border: 1px solid #eee;
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.istatistik span {
+  display: block;
+  color: var(--renk-yazi-soluk);
+  font-size: 0.9rem;
+  margin-bottom: 6px;
+}
+
+.istatistik strong {
+  font-size: 2rem;
+  color: var(--renk-ana-koyu);
+}
+
+.hizli-linkler {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 900px) {
+  .istatistik-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .admin {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-yan {
+    position: static;
+    height: auto;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .admin-menu {
+    flex-direction: row;
+    overflow-x: auto;
+    gap: 6px;
+  }
+
+  .admin-menu a {
+    white-space: nowrap;
+  }
+
+  .admin-alt {
+    margin-top: 0;
+  }
+
+  .admin-icerik {
+    padding: 18px 14px;
+  }
+}
