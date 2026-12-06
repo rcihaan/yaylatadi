@@ -258,3 +258,39 @@
   height: 100%;
   object-fit: cover;
 }
+/* Yönetim paneli mobil */
+@media (max-width: 600px) {
+  .admin-baslik {
+    font-size: 1.3rem;
+  }
+
+  .admin-ust .btn {
+    width: 100%;
+  }
+
+  .arama {
+    max-width: none;
+  }
+
+  .form-butonlar {
+    flex-direction: column;
+  }
+
+  .form-butonlar .btn {
+    width: 100%;
+  }
+
+  .gorsel-onizleme {
+    width: 100%;
+    max-width: 260px;
+  }
+
+  .islemler {
+    flex-wrap: wrap;
+  }
+
+  .tablo th,
+  .tablo td {
+    padding: 10px;
+  }
+}
