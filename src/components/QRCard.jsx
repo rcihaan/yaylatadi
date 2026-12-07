@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import QRCard from '../components/QRCard'
 import SiteQRCard from '../components/SiteQRCard'
-import './AdminProducts.css'
 
 const SAYFA = 12
 
@@ -44,6 +43,7 @@ function AdminQR() {
   return (
     <>
       <h1 className="admin-baslik">QR Kodlar</h1>
+            <SiteQRCard />
 
       <SiteQRCard />
 
