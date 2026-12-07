@@ -11,11 +11,13 @@ function Products() {
   const araParam = params.get('ara') ?? ''
 
   const [metin, setMetin] = useState(araParam)
+  const [oncekiAra, setOncekiAra] = useState(araParam)
 
   // Adres çubuğundaki arama değişirse (ör. menüden "Ürünler"e basınca) kutuyu eşitle
-  useEffect(() => {
+  if (araParam !== oncekiAra) {
+    setOncekiAra(araParam)
     setMetin(araParam)
-  }, [araParam])
+  }
 
   // Yazmayı bitirince (350 ms sonra) adresi güncelle
   useEffect(() => {

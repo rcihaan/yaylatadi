@@ -1,19 +1,18 @@
-import { useEffect, useRef, useState } from 'react'
+import { useMemo, useEffect, useRef } from 'react'
 import { gorselDogrula } from '../utils/gorsel'
 
 function ImageUpload({ mevcutUrl, dosya, kaldir, onDosya, onKaldir, onHata }) {
   const girdi = useRef(null)
-  const [onizleme, setOnizleme] = useState('')
 
+  // Önizleme adresi doğrudan dosyadan türetilir (state gerekmez)
+  const onizleme = useMemo(() => (dosya ? URL.createObjectURL(dosya) : ''), [dosya])
+
+  // Eski önizleme adresini bellekten temizle
   useEffect(() => {
-    if (!dosya) {
-      setOnizleme('')
-      return
+    return () => {
+      if (onizleme) URL.revokeObjectURL(onizleme)
     }
-    const adres = URL.createObjectURL(dosya)
-    setOnizleme(adres)
-    return () => URL.revokeObjectURL(adres)
-  }, [dosya])
+  }, [onizleme])
 
   const gosterilen = onizleme || (!kaldir ? mevcutUrl : '')
 
