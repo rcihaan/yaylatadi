@@ -1,24 +1,39 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import './ProductCard.css'
 
 function ProductCard({ urun }) {
+  const [gorselHata, setGorselHata] = useState(false)
+  const gorselVar = urun.image_url && !gorselHata
+
   return (
-    <Link to={`/product/${urun.slug}`} className="urun-kart">
+    <Link to={`/urunler/${urun.slug}`} className="urun-kart">
       <div className="urun-gorsel">
-        {urun.image_url ? (
-          <img src={urun.image_url} alt={urun.name} />
+        {gorselVar ? (
+          <img
+            src={urun.image_url}
+            alt={urun.name}
+            loading="lazy"
+            onError={() => setGorselHata(true)}
+          />
         ) : (
-          <span>Görsel yok</span>
+          <div className="urun-yedek">
+            <img src="/logo.png" alt="" />
+            <span>Fotoğraf yakında</span>
+          </div>
         )}
       </div>
+
       <div className="urun-bilgi">
+        {urun.categories?.name && <span className="urun-kategori">{urun.categories.name}</span>}
         <h3>{urun.name}</h3>
-        <p>{urun.description}</p>
+        {urun.description && <p>{urun.description}</p>}
         {urun.price !== null && urun.price !== undefined && (
           <strong className="urun-fiyat">
             {Number(urun.price).toLocaleString('tr-TR', { minimumFractionDigits: 2 })} ₺
           </strong>
         )}
+        <span className="urun-incele">Ürünü İncele →</span>
       </div>
     </Link>
   )

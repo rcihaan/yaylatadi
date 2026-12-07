@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom'
 import { AuthProvider } from './lib/AuthProvider'
 import Header from './components/Header'
 import Footer from './components/Footer'
@@ -19,6 +19,18 @@ const AdminCategories = lazy(() => import('./admin/AdminCategories'))
 const AdminQR = lazy(() => import('./admin/AdminQR'))
 const AdminSettings = lazy(() => import('./admin/AdminSettings'))
 
+// Eski basılı QR'lar çalışsın: /product/slug -> /urunler/slug
+function EskiUrunYonlendir() {
+  const { slug } = useParams()
+  return <Navigate to={`/urunler/${slug}`} replace />
+}
+
+// /kategoriler/slug -> /urunler?kategori=slug
+function KategoriYonlendir() {
+  const { slug } = useParams()
+  return <Navigate to={`/urunler?kategori=${slug}`} replace />
+}
+
 function Duzen() {
   const { pathname } = useLocation()
   const yonetimde = pathname.startsWith('/admin')
@@ -32,8 +44,10 @@ function Duzen() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/kategoriler" element={<Categories />} />
+            <Route path="/kategoriler/:slug" element={<KategoriYonlendir />} />
             <Route path="/urunler" element={<Products />} />
-            <Route path="/product/:slug" element={<ProductDetail />} />
+            <Route path="/urunler/:slug" element={<ProductDetail />} />
+            <Route path="/product/:slug" element={<EskiUrunYonlendir />} />
 
             <Route path="/admin/login" element={<Login />} />
             <Route

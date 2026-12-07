@@ -3,17 +3,19 @@ import { useSearchParams } from 'react-router-dom'
 import ProductCard from '../components/ProductCard'
 import { useCategories } from '../hooks/useCategories'
 import { useProducts } from '../hooks/useProducts'
+import './Products.css'
 
 function Products() {
   const { kategoriler } = useCategories()
   const [params, setParams] = useSearchParams()
   const seciliSlug = params.get('kategori')
   const araParam = params.get('ara') ?? ''
+  const siralama = params.get('sirala') ?? 'yeni'
 
   const [metin, setMetin] = useState(araParam)
   const [oncekiAra, setOncekiAra] = useState(araParam)
 
-  // Adres çubuğundaki arama değişirse (ör. menüden "Ürünler"e basınca) kutuyu eşitle
+  // Adres çubuğundaki arama değişirse kutuyu eşitle
   if (araParam !== oncekiAra) {
     setOncekiAra(araParam)
     setMetin(araParam)
@@ -34,6 +36,7 @@ function Products() {
   const { urunler, yukleniyor, hata } = useProducts({
     kategoriSlug: seciliSlug,
     arama: araParam,
+    siralama,
   })
 
   const kategoriSec = (slug) => {
@@ -41,6 +44,13 @@ function Products() {
     if (slug) yeni.set('kategori', slug)
     else yeni.delete('kategori')
     setParams(yeni)
+  }
+
+  const siralamaSec = (deger) => {
+    const yeni = new URLSearchParams(params)
+    if (deger && deger !== 'yeni') yeni.set('sirala', deger)
+    else yeni.delete('sirala')
+    setParams(yeni, { replace: true })
   }
 
   const temizle = () => {
@@ -52,73 +62,89 @@ function Products() {
   const filtreVar = !!seciliSlug || !!araParam
 
   return (
-    <section className="bolum">
-      <div className="bolum-baslik">
-        <h2>Ürünler</h2>
-      </div>
-
-      <div className="arama-satiri">
-        <input
-          type="search"
-          className="site-arama"
-          placeholder="Ürün ara..."
-          value={metin}
-          onChange={(e) => setMetin(e.target.value)}
-          maxLength={60}
-          aria-label="Ürün ara"
-        />
-        {filtreVar && (
-          <button className="filtre-temizle" onClick={temizle}>
-            Filtreleri temizle
-          </button>
-        )}
-      </div>
-
-      <div className="filtre-cubugu">
-        <button
-          className={`filtre-btn ${!seciliSlug ? 'secili' : ''}`}
-          onClick={() => kategoriSec(null)}
-        >
-          Tümü
-        </button>
-        {kategoriler.map((k) => (
-          <button
-            key={k.id}
-            className={`filtre-btn ${seciliSlug === k.slug ? 'secili' : ''}`}
-            onClick={() => kategoriSec(k.slug)}
-          >
-            {k.name}
-          </button>
-        ))}
-      </div>
-
-      {yukleniyor && <p>Yükleniyor...</p>}
-      {hata && <p>Ürünler yüklenemedi: {hata}</p>}
-
-      {!yukleniyor && !hata && (
-        <p className="sonuc-bilgi">
-          {urunler.length} ürün
-          {araParam && <> — "{araParam}" araması</>}
-          {seciliAd && <> — {seciliAd} kategorisi</>}
-        </p>
-      )}
-
-      {!yukleniyor && !hata && urunler.length === 0 && (
-        <div className="bos-sonuc">
-          <p>
-            {filtreVar
-              ? 'Aramanıza uygun ürün bulunamadı. Farklı bir kelime deneyin ya da filtreleri temizleyin.'
-              : 'Henüz ürün eklenmedi.'}
-          </p>
+    <div className="katalog">
+      <header className="katalog-ust">
+        <div className="katalog-ust-ic">
+          <span className="kucuk-ust">Katalog</span>
+          <h1>YaylaTadı Ürün Kataloğu</h1>
+          <p>Doğanın farklı tatlarını ve geleneksel ürünlerimizi bir arada keşfedin.</p>
         </div>
-      )}
+      </header>
 
-      <div className="urun-grid">
-        {urunler.map((u) => (
-          <ProductCard key={u.id} urun={u} />
-        ))}
-      </div>
-    </section>
+      <section className="bolum">
+        <div className="arama-satiri">
+          <input
+            type="search"
+            className="site-arama"
+            placeholder="Ürün ara... (örn. elma)"
+            value={metin}
+            onChange={(e) => setMetin(e.target.value)}
+            maxLength={60}
+            aria-label="Ürün ara"
+          />
+          <select
+            className="siralama"
+            value={siralama}
+            onChange={(e) => siralamaSec(e.target.value)}
+            aria-label="Sıralama"
+          >
+            <option value="yeni">En yeni</option>
+            <option value="ad-az">Ada göre (A-Z)</option>
+            <option value="ad-za">Ada göre (Z-A)</option>
+          </select>
+          {filtreVar && (
+            <button className="filtre-temizle" onClick={temizle}>
+              Filtreleri temizle
+            </button>
+          )}
+        </div>
+
+        <div className="filtre-cubugu">
+          <button
+            className={`filtre-btn ${!seciliSlug ? 'secili' : ''}`}
+            onClick={() => kategoriSec(null)}
+          >
+            Tümü
+          </button>
+          {kategoriler.map((k) => (
+            <button
+              key={k.id}
+              className={`filtre-btn ${seciliSlug === k.slug ? 'secili' : ''}`}
+              onClick={() => kategoriSec(k.slug)}
+            >
+              {k.name}
+            </button>
+          ))}
+        </div>
+
+        {yukleniyor && <p className="sonuc-bilgi">Yükleniyor...</p>}
+        {hata && <p>Ürünler yüklenemedi: {hata}</p>}
+
+        {!yukleniyor && !hata && (
+          <p className="sonuc-bilgi">
+            {urunler.length} ürün
+            {araParam && <> · "{araParam}" araması</>}
+            {seciliAd && <> · {seciliAd}</>}
+          </p>
+        )}
+
+        {!yukleniyor && !hata && urunler.length === 0 && (
+          <div className="bos-sonuc">
+            <p>
+              {filtreVar
+                ? 'Aramanıza uygun ürün bulunamadı. Farklı bir kelime deneyin ya da filtreleri temizleyin.'
+                : 'Henüz ürün eklenmedi.'}
+            </p>
+          </div>
+        )}
+
+        <div className="urun-grid">
+          {urunler.map((u) => (
+            <ProductCard key={u.id} urun={u} />
+          ))}
+        </div>
+      </section>
+    </div>
   )
 }
 

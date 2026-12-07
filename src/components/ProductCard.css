@@ -1,48 +1,71 @@
 .urun-kart {
-  background: var(--renk-beyaz);
-  border: 1px solid #eee;
-  border-radius: 14px;
-  overflow: hidden;
   display: flex;
   flex-direction: column;
-  transition: 0.2s;
+  background: var(--renk-beyaz);
+  border: 1px solid var(--cizgi);
+  transition: border-color 0.2s;
 }
 
 .urun-kart:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+  border-color: var(--renk-ana);
 }
 
 .urun-gorsel {
   width: 100%;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 4 / 5;
   background: var(--renk-arka-acik);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--renk-yazi-soluk);
-  font-size: 0.9rem;
+  overflow: hidden;
 }
 
-.urun-gorsel img {
+/* Ürün kesilmesin: tamamı görünür */
+.urun-gorsel > img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+}
+
+.urun-yedek {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: var(--renk-yazi-soluk);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+}
+
+.urun-yedek img {
+  width: 64px;
+  height: 64px;
+  opacity: 0.55;
 }
 
 .urun-bilgi {
-  padding: 14px 16px 18px;
+  padding: 16px 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.urun-kategori {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--renk-ana-koyu);
 }
 
 .urun-bilgi h3 {
-  font-size: 1.05rem;
-  margin-bottom: 6px;
+  font-size: 1.4rem;
 }
 
 .urun-bilgi p {
   font-size: 0.88rem;
   color: var(--renk-yazi-soluk);
-  margin-bottom: 10px;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -51,5 +74,27 @@
 
 .urun-fiyat {
   color: var(--renk-ana-koyu);
-  font-size: 1.1rem;
+}
+
+.urun-incele {
+  margin-top: auto;
+  padding-top: 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 600px) {
+  .urun-bilgi {
+    padding: 10px 10px 14px;
+  }
+
+  .urun-bilgi h3 {
+    font-size: 1.1rem;
+  }
+
+  .urun-bilgi p {
+    display: none;
+  }
 }

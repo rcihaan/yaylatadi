@@ -1,0 +1,55 @@
+.katalog-ust {
+  background: var(--renk-arka-acik);
+  border-bottom: 1px solid var(--cizgi);
+}
+
+.katalog-ust-ic {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 48px 20px;
+}
+
+.katalog-ust h1 {
+  font-size: 3rem;
+  margin-bottom: 10px;
+}
+
+.katalog-ust p {
+  color: var(--renk-yazi-soluk);
+  font-size: 1.05rem;
+}
+
+.siralama {
+  padding: 12px 14px;
+  border: 1px solid var(--renk-toprak);
+  border-radius: 4px;
+  background: var(--renk-beyaz);
+  color: var(--renk-yazi);
+}
+
+/* Katalogda masaüstünde 4 sütun */
+.katalog .urun-grid {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+@media (max-width: 1000px) {
+  .katalog .urun-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .katalog .urun-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .katalog-ust-ic {
+    padding: 32px 16px;
+  }
+
+  .katalog-ust h1 {
+    font-size: 2.1rem;
+  }
+}

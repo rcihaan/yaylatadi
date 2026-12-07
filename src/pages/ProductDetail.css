@@ -1,6 +1,25 @@
+.detay-yol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.82rem;
+  color: var(--renk-yazi-soluk);
+  margin-bottom: 26px;
+}
+
+.detay-yol a:hover {
+  color: var(--renk-ana-koyu);
+}
+
+.detay-yol strong {
+  color: var(--renk-yazi);
+  font-weight: 600;
+}
+
 .detay-geri {
   display: inline-block;
-  margin-bottom: 20px;
+  margin-top: 16px;
   color: var(--renk-ana-koyu);
   font-weight: 600;
 }
@@ -8,7 +27,7 @@
 .detay {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 40px;
+  gap: 56px;
   align-items: start;
 }
 
@@ -16,39 +35,51 @@
   width: 100%;
   aspect-ratio: 1 / 1;
   background: var(--renk-arka-acik);
-  border-radius: 16px;
-  overflow: hidden;
+  border: 1px solid var(--cizgi);
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+}
+
+.detay-gorsel > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.detay-yedek {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
   color: var(--renk-yazi-soluk);
 }
 
-.detay-gorsel img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.detay-yedek img {
+  width: 120px;
+  height: 120px;
+  opacity: 0.55;
 }
 
 .detay-kategori {
   display: inline-block;
-  background: var(--renk-arka-acik);
-  color: var(--renk-ana-koyu);
-  padding: 4px 14px;
-  border-radius: 999px;
-  font-size: 0.85rem;
+  font-size: 0.72rem;
   font-weight: 600;
-  margin-bottom: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--renk-ana-koyu);
+  margin-bottom: 14px;
 }
 
 .detay-bilgi h1 {
-  font-size: 2rem;
-  margin-bottom: 12px;
+  font-size: 3rem;
+  margin-bottom: 16px;
 }
 
 .detay-fiyat {
   display: block;
-  font-size: 1.7rem;
+  font-size: 1.5rem;
   color: var(--renk-ana-koyu);
   margin-bottom: 18px;
 }
@@ -56,25 +87,34 @@
 .detay-aciklama {
   color: var(--renk-yazi-soluk);
   font-size: 1.05rem;
-  line-height: 1.7;
+  line-height: 1.8;
   white-space: pre-line;
+  padding-top: 18px;
+  border-top: 1px solid var(--cizgi);
 }
 
-@media (max-width: 768px) {
-  .detay {
-    grid-template-columns: 1fr;
-    gap: 22px;
-  }
-
-  .detay-bilgi h1 {
-    font-size: 1.5rem;
-  }
+.detay-butonlar {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 28px;
 }
-.detay-paylas {
-  margin-top: 24px;
+
+.detay-butonlar .btn {
   cursor: pointer;
 }
 
 .benzer {
-  margin-top: 60px;
+  margin-top: 70px;
+}
+
+@media (max-width: 800px) {
+  .detay {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .detay-bilgi h1 {
+    font-size: 2.2rem;
+  }
 }

@@ -10,7 +10,7 @@ function RelatedProducts({ kategoriSlug, mevcutSlug }) {
   return (
     <section className="benzer">
       <div className="bolum-baslik">
-        <h2>Aynı kategoriden ürünler</h2>
+        <h2>Diğer Ürünlerimizi Keşfedin</h2>
       </div>
       <div className="urun-grid">
         {liste.map((u) => (

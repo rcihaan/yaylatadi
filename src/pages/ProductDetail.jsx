@@ -8,6 +8,12 @@ function ProductDetail() {
   const { slug } = useParams()
   const { urun, yukleniyor, hata } = useProduct(slug)
   const [kopyalandi, setKopyalandi] = useState(false)
+  const [gorselHata, setGorselHata] = useState(false)
+
+  // Büyük harfli adresleri küçük harfliye yönlendir
+  if (slug !== slug.toLowerCase()) {
+    return <Navigate to={`/urunler/${slug.toLowerCase()}`} replace />
+  }
 
   const paylas = async () => {
     const adres = window.location.href
@@ -23,10 +29,7 @@ function ProductDetail() {
       // kullanıcı paylaşımı iptal etti, sorun yok
     }
   }
-  // /product/URUN-1 gibi büyük harfli adresleri küçük harfliye yönlendir
-  if (slug !== slug.toLowerCase()) {
-    return <Navigate to={`/product/${slug.toLowerCase()}`} replace />
-  }
+
   if (yukleniyor) {
     return (
       <section className="bolum">
@@ -39,7 +42,7 @@ function ProductDetail() {
     return (
       <section className="bolum">
         <p>Ürün yüklenemedi: {hata}</p>
-        <Link to="/urunler" className="detay-geri">← Ürünlere dön</Link>
+        <Link to="/urunler" className="detay-geri">← Kataloğa dön</Link>
       </section>
     )
   }
@@ -51,21 +54,36 @@ function ProductDetail() {
         <p style={{ color: 'var(--renk-yazi-soluk)', margin: '12px 0 24px' }}>
           Aradığınız ürün kaldırılmış ya da bağlantı hatalı olabilir.
         </p>
-        <Link to="/urunler" className="btn btn-ana">Tüm ürünlere git</Link>
+        <Link to="/urunler" className="btn btn-ana">Kataloğa git</Link>
       </section>
     )
   }
 
+  const gorselVar = urun.image_url && !gorselHata
+
   return (
     <section className="bolum">
-      <Link to="/urunler" className="detay-geri">← Ürünlere dön</Link>
+      <nav className="detay-yol" aria-label="Sayfa yolu">
+        <Link to="/urunler">Katalog</Link>
+        {urun.categories && (
+          <>
+            <span>/</span>
+            <Link to={`/urunler?kategori=${urun.categories.slug}`}>{urun.categories.name}</Link>
+          </>
+        )}
+        <span>/</span>
+        <strong>{urun.name}</strong>
+      </nav>
 
       <div className="detay">
         <div className="detay-gorsel">
-          {urun.image_url ? (
-            <img src={urun.image_url} alt={urun.name} />
+          {gorselVar ? (
+            <img src={urun.image_url} alt={urun.name} onError={() => setGorselHata(true)} />
           ) : (
-            <span>Görsel yok</span>
+            <div className="detay-yedek">
+              <img src="/logo.png" alt="" />
+              <span>Fotoğraf yakında</span>
+            </div>
           )}
         </div>
 
@@ -88,9 +106,12 @@ function ProductDetail() {
 
           {urun.description && <p className="detay-aciklama">{urun.description}</p>}
 
-          <button className="btn btn-ikinci detay-paylas" onClick={paylas}>
-            {kopyalandi ? 'Bağlantı kopyalandı ✓' : 'Paylaş'}
-          </button>
+          <div className="detay-butonlar">
+            <button className="btn btn-ikinci" onClick={paylas}>
+              {kopyalandi ? 'Bağlantı kopyalandı ✓' : 'Paylaş'}
+            </button>
+            <Link to="/urunler" className="btn btn-ikinci">Tüm ürünler</Link>
+          </div>
         </div>
       </div>
 

@@ -1,78 +1,58 @@
+import { useEffect, useState } from 'react'
+import { qrOlustur, qrIndir, urunBaglantisi } from '../utils/qr'
 import './QRCard.css'
-import { useState } from 'react'
-import { qrOlustur, urunBaglantisi } from '../utils/qr'
 
 function QRCard({ urun }) {
   const [qr, setQr] = useState('')
-  const [yukleniyor, setYukleniyor] = useState(false)
-  const [hata, setHata] = useState('')
+  const [kopyalandi, setKopyalandi] = useState(false)
 
-  const url = urunBaglantisi(urun.slug)
+  const canliLink = urunBaglantisi(urun.slug)
+  const yerelLink = `${window.location.origin}/urunler/${urun.slug}`
+  const pasif = urun.is_active === false
 
-  async function qrOlusturVeGoster() {
+  useEffect(() => {
+    let iptal = false
+    qrOlustur(urun.slug, 400).then((veri) => {
+      if (!iptal) setQr(veri)
+    })
+    return () => {
+      iptal = true
+    }
+  }, [urun.slug])
+
+  const kopyala = async () => {
     try {
-      setYukleniyor(true)
-      setHata('')
-
-      const sonuc = await qrOlustur(url)
-      setQr(sonuc)
-    } catch (error) {
-      setHata('QR kod oluşturulamadı.')
-      console.error(error)
-    } finally {
-      setYukleniyor(false)
+      await navigator.clipboard.writeText(canliLink)
+      setKopyalandi(true)
+      setTimeout(() => setKopyalandi(false), 2000)
+    } catch {
+      window.prompt('Bağlantıyı kopyalayın:', canliLink)
     }
   }
 
-  function indir() {
-    if (!qr) return
-
-    const link = document.createElement('a')
-    link.href = qr
-    link.download = `${urun.slug}-qr.png`
-    link.click()
-  }
-
   return (
-    <div className="qr-kart">
-      <h3>{urun.name}</h3>
-
-      <span className={urun.is_active ? 'qr-aktif' : 'qr-pasif'}>
-        {urun.is_active ? 'Aktif' : 'Pasif'}
-      </span>
-
-      <p className="qr-link">{url}</p>
-
-      {qr ? (
-        <img
-          src={qr}
-          alt={`${urun.name} QR kodu`}
-          className="qr-gorsel"
-        />
-      ) : (
-        <div className="qr-bos">
-          QR kod henüz oluşturulmadı.
-        </div>
+    <div className={`qr-kart ${pasif ? 'qr-pasif' : ''}`}>
+      {pasif && (
+        <p className="qr-uyari">Pasif ürün: aktif yapılana kadar QR "Ürün bulunamadı" gösterir.</p>
       )}
 
-      {hata && <p className="login-hata">{hata}</p>}
+      <div className="qr-gorsel">
+        {qr ? <img src={qr} alt={`${urun.name} QR kodu`} /> : <span>Hazırlanıyor...</span>}
+      </div>
+
+      <h3>{urun.name}</h3>
+      <p className="qr-link">{canliLink}</p>
 
       <div className="qr-butonlar">
-        <button
-          className="btn"
-          onClick={qrOlusturVeGoster}
-          disabled={yukleniyor}
-        >
-          {yukleniyor ? 'Oluşturuluyor...' : 'QR Kod Oluştur'}
+        <button className="qr-btn qr-btn-ana" onClick={() => qrIndir(urun.slug, urun.slug)}>
+          PNG indir
         </button>
-
-        <button
-          className="btn btn-ikinci"
-          onClick={indir}
-          disabled={!qr}
-        >
-          QR Kod İndir
+        <button className="qr-btn" onClick={kopyala}>
+          {kopyalandi ? 'Kopyalandı ✓' : 'Bağlantıyı kopyala'}
         </button>
+        <a className="qr-btn" href={yerelLink} target="_blank" rel="noreferrer">
+          Test et
+        </a>
       </div>
     </div>
   )

@@ -10,11 +10,18 @@ function aramaTemizle(metin) {
     .slice(0, 60)
 }
 
+const SIRALAMALAR = {
+  yeni: { sutun: 'created_at', artan: false },
+  'ad-az': { sutun: 'name', artan: true },
+  'ad-za': { sutun: 'name', artan: false },
+}
+
 export function useProducts({
   kategoriSlug = null,
   sadeceOneCikan = false,
   limit = null,
   arama = '',
+  siralama = 'yeni',
 } = {}) {
   const [urunler, setUrunler] = useState([])
   const [yukleniyor, setYukleniyor] = useState(true)
@@ -27,6 +34,8 @@ export function useProducts({
       setYukleniyor(true)
       setHata(null)
 
+      const sira = SIRALAMALAR[siralama] || SIRALAMALAR.yeni
+
       let sorgu = supabase
         .from('products')
         .select(
@@ -35,7 +44,7 @@ export function useProducts({
             : 'id, name, slug, description, price, image_url, is_featured, categories(name, slug)'
         )
         .eq('is_active', true)
-        .order('created_at', { ascending: false })
+        .order(sira.sutun, { ascending: sira.artan })
 
       if (kategoriSlug) sorgu = sorgu.eq('categories.slug', kategoriSlug)
       if (sadeceOneCikan) sorgu = sorgu.eq('is_featured', true)
@@ -59,7 +68,7 @@ export function useProducts({
     return () => {
       iptal = true
     }
-  }, [kategoriSlug, sadeceOneCikan, limit, arama])
+  }, [kategoriSlug, sadeceOneCikan, limit, arama, siralama])
 
   return { urunler, yukleniyor, hata }
 }
