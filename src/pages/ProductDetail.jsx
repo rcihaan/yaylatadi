@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, Navigate, useParams } from 'react-router-dom'
 import { useProduct } from '../hooks/useProduct'
 import RelatedProducts from '../components/RelatedProducts'
 import './ProductDetail.css'
@@ -23,7 +23,10 @@ function ProductDetail() {
       // kullanıcı paylaşımı iptal etti, sorun yok
     }
   }
-
+  // /product/URUN-1 gibi büyük harfli adresleri küçük harfliye yönlendir
+  if (slug !== slug.toLowerCase()) {
+    return <Navigate to={`/product/${slug.toLowerCase()}`} replace />
+  }
   if (yukleniyor) {
     return (
       <section className="bolum">
