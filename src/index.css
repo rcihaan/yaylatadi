@@ -4,7 +4,7 @@
   --renk-arka: #FFE0AE;
   --renk-arka-acik: #FFF8ED;
   --renk-beyaz: #FFFDF8;
-  --renk-yazi: #080705;
+    --renk-yazi: #080705;
   --renk-yazi-soluk: #5C5347;
   --renk-yesil: #566747;
   --renk-toprak: #D8C5A5;
@@ -337,4 +337,19 @@ textarea:focus-visible {
     white-space: nowrap;
     flex-shrink: 0;
   }
+}
+main > .bolum:last-child {
+  padding-bottom: 80px;
+}
+
+main > .kapanis:last-child {
+  margin-bottom: 0;
+html {
+  background: #2A2118;
+}
+body {
+  background: var(--renk-beyaz);
+}
+html {
+  background: #2A2118;
 }

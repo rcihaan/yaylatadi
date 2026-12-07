@@ -1,8 +1,8 @@
 .footer {
-  background: var(--renk-yazi);
-  color: var(--renk-arka-acik);
-  margin-top: 80px;
-  padding: 44px 20px 22px;
+  background: #2A2118;
+  color: #FFF3DC;
+  margin-top: 0;
+  padding: 44px 20px 0;
 }
 
 .footer-ic {
@@ -34,7 +34,7 @@
 }
 
 .footer-marka p {
-  color: var(--renk-toprak);
+  color: #D8C5A5;
   font-size: 0.9rem;
 }
 
@@ -57,9 +57,9 @@
 .footer-telif {
   max-width: 1200px;
   margin: 30px auto 0;
-  padding-top: 18px;
-  border-top: 1px solid rgba(255, 224, 174, 0.2);
-  color: var(--renk-toprak);
+  padding: 18px 0 22px;
+  border-top: 1px solid rgba(255, 224, 174, 0.18);
+  color: #D8C5A5;
   font-size: 0.82rem;
   text-align: center;
 }

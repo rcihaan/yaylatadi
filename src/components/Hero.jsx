@@ -21,7 +21,7 @@ function Hero() {
           </div>
         </div>
 
-        <div className="hero-gorsel">
+                <div className={`hero-gorsel ${ayar.hero_image_url ? '' : 'logo-modu'}`}>
           {ayar.hero_image_url ? (
             <img src={ayar.hero_image_url} alt="YaylaTadı doğal ürünler" />
           ) : (
