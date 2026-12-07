@@ -92,3 +92,20 @@
     width: 180px;
   }
 }
+.hero-yazi h1 {
+  overflow-wrap: anywhere;
+}
+
+.hero-logo.hero-ozel {
+  width: 380px;
+  height: 280px;
+  object-fit: cover;
+}
+
+@media (max-width: 768px) {
+  .hero-logo.hero-ozel {
+    width: 100%;
+    max-width: 380px;
+    height: 200px;
+  }
+}

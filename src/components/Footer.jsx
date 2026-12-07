@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom'
 import './Footer.css'
+import { useSiteSettings } from '../hooks/useSiteSettings'
 
 function Footer() {
+    const ayar = useSiteSettings()
   return (
     <footer className="footer">
       <div className="footer-ic">
@@ -9,7 +11,7 @@ function Footer() {
           <img src="/logo.png" alt="YAYLATADI" />
           <div>
             <strong>YAYLATADI</strong>
-            <p>Ürünlerimizi keşfedin.</p>
+                        <p>{ayar.footer_text}</p>
           </div>
         </div>
 
