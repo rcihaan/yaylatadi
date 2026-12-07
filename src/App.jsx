@@ -6,7 +6,6 @@ import Home from './pages/Home'
 import Categories from './pages/Categories'
 import Products from './pages/Products'
 import ProductDetail from './pages/ProductDetail'
-import SupabaseTest from './pages/SupabaseTest'
 import Login from './admin/Login'
 import ProtectedRoute from './admin/ProtectedRoute'
 import AdminLayout from './admin/AdminLayout'
@@ -29,7 +28,6 @@ function Duzen() {
           <Route path="/kategoriler" element={<Categories />} />
           <Route path="/urunler" element={<Products />} />
           <Route path="/product/:slug" element={<ProductDetail />} />
-          <Route path="/supabase-test" element={<SupabaseTest />} />
 
           <Route path="/admin/login" element={<Login />} />
           <Route
