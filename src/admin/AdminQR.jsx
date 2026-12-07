@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import QRCard from '../components/QRCard'
+import SiteQRCard from '../components/SiteQRCard'
 import './AdminProducts.css'
 
 const SAYFA = 12
@@ -44,6 +45,8 @@ function AdminQR() {
     <>
       <h1 className="admin-baslik">QR Kodlar</h1>
 
+      <SiteQRCard />
+
       {hata && <p className="login-hata" style={{ marginBottom: '14px' }}>Ürünler yüklenemedi: {hata}</p>}
 
       <div className="qr-araclar">
@@ -71,11 +74,6 @@ function AdminQR() {
       </div>
 
       {yukleniyor && <p>Yükleniyor...</p>}
-      {!yukleniyor && !hata && urunler.length === 0 && (
-        <div className="admin-kutu">
-          <p>Henüz ürün yok. Önce Ürünler sayfasından ürün ekle.</p>
-        </div>
-      )}
       {!yukleniyor && urunler.length > 0 && filtreli.length === 0 && <p>Uygun ürün yok.</p>}
 
       <div className="qr-grid">
