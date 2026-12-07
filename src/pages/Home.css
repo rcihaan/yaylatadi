@@ -1,0 +1,135 @@
+.kucuk-ust {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--renk-ana-koyu);
+  margin-bottom: 14px;
+}
+
+/* Marka alanı */
+.marka {
+  scroll-margin-top: 70px;
+}
+
+.marka-ic {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 56px;
+  align-items: start;
+  padding-top: 20px;
+  border-top: 2px solid var(--renk-ana);
+}
+
+.marka-ic h2 {
+  font-size: 2.8rem;
+}
+
+.marka-ic p {
+  font-size: 1.1rem;
+  color: var(--renk-yazi-soluk);
+  padding-top: 34px;
+}
+
+/* Kategori ızgarası (ana sayfada 3 sütun) */
+.kategori-grid.uc-sutun {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+/* Değerler */
+.degerler {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 28px;
+}
+
+.deger {
+  border-top: 1px solid var(--yazi, #080705);
+  padding-top: 16px;
+}
+
+.deger span {
+  font-family: var(--font-baslik);
+  font-size: 1.1rem;
+  color: var(--renk-ana-koyu);
+}
+
+.deger h3 {
+  font-size: 1.4rem;
+  margin: 8px 0;
+}
+
+.deger p {
+  font-size: 0.92rem;
+  color: var(--renk-yazi-soluk);
+}
+
+/* Kapanış */
+.kapanis {
+  background: var(--renk-arka);
+  margin-top: 70px;
+  border-top: 1px solid var(--cizgi);
+}
+
+.kapanis-ic {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 64px 20px;
+  text-align: center;
+}
+
+.kapanis-ic h2 {
+  font-size: 2.6rem;
+  margin-bottom: 14px;
+}
+
+.kapanis-ic p {
+  color: var(--renk-yazi-soluk);
+  margin-bottom: 28px;
+}
+
+@media (max-width: 900px) {
+  .marka-ic {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .marka-ic h2 {
+    font-size: 2.1rem;
+  }
+
+  .marka-ic p {
+    padding-top: 0;
+  }
+
+  .kategori-grid.uc-sutun {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .degerler {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .degerler {
+    gap: 20px;
+  }
+
+  .deger h3 {
+    font-size: 1.15rem;
+  }
+
+  .kapanis {
+    margin-top: 50px;
+  }
+
+  .kapanis-ic {
+    padding: 44px 16px;
+  }
+
+  .kapanis-ic h2 {
+    font-size: 1.9rem;
+  }
+}

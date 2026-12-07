@@ -1,32 +1,61 @@
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 28px;
+  border: 1.5px solid var(--renk-ana);
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.btn-ana {
+  background: var(--renk-ana);
+  color: var(--renk-yazi);
+}
+
+.btn-ikinci {
+  background: transparent;
+  color: var(--renk-yazi);
+}
+
 .hero {
-  background: linear-gradient(135deg, var(--renk-arka) 0%, var(--renk-arka-acik) 100%);
-  padding: 50px 20px;
+  background: var(--renk-arka-acik);
+  border-bottom: 1px solid var(--cizgi);
 }
 
 .hero-ic {
   max-width: 1200px;
   margin: 0 auto;
-  display: flex;
+  padding: 64px 20px;
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
   align-items: center;
-  justify-content: space-between;
-  gap: 30px;
+  gap: 56px;
 }
 
-.hero-yazi {
-  flex: 1;
+.hero-ust {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--renk-ana-koyu);
+  margin-bottom: 18px;
 }
 
 .hero-yazi h1 {
-  font-size: 2.8rem;
-  letter-spacing: 3px;
-  margin-bottom: 12px;
+  font-size: 3.6rem;
+  line-height: 1.05;
+  margin-bottom: 22px;
 }
 
 .hero-yazi p {
-  font-size: 1.1rem;
+  font-size: 1.08rem;
   color: var(--renk-yazi-soluk);
-  max-width: 480px;
-  margin-bottom: 24px;
+  max-width: 520px;
+  margin-bottom: 32px;
 }
 
 .hero-butonlar {
@@ -35,77 +64,53 @@
   flex-wrap: wrap;
 }
 
-.hero-logo {
-  width: 280px;
-  border-radius: 20px;
+.hero-gorsel {
+  aspect-ratio: 4 / 5;
+  max-height: 520px;
+  width: 100%;
+  background: var(--renk-arka);
+  border: 1px solid var(--cizgi);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.btn {
-  display: inline-block;
-  padding: 12px 26px;
-  border-radius: 8px;
-  font-weight: 600;
-  border: 2px solid var(--renk-ana);
-  transition: 0.2s;
-}
-
-.btn-ana {
-  background: var(--renk-ana);
-  color: var(--renk-beyaz);
-}
-
-.btn-ana:hover {
-  background: var(--renk-ana-koyu);
-  border-color: var(--renk-ana-koyu);
-}
-
-.btn-ikinci {
-  background: transparent;
-  color: var(--renk-yazi);
-}
-
-.btn-ikinci:hover {
-  background: var(--renk-ana);
-  color: var(--renk-beyaz);
-}
-
-@media (max-width: 768px) {
-  .hero-ic {
-    flex-direction: column-reverse;
-    text-align: center;
-  }
-
-  .hero-yazi h1 {
-    font-size: 2rem;
-  }
-
-  .hero-yazi p {
-    margin-left: auto;
-    margin-right: auto;
-  }
-
-  .hero-butonlar {
-    justify-content: center;
-  }
-
-  .hero-logo {
-    width: 180px;
-  }
-}
-.hero-yazi h1 {
-  overflow-wrap: anywhere;
-}
-
-.hero-logo.hero-ozel {
-  width: 380px;
-  height: 280px;
+.hero-gorsel img {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
 }
 
-@media (max-width: 768px) {
-  .hero-logo.hero-ozel {
+.hero-gorsel img.hero-logo {
+  width: 78%;
+  height: auto;
+  object-fit: contain;
+}
+
+@media (max-width: 900px) {
+  .hero-ic {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding: 40px 16px;
+  }
+
+  .hero-yazi h1 {
+    font-size: 2.5rem;
+  }
+
+  .hero-gorsel {
+    aspect-ratio: 4 / 3;
+    max-height: 340px;
+  }
+}
+
+@media (max-width: 420px) {
+  .hero-yazi h1 {
+    font-size: 2.1rem;
+  }
+
+  .hero-butonlar .btn {
     width: 100%;
-    max-width: 380px;
-    height: 200px;
   }
 }

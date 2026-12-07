@@ -4,24 +4,30 @@ import './Hero.css'
 
 function Hero() {
   const ayar = useSiteSettings()
-  const ozelGorsel = !!ayar.hero_image_url
 
   return (
     <section className="hero">
       <div className="hero-ic">
         <div className="hero-yazi">
-          <h1>{ayar.hero_title}</h1>
-          <p>{ayar.hero_text}</p>
+          <span className="hero-ust">Doğal ürünler kataloğu</span>
+          <h1>Doğadan Gelen, Gelenekten İlham Alan Lezzetler.</h1>
+          <p>
+            YaylaTadı, doğanın sunduğu değerleri geleneksel üretim anlayışıyla buluşturur.
+            Fermente sirkelerden doğal ürünlere uzanan seçkimizi keşfedin.
+          </p>
           <div className="hero-butonlar">
-            <Link to="/urunler" className="btn btn-ana">Ürünleri Gör</Link>
-            <Link to="/kategoriler" className="btn btn-ikinci">Kategoriler</Link>
+            <Link to="/urunler" className="btn btn-ana">Ürünlerimizi Keşfedin</Link>
+            <Link to="/#marka" className="btn btn-ikinci">Bizi Tanıyın</Link>
           </div>
         </div>
-        <img
-          className={`hero-logo ${ozelGorsel ? 'hero-ozel' : ''}`}
-          src={ayar.hero_image_url || '/logo.png'}
-          alt={ayar.hero_title}
-        />
+
+        <div className="hero-gorsel">
+          {ayar.hero_image_url ? (
+            <img src={ayar.hero_image_url} alt="YaylaTadı doğal ürünler" />
+          ) : (
+            <img className="hero-logo" src="/logo.png" alt="YaylaTadı logosu" />
+          )}
+        </div>
       </div>
     </section>
   )

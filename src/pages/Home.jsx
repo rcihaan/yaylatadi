@@ -1,62 +1,61 @@
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import Hero from '../components/Hero'
 import CategoryCard from '../components/CategoryCard'
 import ProductCard from '../components/ProductCard'
 import { useCategories } from '../hooks/useCategories'
 import { useProducts } from '../hooks/useProducts'
+import './Home.css'
+
+const DEGERLER = [
+  { no: '01', baslik: 'Geleneksel Üretim Anlayışı', metin: 'Gelenekten ilham alan, sabırlı bir üretim yaklaşımı.' },
+  { no: '02', baslik: 'Doğadan İlham Alan Ürünler', metin: 'Meyveler, bitkiler ve doğanın sunduğu çeşitlilik.' },
+  { no: '03', baslik: 'Özenli Hazırlık', metin: 'Her ürün için özen ve dikkatle yürütülen hazırlık.' },
+  { no: '04', baslik: "YaylaTadı'na Özgü Seçki", metin: 'Markamıza özel olarak bir araya getirilmiş ürünler.' },
+]
 
 function Home() {
   const kat = useCategories()
-  const oneCikan = useProducts({ sadeceOneCikan: true, limit: 3 })
-  const tumu = useProducts({ limit: 6 })
-  const navigate = useNavigate()
-  const [arama, setArama] = useState('')
-
-  const araGit = (e) => {
-    e.preventDefault()
-    const metin = arama.trim()
-    navigate(metin ? `/urunler?ara=${encodeURIComponent(metin)}` : '/urunler')
-  }
+  const oneCikan = useProducts({ sadeceOneCikan: true, limit: 6 })
 
   return (
     <>
       <Hero />
 
-      <form className="ana-arama" onSubmit={araGit}>
-        <input
-          type="search"
-          className="site-arama"
-          placeholder="Ürün ara..."
-          value={arama}
-          onChange={(e) => setArama(e.target.value)}
-          maxLength={60}
-          aria-label="Ürün ara"
-        />
-        <button type="submit" className="btn btn-ana">Ara</button>
-      </form>
-
-      <section className="bolum">
-        <div className="bolum-baslik">
-          <h2>Kategoriler</h2>
-          <Link to="/kategoriler">Tümünü gör →</Link>
-        </div>
-        {kat.yukleniyor && <p>Yükleniyor...</p>}
-        {kat.hata && <p>Kategoriler yüklenemedi: {kat.hata}</p>}
-        {!kat.yukleniyor && !kat.hata && kat.kategoriler.length === 0 && (
-          <p>Henüz kategori eklenmedi.</p>
-        )}
-        <div className="kategori-grid">
-          {kat.kategoriler.slice(0, 4).map((k) => (
-            <CategoryCard key={k.id} kategori={k} />
-          ))}
+      <section className="marka bolum" id="marka">
+        <div className="marka-ic">
+          <div>
+            <span className="kucuk-ust">Marka</span>
+            <h2>Doğallığın Değerini Yaşatıyoruz.</h2>
+          </div>
+          <p>
+            YaylaTadı, geleneksel üretim anlayışını ve doğanın sunduğu çeşitliliği bir araya
+            getiren bir markadır. Her ürünümüzde doğallığa, özenli üretime ve özgün lezzetlere
+            önem veriyoruz.
+          </p>
         </div>
       </section>
+
+      {(kat.yukleniyor || kat.hata || kat.kategoriler.length > 0) && (
+        <section className="bolum">
+          <div className="bolum-baslik">
+            <h2>Kategoriler</h2>
+            <Link to="/kategoriler">Tümünü gör →</Link>
+          </div>
+          {kat.yukleniyor && <p>Yükleniyor...</p>}
+          {kat.hata && <p>Kategoriler yüklenemedi: {kat.hata}</p>}
+          <div className="kategori-grid uc-sutun">
+            {kat.kategoriler.slice(0, 6).map((k) => (
+              <CategoryCard key={k.id} kategori={k} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {(oneCikan.yukleniyor || oneCikan.urunler.length > 0) && (
         <section className="bolum">
           <div className="bolum-baslik">
             <h2>Öne Çıkan Ürünler</h2>
+            <Link to="/urunler">Tüm ürünler →</Link>
           </div>
           {oneCikan.yukleniyor && <p>Yükleniyor...</p>}
           {oneCikan.hata && <p>Ürünler yüklenemedi: {oneCikan.hata}</p>}
@@ -69,19 +68,22 @@ function Home() {
       )}
 
       <section className="bolum">
-        <div className="bolum-baslik">
-          <h2>Tüm Ürünler</h2>
-          <Link to="/urunler">Tümünü gör →</Link>
-        </div>
-        {tumu.yukleniyor && <p>Yükleniyor...</p>}
-        {tumu.hata && <p>Ürünler yüklenemedi: {tumu.hata}</p>}
-        {!tumu.yukleniyor && !tumu.hata && tumu.urunler.length === 0 && (
-          <p>Henüz ürün eklenmedi.</p>
-        )}
-        <div className="urun-grid">
-          {tumu.urunler.map((u) => (
-            <ProductCard key={u.id} urun={u} />
+        <div className="degerler">
+          {DEGERLER.map((d) => (
+            <div className="deger" key={d.no}>
+              <span>{d.no}</span>
+              <h3>{d.baslik}</h3>
+              <p>{d.metin}</p>
+            </div>
           ))}
+        </div>
+      </section>
+
+      <section className="kapanis">
+        <div className="kapanis-ic">
+          <h2>YaylaTadı dünyasını keşfedin.</h2>
+          <p>Doğadan gelen ürünlerimizi inceleyin ve sizin için hazırladığımız seçkiyi keşfedin.</p>
+          <Link to="/urunler" className="btn btn-ana">Ürünleri Keşfet</Link>
         </div>
       </section>
     </>

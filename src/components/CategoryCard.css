@@ -1,28 +1,23 @@
 .kategori-kart {
+  display: flex;
+  flex-direction: column;
   background: var(--renk-beyaz);
-  border: 1px solid #eee;
-  border-radius: 14px;
-  padding: 18px;
-  text-align: center;
-  transition: 0.2s;
+  border: 1px solid var(--cizgi);
+  transition: border-color 0.2s;
 }
 
 .kategori-kart:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
   border-color: var(--renk-ana);
 }
 
 .kategori-gorsel {
   width: 100%;
   aspect-ratio: 4 / 3;
-  border-radius: 10px;
-  background: var(--renk-arka-acik);
+  background: var(--renk-arka);
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  margin-bottom: 12px;
 }
 
 .kategori-gorsel img {
@@ -32,17 +27,53 @@
 }
 
 .kategori-gorsel span {
-  font-size: 2.5rem;
-  font-weight: 700;
-  color: var(--renk-ana);
+  font-family: var(--font-baslik);
+  font-size: 4rem;
+  font-weight: 600;
+  color: var(--renk-ana-koyu);
 }
 
-.kategori-kart h3 {
-  font-size: 1.05rem;
-  margin-bottom: 4px;
+.kategori-metin {
+  padding: 18px 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
 }
 
-.kategori-kart p {
-  font-size: 0.85rem;
+.kategori-metin h3 {
+  font-size: 1.45rem;
+}
+
+.kategori-metin p {
+  font-size: 0.88rem;
   color: var(--renk-yazi-soluk);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.kategori-link {
+  margin-top: auto;
+  padding-top: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--renk-ana-koyu);
+}
+
+@media (max-width: 600px) {
+  .kategori-metin {
+    padding: 12px 12px 14px;
+  }
+
+  .kategori-metin h3 {
+    font-size: 1.15rem;
+  }
+
+  .kategori-metin p {
+    display: none;
+  }
 }
