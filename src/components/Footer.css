@@ -1,7 +1,8 @@
 .footer {
-  background: var(--renk-arka-acik);
-  margin-top: 60px;
-  padding: 36px 20px 22px;
+  background: var(--renk-yazi);
+  color: var(--renk-arka-acik);
+  margin-top: 80px;
+  padding: 44px 20px 22px;
 }
 
 .footer-ic {
@@ -17,45 +18,49 @@
 .footer-marka {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
 }
 
 .footer-marka img {
-  width: 52px;
-  height: 52px;
-  border-radius: 10px;
+  width: 60px;
+  height: 60px;
+  border-radius: 4px;
 }
 
 .footer-marka strong {
-  letter-spacing: 1px;
+  font-family: var(--font-baslik);
+  font-size: 1.5rem;
+  letter-spacing: 0.08em;
 }
 
 .footer-marka p {
-  color: var(--renk-yazi-soluk);
+  color: var(--renk-toprak);
   font-size: 0.9rem;
 }
 
 .footer-menu {
   display: flex;
-  gap: 22px;
+  gap: 28px;
   flex-wrap: wrap;
 }
 
 .footer-menu a {
-  font-weight: 500;
+  font-size: 0.82rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .footer-menu a:hover {
-  color: var(--renk-ana-koyu);
+  color: var(--renk-ana);
 }
 
 .footer-telif {
   max-width: 1200px;
-  margin: 22px auto 0;
-  padding-top: 16px;
-  border-top: 1px solid rgba(0, 0, 0, 0.08);
-  color: var(--renk-yazi-soluk);
-  font-size: 0.85rem;
+  margin: 30px auto 0;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 224, 174, 0.2);
+  color: var(--renk-toprak);
+  font-size: 0.82rem;
   text-align: center;
 }
 

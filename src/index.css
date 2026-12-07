@@ -1,11 +1,16 @@
 :root {
-  --renk-ana: #ef8022;
-  --renk-ana-koyu: #d46a10;
-  --renk-arka: #fdd18f;
-  --renk-arka-acik: #fbe8c4;
-  --renk-yazi: #111111;
-  --renk-yazi-soluk: #5c5c5c;
-  --renk-beyaz: #ffffff;
+  --renk-ana: #F47B20;
+  --renk-ana-koyu: #B4530A;
+  --renk-arka: #FFE0AE;
+  --renk-arka-acik: #FFF8ED;
+  --renk-beyaz: #FFFDF8;
+  --renk-yazi: #080705;
+  --renk-yazi-soluk: #5C5347;
+  --renk-yesil: #566747;
+  --renk-toprak: #D8C5A5;
+  --cizgi: #E9DDC7;
+  --font-baslik: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-metin: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
 * {
@@ -14,11 +19,25 @@
   padding: 0;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-metin);
   background: var(--renk-beyaz);
   color: var(--renk-yazi);
-  line-height: 1.5;
+  line-height: 1.6;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-baslik);
+  font-weight: 600;
+  line-height: 1.15;
 }
 
 a {
@@ -30,26 +49,81 @@ img {
   max-width: 100%;
   display: block;
 }
+
+input,
+select,
+textarea,
+button {
+  font-family: inherit;
+}
+
+/* iPhone'da giriş kutusuna dokununca sayfa yakınlaşmasın */
+input,
+select,
+textarea {
+  font-size: 16px;
+}
+
+button,
+.btn {
+  min-height: 44px;
+}
+
+/* ---------- DÜĞMELER ---------- */
+
+a.btn,
+button.btn {
+  border-radius: 4px;
+  letter-spacing: 0.03em;
+}
+
+.btn.btn-ana {
+  background: var(--renk-ana);
+  border-color: var(--renk-ana);
+  color: var(--renk-yazi);
+}
+
+.btn.btn-ana:hover {
+  background: var(--renk-yazi);
+  border-color: var(--renk-yazi);
+  color: var(--renk-arka-acik);
+}
+
+.btn.btn-ikinci {
+  background: transparent;
+  border-color: var(--renk-yazi);
+  color: var(--renk-yazi);
+}
+
+.btn.btn-ikinci:hover {
+  background: var(--renk-yazi);
+  border-color: var(--renk-yazi);
+  color: var(--renk-arka-acik);
+}
+
+/* ---------- BÖLÜMLER ---------- */
+
 .bolum {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 50px 20px 0;
+  padding: 60px 20px 0;
 }
 
 .bolum-baslik {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  margin-bottom: 22px;
+  margin-bottom: 26px;
 }
 
 .bolum-baslik h2 {
-  font-size: 1.6rem;
+  font-size: 2.1rem;
 }
 
 .bolum-baslik a {
   color: var(--renk-ana-koyu);
   font-weight: 600;
+  font-size: 0.9rem;
 }
 
 .kategori-grid {
@@ -64,45 +138,8 @@ img {
   gap: 22px;
 }
 
-@media (max-width: 900px) {
-  .kategori-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
+/* ---------- ARAMA VE FİLTRE ---------- */
 
-  .urun-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 480px) {
-  .urun-grid {
-    gap: 12px;
-  }
-}
-.filtre-cubugu {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 24px;
-}
-
-.filtre-btn {
-  padding: 8px 18px;
-  border-radius: 999px;
-  border: 1.5px solid var(--renk-ana);
-  background: var(--renk-beyaz);
-  color: var(--renk-yazi);
-  font-weight: 500;
-  font-size: 0.95rem;
-  cursor: pointer;
-  transition: 0.2s;
-}
-
-.filtre-btn:hover,
-.filtre-btn.secili {
-  background: var(--renk-ana);
-  color: var(--renk-beyaz);
-}
 .arama-satiri {
   display: flex;
   gap: 12px;
@@ -116,10 +153,8 @@ img {
   min-width: 220px;
   max-width: 460px;
   padding: 12px 16px;
-  border: 1.5px solid #ddd;
-  border-radius: 999px;
-  font-size: 1rem;
-  font-family: inherit;
+  border: 1px solid var(--renk-toprak);
+  border-radius: 4px;
   background: var(--renk-beyaz);
 }
 
@@ -141,6 +176,31 @@ img {
   text-decoration: underline;
 }
 
+.filtre-cubugu {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.filtre-btn {
+  padding: 8px 18px;
+  border-radius: 2px;
+  border: 1px solid var(--renk-yazi);
+  background: transparent;
+  color: var(--renk-yazi);
+  font-weight: 500;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.filtre-btn:hover,
+.filtre-btn.secili {
+  background: var(--renk-yazi);
+  color: var(--renk-arka-acik);
+}
+
 .sonuc-bilgi {
   color: var(--renk-yazi-soluk);
   font-size: 0.92rem;
@@ -149,7 +209,7 @@ img {
 
 .bos-sonuc {
   background: var(--renk-arka-acik);
-  border-radius: 14px;
+  border: 1px solid var(--cizgi);
   padding: 30px 20px;
   text-align: center;
   color: var(--renk-yazi-soluk);
@@ -172,42 +232,77 @@ img {
   padding: 12px 26px;
   font-size: 1rem;
 }
-/* ---------- MOBİL İYİLEŞTİRMELER ---------- */
 
-/* iPhone'da giriş kutusuna dokununca sayfa yakınlaşmasın (16px altı yazıyı yakınlaştırır) */
-input,
-select,
-textarea {
-  font-size: 16px;
+/* ---------- ERİŞİLEBİLİRLİK ---------- */
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--renk-ana);
+  outline-offset: 2px;
 }
 
-/* Dokunması kolay düğmeler */
-button,
-.btn {
-  min-height: 44px;
+.urun-gorsel img,
+.kategori-gorsel img {
+  transition: transform 0.35s ease;
 }
 
-/* Taşan içerik yatay kaydırma yapmasın */
-html,
-body {
-  overflow-x: hidden;
+.urun-kart:hover .urun-gorsel img,
+.kategori-kart:hover .kategori-gorsel img {
+  transform: scale(1.05);
 }
 
-/* Tablet */
-@media (max-width: 1024px) {
-  .hero-yazi h1 {
-    font-size: 2.4rem;
+.urun-gorsel,
+.kategori-gorsel,
+.detay-gorsel {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
   }
 }
 
-/* Telefon */
+/* ---------- TABLET VE TELEFON ---------- */
+
+@media (max-width: 1024px) {
+  .hero-yazi h1 {
+    font-size: 2.6rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .kategori-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .urun-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 @media (max-width: 600px) {
   .bolum {
-    padding: 34px 16px 0;
+    padding: 38px 16px 0;
   }
 
   .bolum-baslik h2 {
-    font-size: 1.3rem;
+    font-size: 1.7rem;
+  }
+
+  .urun-grid {
+    gap: 12px;
+  }
+
+  .kategori-grid {
+    gap: 12px;
   }
 
   .hero {
@@ -215,35 +310,11 @@ body {
   }
 
   .hero-yazi h1 {
-    font-size: 1.8rem;
-    letter-spacing: 2px;
+    font-size: 2rem;
+    letter-spacing: 1px;
   }
 
   .hero-yazi p {
-    font-size: 1rem;
-  }
-
-  .kategori-grid {
-    gap: 12px;
-  }
-
-  .kategori-kart {
-    padding: 12px;
-  }
-
-  .urun-bilgi {
-    padding: 10px 12px 14px;
-  }
-
-  .urun-bilgi h3 {
-    font-size: 0.95rem;
-  }
-
-  .urun-bilgi p {
-    font-size: 0.8rem;
-  }
-
-  .urun-fiyat {
     font-size: 1rem;
   }
 
@@ -265,52 +336,5 @@ body {
   .filtre-btn {
     white-space: nowrap;
     flex-shrink: 0;
-  }
-
-  .footer {
-    margin-top: 40px;
-  }
-}
-/* ---------- SON RÖTUŞLAR ---------- */
-
-html {
-  /* scroll-behavior: smooth; */
-}
-
-/* Klavye ile gezenler için net odak çerçevesi */
-a:focus-visible,
-button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible {
-  outline: 3px solid var(--renk-ana);
-  outline-offset: 2px;
-}
-
-/* Kart görsellerinde yumuşak yakınlaşma */
-.urun-gorsel img,
-.kategori-gorsel img {
-  transition: transform 0.35s ease;
-}
-
-.urun-kart:hover .urun-gorsel img,
-.kategori-kart:hover .kategori-gorsel img {
-  transform: scale(1.05);
-}
-
-.urun-gorsel,
-.kategori-gorsel,
-.detay-gorsel {
-  overflow: hidden;
-}
-
-/* Hareketi azaltmak isteyenler için animasyonları kapat */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    transition: none !important;
-    animation: none !important;
-    scroll-behavior: auto !important;
   }
 }

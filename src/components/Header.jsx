@@ -11,22 +11,28 @@ function Header() {
     <header className="header">
       <div className="header-ic">
         <Link to="/" className="header-logo" onClick={menuKapat}>
-          <img src="/logo.png" alt="YAYLATADI" />
-          <span>YAYLATADI</span>
+          <img src="/logo.png" alt="YAYLATADI logosu" />
+          <span>YaylaTadı</span>
         </Link>
 
-        <button
-          className="menu-dugme"
-          onClick={() => setMenuAcik(!menuAcik)}
-          aria-label="Menüyü aç/kapat"
-        >
-          {menuAcik ? '✕' : '☰'}
-        </button>
+        <div className="header-sag">
+          <NavLink to="/urunler" className="header-hizli" onClick={menuKapat}>
+            Ürünler
+          </NavLink>
+          <button
+            className="menu-dugme"
+            onClick={() => setMenuAcik(!menuAcik)}
+            aria-label="Menüyü aç/kapat"
+            aria-expanded={menuAcik}
+          >
+            {menuAcik ? '✕' : '☰'}
+          </button>
+        </div>
 
         <nav className={`header-menu ${menuAcik ? 'acik' : ''}`}>
           <NavLink to="/" end onClick={menuKapat}>Ana Sayfa</NavLink>
-          <NavLink to="/kategoriler" onClick={menuKapat}>Kategoriler</NavLink>
           <NavLink to="/urunler" onClick={menuKapat}>Ürünler</NavLink>
+          <NavLink to="/kategoriler" onClick={menuKapat}>Kategoriler</NavLink>
         </nav>
       </div>
     </header>
