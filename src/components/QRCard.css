@@ -124,3 +124,33 @@
   cursor: pointer;
   font-size: 1rem;
 }
+.site-qr {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  text-align: left;
+  margin-bottom: 26px;
+  border: 2px solid var(--renk-ana);
+}
+
+.site-qr .qr-gorsel {
+  max-width: 200px;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.site-qr-bilgi p {
+  color: var(--renk-yazi-soluk);
+  margin-bottom: 8px;
+}
+
+@media (max-width: 600px) {
+  .site-qr {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .site-qr .qr-butonlar {
+    justify-content: center !important;
+  }
+}

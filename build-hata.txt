@@ -1,0 +1,50 @@
+﻿
+> yaylatadi@0.0.0 build
+> vite build
+
+[36mvite v8.4.1 [32mbuilding client environment for production...[36m[39m
+transforming...
+Ô£ô 109 modules transformed.
+node.exe : [31mÔ£ù[39m Build failed in 61ms
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([31mÔ£ù[39m Build failed in 61ms:String 
+   ) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[31merror during build:
+[31mBuild failed with 1 error:
+
+[UNRESOLVED_IMPORT] Could not resolve './AdminProducts.css' in src/components/QRCard.js
+x
+   Ôò¡ÔöÇ[ src/components/QRCard.jsx:5:8 ]
+   Ôöé
+ 5 Ôöé import "./AdminProducts.css";
+   Ôöé        ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔö¼ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ  
+   Ôöé                  Ôò░ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ Module not found.
+   Ôöé 
+   Ôöé Help: 'src/components/QRCard.jsx' is imported by the following path:
+   Ôöé         - src/components/QRCard.jsx
+   Ôöé         - src/admin/AdminQR.jsx
+   Ôöé         - src/App.jsx
+   Ôöé         - src/main.jsx
+   Ôöé         - index.html
+ÔöÇÔöÇÔöÇÔò»
+[31m
+    at aggregateBindingErrorsIntoJsError (file:///C:/Users/ramaz/Documents/YAYLATADI/no
+de_modules/rolldown/dist/shared/error-z4CTM_u3.mjs:110:18)
+    at unwrapBindingResult (file:///C:/Users/ramaz/Documents/YAYLATADI/node_modules/rol
+ldown/dist/shared/error-z4CTM_u3.mjs:78:128)
+    at #build (file:///C:/Users/ramaz/Documents/YAYLATADI/node_modules/rolldown/dist/sh
+ared/rolldown-CiTwiklC.mjs:121:26)
+    at async buildEnvironment (file:///C:/Users/ramaz/Documents/YAYLATADI/node_modules/
+vite/dist/node/chunks/node.js:35240:66)
+    at async Object.build (file:///C:/Users/ramaz/Documents/YAYLATADI/node_modules/vite
+/dist/node/chunks/node.js:35680:19)
+    at async Object.buildApp (file:///C:/Users/ramaz/Documents/YAYLATADI/node_modules/v
+ite/dist/node/chunks/node.js:35677:153)
+    at async CAC.<anonymous> (file:///C:/Users/ramaz/Documents/YAYLATADI/node_modules/v
+ite/dist/node/cli.js:1032:3) {
+  errors: [Getter/Setter]
+}[39m

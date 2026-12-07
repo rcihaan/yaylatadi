@@ -1,61 +1,101 @@
 import { useEffect, useState } from 'react'
-import { qrOlustur, qrIndir, urunBaglantisi } from '../utils/qr'
-import './QRCard.css'
+import { supabase } from '../lib/supabase'
+import QRCard from '../components/QRCard'
+import SiteQRCard from '../components/SiteQRCard'
+import './AdminProducts.css'
 
-function QRCard({ urun }) {
-  const [qr, setQr] = useState('')
-  const [kopyalandi, setKopyalandi] = useState(false)
+const SAYFA = 12
 
-  const canliLink = urunBaglantisi(urun.slug)
-  const yerelLink = `${window.location.origin}/product/${urun.slug}`
-  const pasif = urun.is_active === false
+function AdminQR() {
+  const [urunler, setUrunler] = useState([])
+  const [yukleniyor, setYukleniyor] = useState(true)
+  const [hata, setHata] = useState('')
+  const [arama, setArama] = useState('')
+  const [durum, setDurum] = useState('hepsi')
+  const [gorunenAdet, setGorunenAdet] = useState(SAYFA)
 
   useEffect(() => {
     let iptal = false
-    qrOlustur(urun.slug, 400).then((veri) => {
-      if (!iptal) setQr(veri)
-    })
+    supabase
+      .from('products')
+      .select('id, name, slug, is_active')
+      .order('name')
+      .then(({ data, error }) => {
+        if (iptal) return
+        if (error) setHata(error.message)
+        else setUrunler(data)
+        setYukleniyor(false)
+      })
     return () => {
       iptal = true
     }
-  }, [urun.slug])
+  }, [])
 
-  const kopyala = async () => {
-    try {
-      await navigator.clipboard.writeText(canliLink)
-      setKopyalandi(true)
-      setTimeout(() => setKopyalandi(false), 2000)
-    } catch {
-      window.prompt('Bağlantıyı kopyalayın:', canliLink)
-    }
-  }
+  const filtreli = urunler.filter((u) => {
+    if (durum === 'aktif' && !u.is_active) return false
+    if (durum === 'pasif' && u.is_active) return false
+    const a = arama.trim().toLocaleLowerCase('tr-TR')
+    if (!a) return true
+    return u.name.toLocaleLowerCase('tr-TR').includes(a) || u.slug.includes(a)
+  })
+
+  const gorunen = filtreli.slice(0, gorunenAdet)
 
   return (
-    <div className={`qr-kart ${pasif ? 'qr-pasif' : ''}`}>
-      {pasif && (
-        <p className="qr-uyari">Pasif ürün: aktif yapılana kadar QR "Ürün bulunamadı" gösterir.</p>
+    <>
+      <h1 className="admin-baslik">QR Kodlar</h1>
+
+      <SiteQRCard />
+
+      {hata && <p className="login-hata" style={{ marginBottom: '14px' }}>Ürünler yüklenemedi: {hata}</p>}
+
+      <div className="qr-araclar">
+        <input
+          className="arama"
+          placeholder="Ürün veya adres ara..."
+          value={arama}
+          onChange={(e) => {
+            setArama(e.target.value)
+            setGorunenAdet(SAYFA)
+          }}
+        />
+        <select
+          value={durum}
+          onChange={(e) => {
+            setDurum(e.target.value)
+            setGorunenAdet(SAYFA)
+          }}
+        >
+          <option value="hepsi">Tüm ürünler</option>
+          <option value="aktif">Yalnızca aktif</option>
+          <option value="pasif">Yalnızca pasif</option>
+        </select>
+        {!yukleniyor && <small>{filtreli.length} ürün</small>}
+      </div>
+
+      {yukleniyor && <p>Yükleniyor...</p>}
+      {!yukleniyor && !hata && urunler.length === 0 && (
+        <div className="admin-kutu">
+          <p>Henüz ürün yok. Önce Ürünler sayfasından ürün ekle.</p>
+        </div>
       )}
+      {!yukleniyor && urunler.length > 0 && filtreli.length === 0 && <p>Uygun ürün yok.</p>}
 
-      <div className="qr-gorsel">
-        {qr ? <img src={qr} alt={`${urun.name} QR kodu`} /> : <span>Hazırlanıyor...</span>}
+      <div className="qr-grid">
+        {gorunen.map((u) => (
+          <QRCard key={u.id} urun={u} />
+        ))}
       </div>
 
-      <h3>{urun.name}</h3>
-      <p className="qr-link">{canliLink}</p>
-
-      <div className="qr-butonlar">
-        <button className="qr-btn qr-btn-ana" onClick={() => qrIndir(urun.slug, urun.slug)}>
-          PNG indir
-        </button>
-        <button className="qr-btn" onClick={kopyala}>
-          {kopyalandi ? 'Kopyalandı ✓' : 'Bağlantıyı kopyala'}
-        </button>
-        <a className="qr-btn" href={yerelLink} target="_blank" rel="noreferrer">
-          Test et
-        </a>
-      </div>
-    </div>
+      {filtreli.length > gorunenAdet && (
+        <div className="qr-daha">
+          <button className="btn btn-ikinci" onClick={() => setGorunenAdet((n) => n + SAYFA)}>
+            Daha fazla göster ({filtreli.length - gorunenAdet} ürün daha)
+          </button>
+        </div>
+      )}
+    </>
   )
 }
 
-export default QRCard
+export default AdminQR
