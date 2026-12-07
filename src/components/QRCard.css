@@ -1,96 +1,77 @@
-/* ---------- QR SAYFASI (tek dosya, sıfırdan) ---------- */
-
-.qr-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-  width: 100%;
-}
 
 .qr-kart {
-  background: var(--renk-beyaz);
-  border: 1px solid #eee;
-  border-radius: 14px;
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  border-radius: 12px;
   padding: 18px;
-  text-align: center;
-  min-width: 0;
-}
-
-.qr-pasif {
-  background: #fafafa;
-}
-
-.qr-uyari {
-  background: #fff4e5;
-  color: #8a5300;
-  font-size: 0.78rem;
-  padding: 6px 10px;
-  border-radius: 8px;
-  margin-bottom: 12px;
-}
-
-.qr-gorsel {
-  width: 100%;
-  max-width: 220px;
-  aspect-ratio: 1 / 1;
-  margin: 0 auto 12px;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--renk-yazi-soluk);
-  font-size: 0.9rem;
-}
-
-.qr-gorsel img {
-  width: 100%;
-  height: 100%;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .qr-kart h3 {
-  font-size: 1.05rem;
-  margin-bottom: 6px;
+  margin: 0;
+  font-size: 18px;
+}
+
+.qr-aktif,
+.qr-pasif {
+  width: fit-content;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+.qr-aktif {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.qr-pasif {
+  background: #fee2e2;
+  color: #991b1b;
 }
 
 .qr-link {
-  font-size: 0.75rem;
-  color: var(--renk-yazi-soluk);
+  font-size: 12px;
+  color: #666;
   overflow-wrap: anywhere;
-  margin-bottom: 14px;
+}
+
+.qr-gorsel {
+  width: 180px;
+  height: 180px;
+  object-fit: contain;
+  align-self: center;
+}
+
+.qr-bos {
+  height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #888;
+  font-size: 13px;
 }
 
 .qr-butonlar {
   display: flex;
-  gap: 8px;
   flex-wrap: wrap;
-  justify-content: center;
+  gap: 8px;
+}
+.qr-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px;
+  width: 100%;
+  align-items: start;
 }
 
-.qr-btn {
-  display: inline-flex;
-  align-items: center;
-  padding: 8px 14px;
-  border-radius: 8px;
-  border: 1.5px solid var(--renk-ana);
-  background: var(--renk-beyaz);
-  color: var(--renk-yazi);
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: 0.2s;
+.qr-kart {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
-
-.qr-btn:hover,
-.qr-btn-ana {
-  background: var(--renk-ana);
-  color: var(--renk-beyaz);
-}
-
-.qr-btn-ana:hover {
-  background: var(--renk-ana-koyu);
-  border-color: var(--renk-ana-koyu);
-}
-
-/* Site QR kartı (grid dışında, üstte) */
 .site-qr {
   display: flex;
   align-items: center;
@@ -106,53 +87,12 @@
   flex-shrink: 0;
 }
 
-.site-qr-bilgi {
-  min-width: 0;
-}
-
 .site-qr-bilgi p {
   color: var(--renk-yazi-soluk);
   margin-bottom: 8px;
 }
 
-/* Arama araçları */
-.qr-araclar {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  align-items: center;
-  margin-bottom: 18px;
-}
-
-.qr-araclar .arama {
-  margin-bottom: 0;
-  flex: 1;
-  min-width: 200px;
-}
-
-.qr-araclar select {
-  padding: 11px 12px;
-  border: 1.5px solid #ddd;
-  border-radius: 8px;
-  background: var(--renk-beyaz);
-}
-
-.qr-daha {
-  text-align: center;
-  margin-top: 22px;
-}
-
-@media (max-width: 900px) {
-  .qr-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 560px) {
-  .qr-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
+@media (max-width: 600px) {
   .site-qr {
     flex-direction: column;
     text-align: center;

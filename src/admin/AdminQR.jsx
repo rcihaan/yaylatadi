@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase'
 import QRCard from '../components/QRCard'
 import SiteQRCard from '../components/SiteQRCard'
 import './AdminProducts.css'
+console.count('AdminQR render')
 
 const SAYFA = 12
 
