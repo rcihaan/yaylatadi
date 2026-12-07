@@ -274,7 +274,7 @@ body {
 /* ---------- SON RÖTUŞLAR ---------- */
 
 html {
-  scroll-behavior: smooth;
+  /* scroll-behavior: smooth; */
 }
 
 /* Klavye ile gezenler için net odak çerçevesi */

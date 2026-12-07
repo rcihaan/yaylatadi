@@ -14,6 +14,7 @@ import AdminProducts from './admin/AdminProducts'
 import AdminCategories from './admin/AdminCategories'
 import AdminQR from './admin/AdminQR'
 import AdminSettings from './admin/AdminSettings'
+import ScrollToTop from './components/ScrollToTop'
 
 function Duzen() {
   const { pathname } = useLocation()
@@ -21,6 +22,7 @@ function Duzen() {
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+            <ScrollToTop />
       {!yonetimde && <Header />}
       <main style={{ flex: 1 }}>
         <Routes>
