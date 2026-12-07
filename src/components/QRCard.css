@@ -1,7 +1,10 @@
+/* ---------- QR SAYFASI (tek dosya, sıfırdan) ---------- */
+
 .qr-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
+  width: 100%;
 }
 
 .qr-kart {
@@ -10,6 +13,20 @@
   border-radius: 14px;
   padding: 18px;
   text-align: center;
+  min-width: 0;
+}
+
+.qr-pasif {
+  background: #fafafa;
+}
+
+.qr-uyari {
+  background: #fff4e5;
+  color: #8a5300;
+  font-size: 0.78rem;
+  padding: 6px 10px;
+  border-radius: 8px;
+  margin-bottom: 12px;
 }
 
 .qr-gorsel {
@@ -37,7 +54,7 @@
 .qr-link {
   font-size: 0.75rem;
   color: var(--renk-yazi-soluk);
-  word-break: break-all;
+  overflow-wrap: anywhere;
   margin-bottom: 14px;
 }
 
@@ -49,6 +66,8 @@
 }
 
 .qr-btn {
+  display: inline-flex;
+  align-items: center;
   padding: 8px 14px;
   border-radius: 8px;
   border: 1.5px solid var(--renk-ana);
@@ -71,59 +90,7 @@
   border-color: var(--renk-ana-koyu);
 }
 
-@media (max-width: 900px) {
-  .qr-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 560px) {
-  .qr-grid {
-    grid-template-columns: 1fr;
-  }
-}
-.qr-pasif {
-  background: #fafafa;
-}
-
-.qr-uyari {
-  background: #fff4e5;
-  color: #8a5300;
-  font-size: 0.78rem;
-  padding: 6px 10px;
-  border-radius: 8px;
-  margin-bottom: 12px;
-}
-
-.qr-araclar {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  align-items: center;
-  margin-bottom: 18px;
-}
-
-.qr-araclar .arama {
-  margin-bottom: 0;
-}
-
-.qr-araclar select {
-  padding: 11px 12px;
-  border: 1.5px solid #ddd;
-  border-radius: 8px;
-  font-size: 1rem;
-  background: var(--renk-beyaz);
-}
-
-.qr-daha {
-  text-align: center;
-  margin-top: 22px;
-}
-
-.qr-daha .btn {
-  cursor: pointer;
-  font-size: 1rem;
-}
+/* Site QR kartı (grid dışında, üstte) */
 .site-qr {
   display: flex;
   align-items: center;
@@ -139,12 +106,53 @@
   flex-shrink: 0;
 }
 
+.site-qr-bilgi {
+  min-width: 0;
+}
+
 .site-qr-bilgi p {
   color: var(--renk-yazi-soluk);
   margin-bottom: 8px;
 }
 
-@media (max-width: 600px) {
+/* Arama araçları */
+.qr-araclar {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.qr-araclar .arama {
+  margin-bottom: 0;
+  flex: 1;
+  min-width: 200px;
+}
+
+.qr-araclar select {
+  padding: 11px 12px;
+  border: 1.5px solid #ddd;
+  border-radius: 8px;
+  background: var(--renk-beyaz);
+}
+
+.qr-daha {
+  text-align: center;
+  margin-top: 22px;
+}
+
+@media (max-width: 900px) {
+  .qr-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .qr-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .site-qr {
     flex-direction: column;
     text-align: center;

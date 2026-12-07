@@ -87,6 +87,10 @@
 .admin-icerik {
   padding: 30px;
   min-width: 0;
+  .admin-icerik {
+  padding: 30px;
+  min-width: 0;
+}
 }
 
 .admin-baslik {
