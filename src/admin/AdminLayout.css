@@ -173,3 +173,22 @@
     padding: 18px 14px;
   }
 }
+@media (max-width: 768px) {
+  .admin {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-yan,
+  .admin-icerik {
+    min-width: 0;
+    max-width: 100vw;
+  }
+
+  .admin-menu {
+    max-width: 100%;
+  }
+
+  .istatistik strong {
+    font-size: 1.6rem;
+  }
+}

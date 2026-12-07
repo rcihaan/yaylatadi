@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
 import { AuthProvider } from './lib/AuthProvider'
 import Header from './components/Header'
@@ -6,15 +7,17 @@ import Home from './pages/Home'
 import Categories from './pages/Categories'
 import Products from './pages/Products'
 import ProductDetail from './pages/ProductDetail'
-import Login from './admin/Login'
-import ProtectedRoute from './admin/ProtectedRoute'
-import AdminLayout from './admin/AdminLayout'
-import Dashboard from './admin/Dashboard'
-import AdminProducts from './admin/AdminProducts'
-import AdminCategories from './admin/AdminCategories'
-import AdminQR from './admin/AdminQR'
-import AdminSettings from './admin/AdminSettings'
 import ScrollToTop from './components/ScrollToTop'
+
+// Yönetim paneli yalnızca girilince yüklenir
+const Login = lazy(() => import('./admin/Login'))
+const ProtectedRoute = lazy(() => import('./admin/ProtectedRoute'))
+const AdminLayout = lazy(() => import('./admin/AdminLayout'))
+const Dashboard = lazy(() => import('./admin/Dashboard'))
+const AdminProducts = lazy(() => import('./admin/AdminProducts'))
+const AdminCategories = lazy(() => import('./admin/AdminCategories'))
+const AdminQR = lazy(() => import('./admin/AdminQR'))
+const AdminSettings = lazy(() => import('./admin/AdminSettings'))
 
 function Duzen() {
   const { pathname } = useLocation()
@@ -22,43 +25,45 @@ function Duzen() {
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-            <ScrollToTop />
+      <ScrollToTop />
       {!yonetimde && <Header />}
       <main style={{ flex: 1 }}>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/kategoriler" element={<Categories />} />
-          <Route path="/urunler" element={<Products />} />
-          <Route path="/product/:slug" element={<ProductDetail />} />
+        <Suspense fallback={<section className="bolum"><p>Yükleniyor...</p></section>}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/kategoriler" element={<Categories />} />
+            <Route path="/urunler" element={<Products />} />
+            <Route path="/product/:slug" element={<ProductDetail />} />
 
-          <Route path="/admin/login" element={<Login />} />
-          <Route
-            path="/admin"
-            element={
-              <ProtectedRoute>
-                <AdminLayout />
-              </ProtectedRoute>
-            }
-          >
-            <Route index element={<Dashboard />} />
-            <Route path="products" element={<AdminProducts />} />
-            <Route path="categories" element={<AdminCategories />} />
-            <Route path="qr" element={<AdminQR />} />
-            <Route path="settings" element={<AdminSettings />} />
-          </Route>
+            <Route path="/admin/login" element={<Login />} />
+            <Route
+              path="/admin"
+              element={
+                <ProtectedRoute>
+                  <AdminLayout />
+                </ProtectedRoute>
+              }
+            >
+              <Route index element={<Dashboard />} />
+              <Route path="products" element={<AdminProducts />} />
+              <Route path="categories" element={<AdminCategories />} />
+              <Route path="qr" element={<AdminQR />} />
+              <Route path="settings" element={<AdminSettings />} />
+            </Route>
 
-          <Route
-            path="*"
-            element={
-              <section className="bolum" style={{ textAlign: 'center' }}>
-                <h2>Sayfa bulunamadı</h2>
-                <p style={{ color: 'var(--renk-yazi-soluk)', marginTop: '12px' }}>
-                  Aradığınız sayfa mevcut değil.
-                </p>
-              </section>
-            }
-          />
-        </Routes>
+            <Route
+              path="*"
+              element={
+                <section className="bolum" style={{ textAlign: 'center' }}>
+                  <h2>Sayfa bulunamadı</h2>
+                  <p style={{ color: 'var(--renk-yazi-soluk)', marginTop: '12px' }}>
+                    Aradığınız sayfa mevcut değil.
+                  </p>
+                </section>
+              }
+            />
+          </Routes>
+        </Suspense>
       </main>
       {!yonetimde && <Footer />}
     </div>
