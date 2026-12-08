@@ -1,7 +1,13 @@
 import CategoryCard from '../components/CategoryCard'
 import { useCategories } from '../hooks/useCategories'
+import { useSayfaBasligi } from '../hooks/useSayfaBasligi'
 
 function Categories() {
+    useSayfaBasligi('Kategoriler | YaylaTadı', 'YaylaTadı ürün kategorilerini keşfedin.')
+  useSayfaBasligi(
+    'Kategoriler | YaylaTadı',
+    'Farklı kategorilerdeki ürünlerimizi keşfedin.'
+  )
   const { kategoriler, yukleniyor, hata } = useCategories()
 
   return (

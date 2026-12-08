@@ -4,6 +4,7 @@ import { useProduct } from '../hooks/useProduct'
 import RelatedProducts from '../components/RelatedProducts'
 import ProductGallery from '../components/ProductGallery'
 import './ProductDetail.css'
+import { useUrunJsonLd } from '../hooks/useUrunJsonLd'
 
 function ProductDetail() {
   const { slug } = useParams()
@@ -26,7 +27,7 @@ function ProductDetail() {
       if (meta) meta.setAttribute('content', eskiAciklama)
     }
   }, [urun])
-
+  useUrunJsonLd(urun)
   // Büyük harfli adresleri küçük harfliye yönlendir
   if (slug !== slug.toLowerCase()) {
     return <Navigate to={`/urunler/${slug.toLowerCase()}`} replace />

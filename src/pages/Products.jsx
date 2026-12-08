@@ -4,8 +4,13 @@ import ProductCard from '../components/ProductCard'
 import { useCategories } from '../hooks/useCategories'
 import { useProducts } from '../hooks/useProducts'
 import './Products.css'
+import { useSayfaBasligi } from '../hooks/useSayfaBasligi'
 
 function Products() {
+    useSayfaBasligi(
+    'Ürün Kataloğu | YaylaTadı',
+    'Doğanın farklı tatlarını ve geleneksel ürünlerimizi bir arada keşfedin.'
+  )
   const { kategoriler } = useCategories()
   const [params, setParams] = useSearchParams()
   const seciliSlug = params.get('kategori')

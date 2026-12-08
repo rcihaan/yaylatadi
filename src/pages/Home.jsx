@@ -5,6 +5,7 @@ import ProductCard from '../components/ProductCard'
 import { useCategories } from '../hooks/useCategories'
 import { useProducts } from '../hooks/useProducts'
 import './Home.css'
+import { useSayfaBasligi } from '../hooks/useSayfaBasligi'
 
 const DEGERLER = [
   { no: '01', baslik: 'Geleneksel Üretim Anlayışı', metin: 'Gelenekten ilham alan, sabırlı bir üretim yaklaşımı.' },
@@ -14,6 +15,10 @@ const DEGERLER = [
 ]
 
 function Home() {
+    useSayfaBasligi(
+    'YaylaTadı | Doğal Ürünler Kataloğu',
+    'Doğadan gelen, gelenekten ilham alan ürünlerimizi keşfedin.'
+  )
   const kat = useCategories()
   const oneCikan = useProducts({ sadeceOneCikan: true, limit: 6 })
   const tumu = useProducts({ limit: 8 })
