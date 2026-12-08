@@ -16,6 +16,7 @@ const DEGERLER = [
 function Home() {
   const kat = useCategories()
   const oneCikan = useProducts({ sadeceOneCikan: true, limit: 6 })
+  const tumu = useProducts({ limit: 8 })
 
   return (
     <>
@@ -55,7 +56,6 @@ function Home() {
         <section className="bolum">
           <div className="bolum-baslik">
             <h2>Öne Çıkan Ürünler</h2>
-            <Link to="/urunler">Tüm ürünler →</Link>
           </div>
           {oneCikan.yukleniyor && <p>Yükleniyor...</p>}
           {oneCikan.hata && <p>Ürünler yüklenemedi: {oneCikan.hata}</p>}
@@ -66,6 +66,23 @@ function Home() {
           </div>
         </section>
       )}
+
+      <section className="bolum">
+        <div className="bolum-baslik">
+          <h2>Tüm Ürünler</h2>
+          <Link to="/urunler">Tümünü gör →</Link>
+        </div>
+        {tumu.yukleniyor && <p>Yükleniyor...</p>}
+        {tumu.hata && <p>Ürünler yüklenemedi: {tumu.hata}</p>}
+        {!tumu.yukleniyor && !tumu.hata && tumu.urunler.length === 0 && (
+          <p>Henüz ürün eklenmedi.</p>
+        )}
+        <div className="urun-grid">
+          {tumu.urunler.map((u) => (
+            <ProductCard key={u.id} urun={u} />
+          ))}
+        </div>
+      </section>
 
       <section className="bolum">
         <div className="degerler">
