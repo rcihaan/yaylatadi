@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useSiteSettings } from '../hooks/useSiteSettings'
 import { useSayfaBasligi } from '../hooks/useSayfaBasligi'
@@ -24,6 +25,12 @@ function Contact() {
   const [hata, setHata] = useState('')
   const [tamam, setTamam] = useState(false)
 
+  // Sayfa açıldığı an (çok hızlı gönderimleri yakalamak için)
+  const acilis = useRef(0)
+  useEffect(() => {
+    acilis.current = Date.now()
+  }, [])
+
   const gonder = async (e) => {
     e.preventDefault()
     setHata('')
@@ -42,6 +49,11 @@ function Contact() {
       return
     }
 
+    // Sayfa açılır açılmaz gönderilen formlar çoğunlukla botlardır
+    if (Date.now() - acilis.current < 3000) {
+      return setHata('Lütfen birkaç saniye bekleyip tekrar deneyin.')
+    }
+
     setGonderiliyor(true)
     const { error } = await supabase
       .from('contact_messages')
@@ -49,6 +61,11 @@ function Contact() {
     setGonderiliyor(false)
 
     if (error) {
+      if ((error.message || '').includes('Cok fazla')) {
+        return setHata(
+          'Kısa sürede çok fazla mesaj alındı. Lütfen biraz sonra tekrar deneyin ya da WhatsApp üzerinden yazın.'
+        )
+      }
       return setHata(
         'Mesajınız gönderilemedi. Lütfen biraz sonra tekrar deneyin ya da WhatsApp üzerinden yazın.'
       )
@@ -168,7 +185,10 @@ function Contact() {
                   </label>
                 </div>
 
-                <small>Bilgileriniz yalnızca size dönüş yapmak için kullanılır.</small>
+                <small>
+                  Bilgileriniz yalnızca size dönüş yapmak için kullanılır.{' '}
+                  <Link to="/aydinlatma">Aydınlatma Metni</Link>
+                </small>
 
                 {hata && <p className="login-hata">{hata}</p>}
 

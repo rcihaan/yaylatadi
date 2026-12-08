@@ -1,0 +1,44 @@
+.metin-sayfa {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.metin-sayfa h2 {
+  font-size: 1.7rem;
+  margin: 34px 0 10px;
+}
+
+.metin-sayfa p,
+.metin-sayfa li {
+  color: var(--renk-yazi-soluk);
+  line-height: 1.8;
+}
+
+.metin-sayfa p {
+  margin-bottom: 10px;
+}
+
+.metin-sayfa ul {
+  padding-left: 22px;
+  margin-bottom: 10px;
+}
+
+.metin-tarih {
+  margin-top: 30px;
+  font-size: 0.85rem;
+}
+
+.metin-uyari {
+  background: #fff4e5;
+  color: #8a5300;
+  border: 1px solid #f0d3a8;
+  padding: 12px 14px;
+  margin-bottom: 20px;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 700px) {
+  .metin-sayfa h2 {
+    font-size: 1.4rem;
+  }
+}

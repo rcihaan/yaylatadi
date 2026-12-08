@@ -1,0 +1,114 @@
+import { useSayfaBasligi } from '../hooks/useSayfaBasligi'
+import { KVKK } from '../utils/kvkkBilgi'
+import './About.css'
+import './Privacy.css'
+
+const HAKLAR = [
+  'Kişisel verilerinizin işlenip işlenmediğini öğrenme',
+  'Kişisel verileriniz işlenmişse buna ilişkin bilgi talep etme',
+  'İşlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme',
+  'Yurt içinde veya yurt dışında verilerin aktarıldığı üçüncü kişileri bilme',
+  'Eksik veya yanlış işlenmiş verilerin düzeltilmesini isteme',
+  'Kanunda öngörülen şartlar çerçevesinde verilerin silinmesini veya yok edilmesini isteme',
+  'Düzeltme, silme ve yok etme işlemlerinin verilerin aktarıldığı üçüncü kişilere bildirilmesini isteme',
+  'İşlenen verilerin münhasıran otomatik sistemler vasıtasıyla analiz edilmesi suretiyle aleyhinize bir sonuç ortaya çıkmasına itiraz etme',
+  'Kanuna aykırı işleme nedeniyle zarara uğramanız hâlinde zararın giderilmesini talep etme',
+]
+
+function Privacy() {
+  useSayfaBasligi(
+    'Aydınlatma Metni | YaylaTadı',
+    'Kişisel verilerin işlenmesine ilişkin aydınlatma metni.'
+  )
+
+  const eksik = !KVKK.unvan.trim() || !KVKK.eposta.trim()
+  const sorumlu = KVKK.unvan.trim() || 'YaylaTadı'
+
+  return (
+    <>
+      <header className="sayfa-ust">
+        <div className="sayfa-ust-ic">
+          <span className="kucuk-ust">Gizlilik</span>
+          <h1>Kişisel Verilerin Korunması Aydınlatma Metni</h1>
+        </div>
+      </header>
+
+      <section className="bolum">
+        <div className="metin-sayfa">
+          {import.meta.env.DEV && eksik && (
+            <p className="metin-uyari">
+              Geliştirici uyarısı: <code>src/utils/kvkkBilgi.js</code> dosyasında veri sorumlusu
+              unvanı ve e-posta alanları boş. Canlıya almadan önce doldur. Bu uyarı yalnızca
+              bilgisayarında görünür.
+            </p>
+          )}
+
+          <h2>1. Veri sorumlusu</h2>
+          <p>
+            6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") kapsamında kişisel
+            verileriniz, veri sorumlusu sıfatıyla {sorumlu} tarafından aşağıda açıklanan
+            kapsamda işlenmektedir.
+          </p>
+          {KVKK.adres.trim() && <p>Adres: {KVKK.adres}</p>}
+          {KVKK.eposta.trim() && <p>E-posta: {KVKK.eposta}</p>}
+
+          <h2>2. İşlenen kişisel veriler</h2>
+          <p>
+            İletişim formunu doldurduğunuzda adınız, telefon numaranız veya e-posta adresiniz
+            ve mesajınızın içeriği işlenir. Formda yazmadığınız hiçbir bilgi toplanmaz.
+          </p>
+
+          <h2>3. İşleme amacı</h2>
+          <p>
+            Kişisel verileriniz, iletişim talebinizi almak, değerlendirmek ve size dönüş
+            yapmak amacıyla işlenir. Bu veriler pazarlama amacıyla kullanılmaz.
+          </p>
+
+          <h2>4. Toplama yöntemi ve hukuki sebep</h2>
+          <p>
+            Verileriniz, internet sitesindeki iletişim formu aracılığıyla elektronik ortamda
+            otomatik yollarla toplanır. Verilerin işlenmesinin hukuki sebebi, iletişim
+            talebinizin yanıtlanması bakımından veri sorumlusunun meşru menfaatidir (KVKK
+            madde 5/2-f).
+          </p>
+
+          <h2>5. Verilerin aktarılması</h2>
+          <p>
+            Verileriniz yasal zorunluluklar dışında üçüncü kişilerle paylaşılmaz. İnternet
+            sitesinin işletilmesi için kullanılan bulut altyapı hizmeti sağlayıcıları
+            (veritabanı ve barındırma hizmetleri) verilerinizin saklandığı sunucuları
+            işletir. Bu sunucular yurt dışında bulunabilir.
+          </p>
+
+          <h2>6. Saklama süresi</h2>
+          <p>
+            Mesajlarınız, talebiniz sonuçlandırılana kadar ve ilgili mevzuatın gerektirdiği
+            süre boyunca saklanır, ardından silinir veya anonim hâle getirilir.
+          </p>
+
+          <h2>7. KVKK madde 11 kapsamındaki haklarınız</h2>
+          <p>Veri sahibi olarak aşağıdaki haklara sahipsiniz:</p>
+          <ul>
+            {HAKLAR.map((h) => (
+              <li key={h}>{h}</li>
+            ))}
+          </ul>
+
+          <h2>8. Başvuru</h2>
+          <p>
+            Yukarıdaki haklarınıza ilişkin taleplerinizi
+            {KVKK.eposta.trim() ? ` ${KVKK.eposta} adresine` : ' veri sorumlusuna'} yazılı
+            olarak iletebilirsiniz. Başvurunuz talebin niteliğine göre en kısa sürede ve en
+            geç otuz gün içinde sonuçlandırılır.
+          </p>
+
+          {KVKK.sonGuncelleme.trim() && (
+            <p className="metin-tarih">Son güncelleme: {KVKK.sonGuncelleme}</p>
+          )}
+        </div>
+      </section>
+    </>
+  )
+}
+
+export default Privacy

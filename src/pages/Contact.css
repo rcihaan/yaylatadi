@@ -123,3 +123,7 @@
     align-self: stretch;
   }
 }
+.iletisim-form small a {
+  color: var(--renk-ana-koyu);
+  text-decoration: underline;
+}

@@ -22,6 +22,7 @@ function Footer() {
           <Link to="/kategoriler">Kategoriler</Link>
           <Link to="/hakkimizda">Hakkımızda</Link>
           <Link to="/iletisim">İletişim</Link>
+                    <Link to="/aydinlatma">Aydınlatma Metni</Link>
         </nav>
       </div>
 
