@@ -27,3 +27,20 @@
     bottom: 12px;
   }
 }
+@media (max-width: 600px) {
+  .wa-dugme {
+    width: 52px;
+    height: 52px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .wa-dugme span {
+    display: none;
+  }
+
+  .wa-dugme svg {
+    width: 26px;
+    height: 26px;
+  }
+}

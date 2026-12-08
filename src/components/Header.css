@@ -114,3 +114,47 @@
     border-bottom: 1px solid var(--cizgi);
   }
 }
+@media (max-width: 768px) {
+  .header-ic {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .header-logo {
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .header-logo img {
+    width: 40px;
+    height: 40px;
+  }
+
+  .header-logo span {
+    font-size: 1.1rem;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  .header-sag {
+    flex-shrink: 0;
+    gap: 2px;
+  }
+
+  .header-hizli {
+    padding: 9px 12px;
+    font-size: 0.72rem;
+  }
+
+  .menu-dugme {
+    width: 40px;
+    flex-shrink: 0;
+    font-size: 1.5rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .header-logo span {
+    display: none;
+  }
+}
