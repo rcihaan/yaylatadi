@@ -1,0 +1,29 @@
+.wa-dugme {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 90;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 18px;
+  background: var(--renk-yesil);
+  color: #fff;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  box-shadow: 0 6px 18px rgba(42, 33, 24, 0.25);
+}
+
+.wa-dugme:hover {
+  background: #44533a;
+}
+
+@media (max-width: 600px) {
+  .wa-dugme {
+    right: 12px;
+    bottom: 12px;
+  }
+}

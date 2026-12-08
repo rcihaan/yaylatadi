@@ -6,6 +6,34 @@ export const VARSAYILAN_AYARLAR = {
   hero_text: 'Ürünlerimizi keşfedin. Kategorilere göz atın, beğendiğiniz ürünün detayına ulaşın.',
   hero_image_url: null,
   footer_text: 'Ürünlerimizi keşfedin.',
+  contact_whatsapp: null,
+  contact_phone: null,
+  contact_email: null,
+  contact_instagram: null,
+}
+
+let onbellek = null
+
+function ayarlariGetir() {
+  if (!onbellek) {
+    onbellek = supabase
+      .from('site_settings')
+      .select(
+        'hero_title, hero_text, hero_image_url, footer_text, contact_whatsapp, contact_phone, contact_email, contact_instagram'
+      )
+      .eq('id', 1)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!data) onbellek = null // hata olduysa bir dahaki sefere tekrar dene
+        return data
+      })
+  }
+  return onbellek
+}
+
+// Yönetimde ayarlar kaydedilince çağrılır, site yeni veriyi okur
+export function ayarOnbellekSifirla() {
+  onbellek = null
 }
 
 export function useSiteSettings() {
@@ -13,14 +41,9 @@ export function useSiteSettings() {
 
   useEffect(() => {
     let iptal = false
-    supabase
-      .from('site_settings')
-      .select('hero_title, hero_text, hero_image_url, footer_text')
-      .eq('id', 1)
-      .maybeSingle()
-      .then(({ data }) => {
-        if (!iptal && data) setAyarlar(data)
-      })
+    ayarlariGetir().then((data) => {
+      if (!iptal && data) setAyarlar(data)
+    })
     return () => {
       iptal = true
     }

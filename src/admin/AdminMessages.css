@@ -1,0 +1,46 @@
+.mesaj-araclar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.mesaj-liste {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mesaj {
+  background: var(--renk-beyaz);
+  border: 1px solid #eee;
+  border-radius: 14px;
+  padding: 18px 20px;
+}
+
+.mesaj.okunmamis {
+  border-left: 4px solid var(--renk-ana);
+}
+
+.mesaj-ust {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.mesaj-ust a {
+  color: var(--renk-ana-koyu);
+  overflow-wrap: anywhere;
+}
+
+.mesaj-ust small {
+  color: var(--renk-yazi-soluk);
+}
+
+.mesaj-metin {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  margin-bottom: 14px;
+}

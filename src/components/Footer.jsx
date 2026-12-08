@@ -17,9 +17,11 @@ function Footer() {
         </div>
 
         <nav className="footer-menu">
-          <Link to="/">Ana Sayfa</Link>
+                    <Link to="/">Ana Sayfa</Link>
           <Link to="/urunler">Ürünler</Link>
           <Link to="/kategoriler">Kategoriler</Link>
+          <Link to="/hakkimizda">Hakkımızda</Link>
+          <Link to="/iletisim">İletişim</Link>
         </nav>
       </div>
 

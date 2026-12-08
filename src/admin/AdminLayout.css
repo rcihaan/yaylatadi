@@ -192,3 +192,15 @@
     font-size: 1.6rem;
   }
 }
+.menu-rozet {
+  display: inline-block;
+  margin-left: 8px;
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--renk-ana);
+  color: var(--renk-yazi);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+}

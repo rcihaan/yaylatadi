@@ -30,9 +30,10 @@ function Header() {
         </div>
 
         <nav className={`header-menu ${menuAcik ? 'acik' : ''}`}>
-          <NavLink to="/" end onClick={menuKapat}>Ana Sayfa</NavLink>
+                   <NavLink to="/" end onClick={menuKapat}>Ana Sayfa</NavLink>
           <NavLink to="/urunler" onClick={menuKapat}>Ürünler</NavLink>
-          <NavLink to="/kategoriler" onClick={menuKapat}>Kategoriler</NavLink>
+          <NavLink to="/hakkimizda" onClick={menuKapat}>Hakkımızda</NavLink>
+          <NavLink to="/iletisim" onClick={menuKapat}>İletişim</NavLink>
         </nav>
       </div>
     </header>

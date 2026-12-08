@@ -1,0 +1,125 @@
+.iletisim-grid {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 56px;
+  align-items: start;
+}
+
+.iletisim-bilgi h2,
+.iletisim-form-kutu h2 {
+  font-size: 2rem;
+  margin-bottom: 20px;
+}
+
+.iletisim-bos {
+  color: var(--renk-yazi-soluk);
+}
+
+.iletisim-wa {
+  margin-bottom: 24px;
+}
+
+.iletisim-liste > div {
+  padding: 16px 0;
+  border-top: 1px solid var(--cizgi);
+}
+
+.iletisim-liste dt {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--renk-ana-koyu);
+  margin-bottom: 4px;
+}
+
+.iletisim-liste dd {
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+
+.iletisim-liste a:hover {
+  color: var(--renk-ana-koyu);
+}
+
+.iletisim-form-kutu {
+  background: var(--renk-arka-acik);
+  border: 1px solid var(--cizgi);
+  padding: 30px;
+}
+
+.iletisim-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.iletisim-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.iletisim-form input,
+.iletisim-form textarea {
+  padding: 12px 14px;
+  border: 1px solid var(--renk-toprak);
+  border-radius: 4px;
+  background: var(--renk-beyaz);
+  font-weight: 400;
+}
+
+.iletisim-form input:focus,
+.iletisim-form textarea:focus {
+  outline: none;
+  border-color: var(--renk-ana);
+}
+
+.iletisim-form small {
+  color: var(--renk-yazi-soluk);
+}
+
+.iletisim-form .btn {
+  align-self: flex-start;
+}
+
+.iletisim-form .btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.iletisim-tamam h3 {
+  font-size: 1.6rem;
+  margin-bottom: 8px;
+}
+
+.iletisim-tamam p {
+  color: var(--renk-yazi-soluk);
+  margin-bottom: 20px;
+}
+
+/* Bot tuzağı: ekranda görünmez ama sayfada vardır */
+.tuzak {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+@media (max-width: 800px) {
+  .iletisim-grid {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .iletisim-form-kutu {
+    padding: 20px;
+  }
+
+  .iletisim-form .btn {
+    align-self: stretch;
+  }
+}

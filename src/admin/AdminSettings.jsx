@@ -2,18 +2,23 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
 import { gorselIsle, gorselSil } from '../utils/gorsel'
-import { VARSAYILAN_AYARLAR } from '../hooks/useSiteSettings'
+import { VARSAYILAN_AYARLAR, ayarOnbellekSifirla } from '../hooks/useSiteSettings'
+import { whatsappLink, telLink, mailLink, instagramLink } from '../utils/iletisim'
 import ImageUpload from './ImageUpload'
 import Toast from './Toast'
 import './AdminProducts.css'
+
+const bos = (d) => (d ?? '').trim() || null
 
 function AdminSettings() {
   const { oturum } = useAuth()
 
   const [ayar, setAyar] = useState(null)
-  const [baslik, setBaslik] = useState('')
-  const [metin, setMetin] = useState('')
   const [footer, setFooter] = useState('')
+  const [whatsapp, setWhatsapp] = useState('')
+  const [telefon, setTelefon] = useState('')
+  const [eposta, setEposta] = useState('')
+  const [instagram, setInstagram] = useState('')
   const [dosya, setDosya] = useState(null)
   const [kaldir, setKaldir] = useState(false)
   const [yukleniyor, setYukleniyor] = useState(true)
@@ -25,9 +30,11 @@ function AdminSettings() {
 
   const doldur = (a) => {
     setAyar(a)
-    setBaslik(a.hero_title)
-    setMetin(a.hero_text)
-    setFooter(a.footer_text)
+    setFooter(a.footer_text ?? '')
+    setWhatsapp(a.contact_whatsapp ?? '')
+    setTelefon(a.contact_phone ?? '')
+    setEposta(a.contact_email ?? '')
+    setInstagram(a.contact_instagram ?? '')
     setDosya(null)
     setKaldir(false)
   }
@@ -54,9 +61,19 @@ function AdminSettings() {
     e.preventDefault()
     setHata('')
 
-    if (!baslik.trim()) return setHata('Vitrin başlığı boş olamaz.')
-    if (!metin.trim()) return setHata('Vitrin açıklaması boş olamaz.')
     if (!footer.trim()) return setHata('Footer yazısı boş olamaz.')
+    if (whatsapp.trim() && !whatsappLink(whatsapp)) {
+      return setHata('WhatsApp numarası geçerli değil. Örnek: 0532 123 45 67')
+    }
+    if (telefon.trim() && !telLink(telefon)) {
+      return setHata('Telefon numarası geçerli değil.')
+    }
+    if (eposta.trim() && !mailLink(eposta)) {
+      return setHata('E-posta adresi geçerli değil.')
+    }
+    if (instagram.trim() && !instagramLink(instagram)) {
+      return setHata('Instagram bilgisi geçerli değil. Örnek: @yaylatadi')
+    }
 
     setKaydediliyor(true)
 
@@ -69,9 +86,11 @@ function AdminSettings() {
     }
 
     const veri = {
-      hero_title: baslik.trim(),
-      hero_text: metin.trim(),
       footer_text: footer.trim(),
+      contact_whatsapp: bos(whatsapp),
+      contact_phone: bos(telefon),
+      contact_email: bos(eposta),
+      contact_instagram: bos(instagram),
       updated_at: new Date().toISOString(),
     }
     if (g.imageUrl !== undefined) veri.hero_image_url = g.imageUrl
@@ -93,8 +112,9 @@ function AdminSettings() {
     }
 
     await gorselSil('site', g.silinecek)
+    ayarOnbellekSifirla()
     doldur(data)
-    setBildirim({ mesaj: 'Vitrin ayarları kaydedildi ✓', tur: 'basari' })
+    setBildirim({ mesaj: 'Ayarlar kaydedildi ✓', tur: 'basari' })
   }
 
   return (
@@ -105,17 +125,7 @@ function AdminSettings() {
 
       {!yukleniyor && ayar && (
         <form className="admin-kutu form" onSubmit={kaydet}>
-          <h3>Vitrin ve footer</h3>
-
-          <label>
-            Vitrin başlığı *
-            <input value={baslik} onChange={(e) => setBaslik(e.target.value)} maxLength={80} required />
-          </label>
-
-          <label>
-            Vitrin açıklaması *
-            <textarea rows={3} value={metin} onChange={(e) => setMetin(e.target.value)} maxLength={300} />
-          </label>
+          <h3>Ana sayfa vitrini</h3>
 
           <ImageUpload
             mevcutUrl={ayar.hero_image_url}
@@ -131,11 +141,58 @@ function AdminSettings() {
             }}
             onHata={setHata}
           />
-          <small>Vitrin görseli boşsa logo gösterilir.</small>
+          <small>Vitrin görseli boşsa logo gösterilir. Dikey (4:5) fotoğraflar en iyi sonucu verir.</small>
+
+          <h3 style={{ marginTop: '10px' }}>Footer</h3>
 
           <label>
             Footer yazısı *
             <input value={footer} onChange={(e) => setFooter(e.target.value)} maxLength={120} required />
+          </label>
+
+          <h3 style={{ marginTop: '10px' }}>İletişim bilgileri</h3>
+          <small>Boş bıraktığın alan sitede görünmez.</small>
+
+          <label>
+            WhatsApp numarası
+            <input
+              value={whatsapp}
+              onChange={(e) => setWhatsapp(e.target.value)}
+              maxLength={30}
+              inputMode="tel"
+              placeholder="örn. 0532 123 45 67"
+            />
+            <small>Girilince sitede WhatsApp düğmesi çıkar.</small>
+          </label>
+
+          <label>
+            Telefon
+            <input
+              value={telefon}
+              onChange={(e) => setTelefon(e.target.value)}
+              maxLength={30}
+              inputMode="tel"
+            />
+          </label>
+
+          <label>
+            E-posta
+            <input
+              value={eposta}
+              onChange={(e) => setEposta(e.target.value)}
+              maxLength={120}
+              inputMode="email"
+            />
+          </label>
+
+          <label>
+            Instagram
+            <input
+              value={instagram}
+              onChange={(e) => setInstagram(e.target.value)}
+              maxLength={120}
+              placeholder="örn. @yaylatadi"
+            />
           </label>
 
           {hata && <p className="login-hata">{hata}</p>}

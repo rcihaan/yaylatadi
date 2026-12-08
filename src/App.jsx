@@ -3,10 +3,13 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from '
 import { AuthProvider } from './lib/AuthProvider'
 import Header from './components/Header'
 import Footer from './components/Footer'
+import WhatsAppButton from './components/WhatsAppButton'
 import Home from './pages/Home'
 import Categories from './pages/Categories'
 import Products from './pages/Products'
 import ProductDetail from './pages/ProductDetail'
+import About from './pages/About'
+import Contact from './pages/Contact'
 import ScrollToTop from './components/ScrollToTop'
 
 // Yönetim paneli yalnızca girilince yüklenir
@@ -16,6 +19,7 @@ const AdminLayout = lazy(() => import('./admin/AdminLayout'))
 const Dashboard = lazy(() => import('./admin/Dashboard'))
 const AdminProducts = lazy(() => import('./admin/AdminProducts'))
 const AdminCategories = lazy(() => import('./admin/AdminCategories'))
+const AdminMessages = lazy(() => import('./admin/AdminMessages'))
 const AdminQR = lazy(() => import('./admin/AdminQR'))
 const AdminSettings = lazy(() => import('./admin/AdminSettings'))
 
@@ -48,6 +52,8 @@ function Duzen() {
             <Route path="/urunler" element={<Products />} />
             <Route path="/urunler/:slug" element={<ProductDetail />} />
             <Route path="/product/:slug" element={<EskiUrunYonlendir />} />
+            <Route path="/hakkimizda" element={<About />} />
+            <Route path="/iletisim" element={<Contact />} />
 
             <Route path="/admin/login" element={<Login />} />
             <Route
@@ -61,6 +67,7 @@ function Duzen() {
               <Route index element={<Dashboard />} />
               <Route path="products" element={<AdminProducts />} />
               <Route path="categories" element={<AdminCategories />} />
+              <Route path="messages" element={<AdminMessages />} />
               <Route path="qr" element={<AdminQR />} />
               <Route path="settings" element={<AdminSettings />} />
             </Route>
@@ -80,6 +87,7 @@ function Duzen() {
         </Suspense>
       </main>
       {!yonetimde && <Footer />}
+      {!yonetimde && <WhatsAppButton />}
     </div>
   )
 }

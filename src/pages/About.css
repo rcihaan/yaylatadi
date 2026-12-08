@@ -1,0 +1,66 @@
+.sayfa-ust {
+  background: var(--renk-arka-acik);
+  border-bottom: 1px solid var(--cizgi);
+}
+
+.sayfa-ust-ic {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 56px 20px;
+}
+
+.sayfa-ust h1 {
+  font-size: 3.2rem;
+  max-width: 820px;
+}
+
+.hakkimizda-liste {
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+.hakkimizda-oge {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  gap: 20px;
+  padding: 30px 0;
+  border-top: 1px solid var(--cizgi);
+}
+
+.hakkimizda-no {
+  font-family: var(--font-baslik);
+  font-size: 2.2rem;
+  color: var(--renk-ana-koyu);
+  line-height: 1;
+}
+
+.hakkimizda-oge h2 {
+  font-size: 1.9rem;
+  margin-bottom: 8px;
+}
+
+.hakkimizda-oge p {
+  color: var(--renk-yazi-soluk);
+  font-size: 1.05rem;
+  line-height: 1.8;
+}
+
+@media (max-width: 700px) {
+  .sayfa-ust-ic {
+    padding: 36px 16px;
+  }
+
+  .sayfa-ust h1 {
+    font-size: 2.1rem;
+  }
+
+  .hakkimizda-oge {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 24px 0;
+  }
+
+  .hakkimizda-oge h2 {
+    font-size: 1.5rem;
+  }
+}
