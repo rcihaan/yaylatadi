@@ -4,8 +4,7 @@ import { useProduct } from '../hooks/useProduct'
 import RelatedProducts from '../components/RelatedProducts'
 import ProductGallery from '../components/ProductGallery'
 import './ProductDetail.css'
-import { useSayfaBasligi } from '../hooks/useSayfaBasligi'
-
+import { useUrunJsonLd } from '../hooks/useUrunJsonLd'
 function ProductDetail() {
   const { slug } = useParams()
   const { urun, yukleniyor, hata } = useProduct(slug)
