@@ -40,8 +40,8 @@ export function useProducts({
         .from('products')
         .select(
           kategoriSlug
-            ? 'id, name, slug, description, price, image_url, is_featured, categories!inner(name, slug)'
-            : 'id, name, slug, description, price, image_url, is_featured, categories(name, slug)'
+                        ? 'id, name, slug, description, short_description, price, image_url, is_featured, categories!inner(name, slug)'
+            : 'id, name, slug, description, short_description, price, image_url, is_featured, categories(name, slug)'
         )
         .eq('is_active', true)
         .order(sira.sutun, { ascending: sira.artan })

@@ -29,7 +29,7 @@ function AdminProducts() {
       const [u, k] = await Promise.all([
         supabase
           .from('products')
-          .select('id, name, slug, description, price, image_url, category_id, is_active, is_featured, categories(name)')
+          .select('*, categories(name)')
           .order('created_at', { ascending: false }),
         supabase.from('categories').select('id, name, is_active').order('name'),
       ])

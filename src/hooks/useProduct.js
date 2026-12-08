@@ -16,14 +16,16 @@ export function useProduct(slug) {
 
       const { data, error } = await supabase
         .from('products')
-        .select('id, name, slug, description, price, image_url, categories(name, slug)')
+        .select(
+          'id, name, slug, description, short_description, ingredients, volume, storage_info, usage_info, seo_title, seo_description, price, image_url, categories(name, slug)'
+        )
         .eq('slug', slug)
         .eq('is_active', true)
         .maybeSingle()
 
       if (iptal) return
       if (error) setHata(error.message)
-      else setUrun(data) // ürün yoksa data = null olur
+      else setUrun(data)
       setYukleniyor(false)
     }
 

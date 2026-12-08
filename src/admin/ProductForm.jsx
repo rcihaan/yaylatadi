@@ -1,7 +1,9 @@
 import { useState } from 'react'
-import ConfirmDialog from './ConfirmDialog'
 import { slugOlustur } from '../utils/slug'
 import ImageUpload from './ImageUpload'
+import ConfirmDialog from './ConfirmDialog'
+
+const bos = (d) => (d ?? '').trim() || null
 
 function ProductForm({ urun, kategoriler, onKaydet, onIptal, kaydediliyor, hata }) {
   const duzenleme = !!urun
@@ -9,7 +11,14 @@ function ProductForm({ urun, kategoriler, onKaydet, onIptal, kaydediliyor, hata 
   const [ad, setAd] = useState(urun?.name ?? '')
   const [slug, setSlug] = useState(urun?.slug ?? '')
   const [slugElle, setSlugElle] = useState(false)
+  const [kisa, setKisa] = useState(urun?.short_description ?? '')
   const [aciklama, setAciklama] = useState(urun?.description ?? '')
+  const [icerik, setIcerik] = useState(urun?.ingredients ?? '')
+  const [hacim, setHacim] = useState(urun?.volume ?? '')
+  const [saklama, setSaklama] = useState(urun?.storage_info ?? '')
+  const [kullanim, setKullanim] = useState(urun?.usage_info ?? '')
+  const [seoBaslik, setSeoBaslik] = useState(urun?.seo_title ?? '')
+  const [seoAciklama, setSeoAciklama] = useState(urun?.seo_description ?? '')
   const [fiyat, setFiyat] = useState(urun?.price ?? '')
   const [kategoriId, setKategoriId] = useState(urun?.category_id ?? '')
   const [aktif, setAktif] = useState(urun?.is_active ?? true)
@@ -21,7 +30,14 @@ function ProductForm({ urun, kategoriler, onKaydet, onIptal, kaydediliyor, hata 
 
   const degisti =
     ad !== (urun?.name ?? '') ||
+    kisa !== (urun?.short_description ?? '') ||
     aciklama !== (urun?.description ?? '') ||
+    icerik !== (urun?.ingredients ?? '') ||
+    hacim !== (urun?.volume ?? '') ||
+    saklama !== (urun?.storage_info ?? '') ||
+    kullanim !== (urun?.usage_info ?? '') ||
+    seoBaslik !== (urun?.seo_title ?? '') ||
+    seoAciklama !== (urun?.seo_description ?? '') ||
     String(fiyat) !== String(urun?.price ?? '') ||
     kategoriId !== (urun?.category_id ?? '') ||
     aktif !== (urun?.is_active ?? true) ||
@@ -34,6 +50,7 @@ function ProductForm({ urun, kategoriler, onKaydet, onIptal, kaydediliyor, hata 
     if (degisti) setVazgecOnay(true)
     else onIptal()
   }
+
   const adDegisti = (e) => {
     const yeni = e.target.value
     setAd(yeni)
@@ -62,7 +79,14 @@ function ProductForm({ urun, kategoriler, onKaydet, onIptal, kaydediliyor, hata 
       {
         name: temizAd,
         slug: temizSlug,
-        description: aciklama.trim() || null,
+        short_description: bos(kisa),
+        description: bos(aciklama),
+        ingredients: bos(icerik),
+        volume: bos(hacim),
+        storage_info: bos(saklama),
+        usage_info: bos(kullanim),
+        seo_title: bos(seoBaslik),
+        seo_description: bos(seoAciklama),
         price: fiyatSayi,
         category_id: kategoriId || null,
         is_active: aktif,
@@ -129,6 +153,48 @@ function ProductForm({ urun, kategoriler, onKaydet, onIptal, kaydediliyor, hata 
       </label>
 
       <label>
+        Kısa açıklama
+        <input
+          value={kisa}
+          onChange={(e) => setKisa(e.target.value)}
+          maxLength={160}
+          placeholder="Katalog kartında ve ürün başlığının altında görünür"
+        />
+        <small>{kisa.length}/160</small>
+      </label>
+
+      <label>
+        Detaylı açıklama
+        <textarea rows={6} value={aciklama} onChange={(e) => setAciklama(e.target.value)} />
+      </label>
+
+      <label>
+        İçerik / hammaddeler
+        <textarea rows={3} value={icerik} onChange={(e) => setIcerik(e.target.value)} />
+      </label>
+
+      <label>
+        Hacim veya ağırlık
+        <input
+          value={hacim}
+          onChange={(e) => setHacim(e.target.value)}
+          maxLength={80}
+          placeholder="örn. 500 ml"
+        />
+      </label>
+
+      <label>
+        Saklama koşulları
+        <textarea rows={2} value={saklama} onChange={(e) => setSaklama(e.target.value)} />
+      </label>
+
+      <label>
+        Kullanım bilgisi
+        <textarea rows={3} value={kullanim} onChange={(e) => setKullanim(e.target.value)} />
+        <small>Yalnızca doğrulanmış bilgi yaz. Tıbbi iddia ya da kesin sağlık vaadi yazma.</small>
+      </label>
+
+      <label>
         Fiyat (₺) — boş bırakılabilir
         <input
           value={fiyat}
@@ -139,14 +205,31 @@ function ProductForm({ urun, kategoriler, onKaydet, onIptal, kaydediliyor, hata 
       </label>
 
       <label>
-        Açıklama
-        <textarea rows={5} value={aciklama} onChange={(e) => setAciklama(e.target.value)} />
+        SEO başlığı
+        <input
+          value={seoBaslik}
+          onChange={(e) => setSeoBaslik(e.target.value)}
+          maxLength={70}
+          placeholder="Boşsa ürün adı kullanılır"
+        />
+        <small>{seoBaslik.length}/70</small>
+      </label>
+
+      <label>
+        SEO açıklaması
+        <textarea
+          rows={2}
+          value={seoAciklama}
+          onChange={(e) => setSeoAciklama(e.target.value)}
+          maxLength={160}
+        />
+        <small>{seoAciklama.length}/160. Arama sonuçlarında görünür.</small>
       </label>
 
       <div className="form-secenekler">
         <label className="onay">
           <input type="checkbox" checked={aktif} onChange={(e) => setAktif(e.target.checked)} />
-          Aktif (sitede görünsün)
+          Yayında (kapalıysa taslak, sitede görünmez)
         </label>
         <label className="onay">
           <input type="checkbox" checked={oneCikan} onChange={(e) => setOneCikan(e.target.checked)} />
@@ -160,11 +243,12 @@ function ProductForm({ urun, kategoriler, onKaydet, onIptal, kaydediliyor, hata 
         <button type="submit" className="btn btn-ana" disabled={kaydediliyor}>
           {kaydediliyor ? 'Kaydediliyor...' : 'Kaydet'}
         </button>
-                <button type="button" className="btn btn-ikinci" onClick={vazgec} disabled={kaydediliyor}>
+        <button type="button" className="btn btn-ikinci" onClick={vazgec} disabled={kaydediliyor}>
           Vazgeç
         </button>
       </div>
-          {vazgecOnay && (
+
+      {vazgecOnay && (
         <ConfirmDialog
           baslik="Değişiklikler kaydedilmedi"
           mesaj="Yaptığın değişiklikler kaybolacak. Çıkmak istediğine emin misin?"

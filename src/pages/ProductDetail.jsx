@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { useProduct } from '../hooks/useProduct'
 import RelatedProducts from '../components/RelatedProducts'
@@ -9,6 +9,23 @@ function ProductDetail() {
   const { urun, yukleniyor, hata } = useProduct(slug)
   const [kopyalandi, setKopyalandi] = useState(false)
   const [gorselHata, setGorselHata] = useState(false)
+
+  // Sekme başlığı ve sayfa açıklaması (ürünün SEO alanlarından)
+  useEffect(() => {
+    if (!urun) return
+    const eskiBaslik = document.title
+    document.title = urun.seo_title || `${urun.name} | YaylaTadı`
+
+    let meta = document.querySelector('meta[name="description"]')
+    const eskiAciklama = meta?.getAttribute('content') ?? ''
+    const yeniAciklama = urun.seo_description || urun.short_description || ''
+    if (meta && yeniAciklama) meta.setAttribute('content', yeniAciklama)
+
+    return () => {
+      document.title = eskiBaslik
+      if (meta) meta.setAttribute('content', eskiAciklama)
+    }
+  }, [urun])
 
   // Büyük harfli adresleri küçük harfliye yönlendir
   if (slug !== slug.toLowerCase()) {
@@ -61,6 +78,13 @@ function ProductDetail() {
 
   const gorselVar = urun.image_url && !gorselHata
 
+  const ozellikler = [
+    { etiket: 'İçerik / Hammaddeler', deger: urun.ingredients },
+    { etiket: 'Hacim / Ağırlık', deger: urun.volume },
+    { etiket: 'Saklama Koşulları', deger: urun.storage_info },
+    { etiket: 'Kullanım Bilgisi', deger: urun.usage_info },
+  ].filter((o) => o.deger && o.deger.trim())
+
   return (
     <section className="bolum">
       <nav className="detay-yol" aria-label="Sayfa yolu">
@@ -98,6 +122,8 @@ function ProductDetail() {
           )}
           <h1>{urun.name}</h1>
 
+          {urun.short_description && <p className="detay-kisa">{urun.short_description}</p>}
+
           {urun.price !== null && urun.price !== undefined && (
             <strong className="detay-fiyat">
               {Number(urun.price).toLocaleString('tr-TR', { minimumFractionDigits: 2 })} ₺
@@ -105,6 +131,17 @@ function ProductDetail() {
           )}
 
           {urun.description && <p className="detay-aciklama">{urun.description}</p>}
+
+          {ozellikler.length > 0 && (
+            <dl className="detay-ozellikler">
+              {ozellikler.map((o) => (
+                <div key={o.etiket}>
+                  <dt>{o.etiket}</dt>
+                  <dd>{o.deger}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
 
           <div className="detay-butonlar">
             <button className="btn btn-ikinci" onClick={paylas}>

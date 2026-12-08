@@ -27,7 +27,9 @@ function ProductCard({ urun }) {
       <div className="urun-bilgi">
         {urun.categories?.name && <span className="urun-kategori">{urun.categories.name}</span>}
         <h3>{urun.name}</h3>
-        {urun.description && <p>{urun.description}</p>}
+        {(urun.short_description || urun.description) && (
+          <p>{urun.short_description || urun.description}</p>
+        )}
         {urun.price !== null && urun.price !== undefined && (
           <strong className="urun-fiyat">
             {Number(urun.price).toLocaleString('tr-TR', { minimumFractionDigits: 2 })} ₺

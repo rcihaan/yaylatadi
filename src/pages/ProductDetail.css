@@ -118,3 +118,43 @@
     font-size: 2.2rem;
   }
 }
+.detay-kisa {
+  font-family: var(--font-baslik);
+  font-size: 1.45rem;
+  line-height: 1.4;
+  margin-bottom: 18px;
+}
+
+.detay-ozellikler {
+  margin-top: 26px;
+  border-top: 1px solid var(--cizgi);
+}
+
+.detay-ozellikler > div {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--cizgi);
+}
+
+.detay-ozellikler dt {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--renk-ana-koyu);
+  padding-top: 3px;
+}
+
+.detay-ozellikler dd {
+  color: var(--renk-yazi-soluk);
+  white-space: pre-line;
+}
+
+@media (max-width: 600px) {
+  .detay-ozellikler > div {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
