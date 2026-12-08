@@ -158,3 +158,8 @@
     display: none;
   }
 }
+.header-logo img {
+  border-radius: 0;
+  width: auto;
+  height: 44px;
+}

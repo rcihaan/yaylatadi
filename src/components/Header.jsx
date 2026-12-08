@@ -11,7 +11,7 @@ function Header() {
     <header className="header">
       <div className="header-ic">
         <Link to="/" className="header-logo" onClick={menuKapat}>
-          <img src="/logo.png" alt="YAYLATADI logosu" />
+          <img src="/logo-seffaf.png" alt="YAYLATADI logosu" />
           <span>YaylaTadı</span>
         </Link>
 

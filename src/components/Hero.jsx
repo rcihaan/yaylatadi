@@ -25,7 +25,7 @@ function Hero() {
           {ayar.hero_image_url ? (
             <img src={ayar.hero_image_url} alt="YaylaTadı doğal ürünler" />
           ) : (
-            <img className="hero-logo" src="/logo.png" alt="YaylaTadı logosu" />
+              <img className="hero-logo" src="/logo-seffaf.png" alt="YaylaTadı logosu" />
           )}
         </div>
       </div>
