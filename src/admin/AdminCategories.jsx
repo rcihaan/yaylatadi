@@ -26,7 +26,8 @@ function AdminCategories() {
     async function getir() {
       const { data, error } = await supabase
         .from('categories')
-        .select('id, name, slug, description, image_url, is_active, products(count)')
+        .select('id, name, slug, description, image_url, is_active, sort_order, products(count)')
+        .order('sort_order', { ascending: true })
         .order('name')
 
       if (iptal) return
@@ -64,6 +65,8 @@ function AdminCategories() {
 
     let sonuc
     if (form === 'yeni') {
+      // Yeni kategori sıranın sonuna eklenir
+      veri.sort_order = kategoriler.reduce((m, k) => Math.max(m, k.sort_order ?? 0), -1) + 1
       sonuc = await supabase.from('categories').insert(veri)
     } else {
       // Slug düzenlemede asla değiştirilmez
@@ -101,7 +104,32 @@ function AdminCategories() {
     setKategoriler((liste) =>
       liste.map((k) => (k.id === kategori.id ? { ...k, is_active: !k.is_active } : k))
     )
-    bildir(kategori.is_active ? 'Kategori pasif yapıldı' : 'Kategori aktif yapıldı')
+    bildir(kategori.is_active ? 'Kategori pasif yapıldı (sitede gizli)' : 'Kategori aktif yapıldı')
+  }
+
+  const tasi = async (id, yon) => {
+    const i = kategoriler.findIndex((k) => k.id === id)
+    const j = i + yon
+    if (i < 0 || j < 0 || j >= kategoriler.length) return
+
+    const yeni = [...kategoriler]
+    const gecici = yeni[i]
+    yeni[i] = yeni[j]
+    yeni[j] = gecici
+
+    const degisenler = yeni
+      .map((k, n) => ({ k, n }))
+      .filter(({ k, n }) => k.sort_order !== n)
+
+    const sonuclar = await Promise.all(
+      degisenler.map(({ k, n }) =>
+        supabase.from('categories').update({ sort_order: n }).eq('id', k.id)
+      )
+    )
+    const sorun = sonuclar.find((s) => s.error)
+    if (sorun) return bildir('Sıra değiştirilemedi: ' + sorun.error.message, 'hata')
+
+    setKategoriler(yeni.map((k, n) => ({ ...k, sort_order: n })))
   }
 
   const silOnayli = async () => {
@@ -168,6 +196,7 @@ function AdminCategories() {
           <table className="tablo">
             <thead>
               <tr>
+                <th>Sıra</th>
                 <th>Görsel</th>
                 <th>Kategori</th>
                 <th>Ürün sayısı</th>
@@ -176,8 +205,28 @@ function AdminCategories() {
               </tr>
             </thead>
             <tbody>
-              {kategoriler.map((k) => (
+              {kategoriler.map((k, i) => (
                 <tr key={k.id} className={k.is_active ? '' : 'pasif-satir'}>
+                  <td>
+                    <div className="sira-hucre">
+                      <button
+                        className="sira-btn"
+                        onClick={() => tasi(k.id, -1)}
+                        disabled={i === 0}
+                        aria-label="Yukarı taşı"
+                      >
+                        ▲
+                      </button>
+                      <button
+                        className="sira-btn"
+                        onClick={() => tasi(k.id, 1)}
+                        disabled={i === kategoriler.length - 1}
+                        aria-label="Aşağı taşı"
+                      >
+                        ▼
+                      </button>
+                    </div>
+                  </td>
                   <td>
                     <div className="kucuk-gorsel">
                       {k.image_url ? <img src={k.image_url} alt="" /> : <span>Yok</span>}

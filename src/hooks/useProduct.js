@@ -17,15 +17,21 @@ export function useProduct(slug) {
       const { data, error } = await supabase
         .from('products')
         .select(
-          'id, name, slug, description, short_description, ingredients, volume, storage_info, usage_info, seo_title, seo_description, price, image_url, categories(name, slug)'
+          'id, name, slug, description, short_description, ingredients, volume, storage_info, usage_info, seo_title, seo_description, price, image_url, categories(name, slug), product_images(id, image_url, sort_order)'
         )
         .eq('slug', slug)
         .eq('is_active', true)
         .maybeSingle()
 
       if (iptal) return
-      if (error) setHata(error.message)
-      else setUrun(data)
+      if (error) {
+        setHata(error.message)
+      } else if (data) {
+        const galeri = [...(data.product_images || [])].sort((a, b) => a.sort_order - b.sort_order)
+        setUrun({ ...data, galeri })
+      } else {
+        setUrun(null)
+      }
       setYukleniyor(false)
     }
 

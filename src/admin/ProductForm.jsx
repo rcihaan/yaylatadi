@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { slugOlustur } from '../utils/slug'
 import ImageUpload from './ImageUpload'
+import GalleryUpload from './GalleryUpload'
 import ConfirmDialog from './ConfirmDialog'
 
 const bos = (d) => (d ?? '').trim() || null
 
-function ProductForm({ urun, kategoriler, onKaydet, onIptal, kaydediliyor, hata }) {
+function ProductForm({ urun, galeri = [], kategoriler, onKaydet, onIptal, kaydediliyor, hata }) {
   const duzenleme = !!urun
 
   const [ad, setAd] = useState(urun?.name ?? '')
@@ -25,6 +26,8 @@ function ProductForm({ urun, kategoriler, onKaydet, onIptal, kaydediliyor, hata 
   const [oneCikan, setOneCikan] = useState(urun?.is_featured ?? false)
   const [gorselDosya, setGorselDosya] = useState(null)
   const [gorselKaldir, setGorselKaldir] = useState(false)
+  const [galeriSilinen, setGaleriSilinen] = useState([])
+  const [galeriYeni, setGaleriYeni] = useState([])
   const [yerelHata, setYerelHata] = useState('')
   const [vazgecOnay, setVazgecOnay] = useState(false)
 
@@ -44,6 +47,8 @@ function ProductForm({ urun, kategoriler, onKaydet, onIptal, kaydediliyor, hata 
     oneCikan !== (urun?.is_featured ?? false) ||
     !!gorselDosya ||
     gorselKaldir ||
+    galeriSilinen.length > 0 ||
+    galeriYeni.length > 0 ||
     (!duzenleme && slug !== '')
 
   const vazgec = () => {
@@ -92,7 +97,11 @@ function ProductForm({ urun, kategoriler, onKaydet, onIptal, kaydediliyor, hata 
         is_active: aktif,
         is_featured: oneCikan,
       },
-      { dosya: gorselDosya, kaldir: gorselKaldir }
+      { dosya: gorselDosya, kaldir: gorselKaldir },
+      {
+        silinecekler: galeri.filter((g) => galeriSilinen.includes(g.id)),
+        yeniler: galeriYeni,
+      }
     )
   }
 
@@ -136,6 +145,16 @@ function ProductForm({ urun, kategoriler, onKaydet, onIptal, kaydediliyor, hata 
           setGorselDosya(null)
           setGorselKaldir(true)
         }}
+        onHata={setYerelHata}
+      />
+
+      <GalleryUpload
+        mevcut={galeri}
+        silinen={galeriSilinen}
+        yeni={galeriYeni}
+        onMevcutSil={(id) => setGaleriSilinen((s) => [...s, id])}
+        onYeniEkle={(dosyalar) => setGaleriYeni((y) => [...y, ...dosyalar])}
+        onYeniKaldir={(i) => setGaleriYeni((y) => y.filter((_, n) => n !== i))}
         onHata={setYerelHata}
       />
 

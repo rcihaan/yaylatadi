@@ -14,6 +14,7 @@ export function useCategories() {
         .from('categories')
         .select('id, name, slug, description, image_url')
         .eq('is_active', true)
+        .order('sort_order', { ascending: true })
         .order('name')
 
       if (iptal) return

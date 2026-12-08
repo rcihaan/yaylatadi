@@ -389,3 +389,80 @@
     max-width: none;
   }
 }
+/* Sıralama düğmeleri */
+.sira-hucre {
+  display: flex;
+  gap: 4px;
+}
+
+.sira-btn {
+  width: 34px;
+  height: 34px;
+  min-height: 0;
+  border: 1.5px solid var(--renk-ana);
+  background: var(--renk-beyaz);
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+
+.sira-btn:hover:not(:disabled) {
+  background: var(--renk-ana);
+}
+
+.sira-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+/* Ek fotoğraf yönetimi */
+.galeri-alan {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.galeri-liste {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 10px;
+}
+
+.galeri-oge {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  background: var(--renk-arka-acik);
+  border: 1px solid var(--cizgi);
+  overflow: hidden;
+}
+
+.galeri-oge img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.galeri-sil {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 28px;
+  height: 28px;
+  min-height: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(42, 33, 24, 0.85);
+  color: #fff;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.galeri-yeni {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  background: var(--renk-ana);
+  color: var(--renk-yazi);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 6px;
+}

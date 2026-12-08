@@ -158,3 +158,36 @@
     gap: 4px;
   }
 }
+.galeri {
+  min-width: 0;
+}
+
+.galeri-kucuk {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.galeri-kucuk-btn {
+  flex: 0 0 72px;
+  width: 72px;
+  height: 72px;
+  min-height: 0;
+  padding: 0;
+  background: var(--renk-arka-acik);
+  border: 1px solid var(--cizgi);
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.galeri-kucuk-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.galeri-kucuk-btn.secili {
+  border: 2px solid var(--renk-ana);
+}

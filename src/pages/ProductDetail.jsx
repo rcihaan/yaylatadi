@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { useProduct } from '../hooks/useProduct'
 import RelatedProducts from '../components/RelatedProducts'
+import ProductGallery from '../components/ProductGallery'
 import './ProductDetail.css'
 
 function ProductDetail() {
   const { slug } = useParams()
   const { urun, yukleniyor, hata } = useProduct(slug)
   const [kopyalandi, setKopyalandi] = useState(false)
-  const [gorselHata, setGorselHata] = useState(false)
 
   // Sekme başlığı ve sayfa açıklaması (ürünün SEO alanlarından)
   useEffect(() => {
@@ -16,7 +16,7 @@ function ProductDetail() {
     const eskiBaslik = document.title
     document.title = urun.seo_title || `${urun.name} | YaylaTadı`
 
-    let meta = document.querySelector('meta[name="description"]')
+    const meta = document.querySelector('meta[name="description"]')
     const eskiAciklama = meta?.getAttribute('content') ?? ''
     const yeniAciklama = urun.seo_description || urun.short_description || ''
     if (meta && yeniAciklama) meta.setAttribute('content', yeniAciklama)
@@ -76,7 +76,7 @@ function ProductDetail() {
     )
   }
 
-  const gorselVar = urun.image_url && !gorselHata
+  const gorseller = [urun.image_url, ...urun.galeri.map((g) => g.image_url)].filter(Boolean)
 
   const ozellikler = [
     { etiket: 'İçerik / Hammaddeler', deger: urun.ingredients },
@@ -100,16 +100,7 @@ function ProductDetail() {
       </nav>
 
       <div className="detay">
-        <div className="detay-gorsel">
-          {gorselVar ? (
-            <img src={urun.image_url} alt={urun.name} onError={() => setGorselHata(true)} />
-          ) : (
-            <div className="detay-yedek">
-              <img src="/logo.png" alt="" />
-              <span>Fotoğraf yakında</span>
-            </div>
-          )}
-        </div>
+        <ProductGallery key={urun.id} gorseller={gorseller} ad={urun.name} />
 
         <div className="detay-bilgi">
           {urun.categories && (

@@ -10,10 +10,12 @@ function aramaTemizle(metin) {
     .slice(0, 60)
 }
 
+// [sütun, artan mı]
 const SIRALAMALAR = {
-  yeni: { sutun: 'created_at', artan: false },
-  'ad-az': { sutun: 'name', artan: true },
-  'ad-za': { sutun: 'name', artan: false },
+  sirali: [['sort_order', true], ['created_at', false]],
+  yeni: [['created_at', false]],
+  'ad-az': [['name', true]],
+  'ad-za': [['name', false]],
 }
 
 export function useProducts({
@@ -21,7 +23,7 @@ export function useProducts({
   sadeceOneCikan = false,
   limit = null,
   arama = '',
-  siralama = 'yeni',
+  siralama = 'sirali',
 } = {}) {
   const [urunler, setUrunler] = useState([])
   const [yukleniyor, setYukleniyor] = useState(true)
@@ -34,17 +36,18 @@ export function useProducts({
       setYukleniyor(true)
       setHata(null)
 
-      const sira = SIRALAMALAR[siralama] || SIRALAMALAR.yeni
-
       let sorgu = supabase
         .from('products')
         .select(
           kategoriSlug
-                        ? 'id, name, slug, description, short_description, price, image_url, is_featured, categories!inner(name, slug)'
+            ? 'id, name, slug, description, short_description, price, image_url, is_featured, categories!inner(name, slug)'
             : 'id, name, slug, description, short_description, price, image_url, is_featured, categories(name, slug)'
         )
         .eq('is_active', true)
-        .order(sira.sutun, { ascending: sira.artan })
+
+      for (const [sutun, artan] of SIRALAMALAR[siralama] || SIRALAMALAR.sirali) {
+        sorgu = sorgu.order(sutun, { ascending: artan })
+      }
 
       if (kategoriSlug) sorgu = sorgu.eq('categories.slug', kategoriSlug)
       if (sadeceOneCikan) sorgu = sorgu.eq('is_featured', true)

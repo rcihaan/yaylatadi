@@ -10,7 +10,7 @@ function Products() {
   const [params, setParams] = useSearchParams()
   const seciliSlug = params.get('kategori')
   const araParam = params.get('ara') ?? ''
-  const siralama = params.get('sirala') ?? 'yeni'
+  const siralama = params.get('sirala') ?? 'sirali'
 
   const [metin, setMetin] = useState(araParam)
   const [oncekiAra, setOncekiAra] = useState(araParam)
@@ -48,7 +48,7 @@ function Products() {
 
   const siralamaSec = (deger) => {
     const yeni = new URLSearchParams(params)
-    if (deger && deger !== 'yeni') yeni.set('sirala', deger)
+    if (deger && deger !== 'sirali') yeni.set('sirala', deger)
     else yeni.delete('sirala')
     setParams(yeni, { replace: true })
   }
@@ -88,6 +88,7 @@ function Products() {
             onChange={(e) => siralamaSec(e.target.value)}
             aria-label="Sıralama"
           >
+            <option value="sirali">Önerilen sıra</option>
             <option value="yeni">En yeni</option>
             <option value="ad-az">Ada göre (A-Z)</option>
             <option value="ad-za">Ada göre (Z-A)</option>
