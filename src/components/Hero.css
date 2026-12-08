@@ -137,3 +137,12 @@
     margin: 0 auto;
   }
 }
+@media (max-width: 900px) {
+  .hero-gorsel {
+    order: -1;
+  }
+
+  .hero-gorsel.logo-modu {
+    max-width: 220px;
+  }
+}
