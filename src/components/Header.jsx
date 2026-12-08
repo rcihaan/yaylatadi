@@ -16,9 +16,7 @@ function Header() {
         </Link>
 
         <div className="header-sag">
-          <NavLink to="/urunler" className="header-hizli" onClick={menuKapat}>
-            Ürünler
-          </NavLink>
+
           <button
             className="menu-dugme"
             onClick={() => setMenuAcik(!menuAcik)}
