@@ -11,7 +11,17 @@ function kacis(metin) {
 }
 
 export default async function handler(req, res) {
-  const sabit = ['', '/urunler', '/kategoriler', '/hakkimizda', '/iletisim']
+  const sabit = [
+    '',
+    '/urunler',
+    '/kategoriler',
+    '/hakkimizda',
+    '/iletisim',
+    '/aydinlatma',
+    '/mesafeli-satis',
+    '/on-bilgilendirme',
+    '/iade-teslimat',
+  ]
   let slugler = []
 
   try {

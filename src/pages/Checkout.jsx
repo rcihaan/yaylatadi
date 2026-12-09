@@ -209,7 +209,9 @@ function Checkout() {
             <label className="odeme-onay">
               <input type="checkbox" checked={onay} onChange={(e) => setOnay(e.target.checked)} />
               <span>
-                Mesafeli satış sözleşmesini ve ön bilgilendirme formunu okudum, onaylıyorum.
+                <Link to="/mesafeli-satis" target="_blank">Mesafeli satış sözleşmesini</Link> ve{' '}
+                <Link to="/on-bilgilendirme" target="_blank">ön bilgilendirme formunu</Link>{' '}
+                okudum, onaylıyorum.
               </span>
             </label>
 

@@ -55,35 +55,48 @@ function Privacy() {
           <h2>2. İşlenen kişisel veriler</h2>
           <p>
             İletişim formunu doldurduğunuzda adınız, telefon numaranız veya e-posta adresiniz
-            ve mesajınızın içeriği işlenir. Formda yazmadığınız hiçbir bilgi toplanmaz.
+            ve mesajınızın içeriği işlenir.
+          </p>
+          <p>
+            Online sipariş verdiğinizde ad soyadınız, telefon numaranız, e-posta adresiniz,
+            teslimat adresiniz (il ve ilçe dahil), varsa sipariş notunuz, sipariş içeriği, tutarı
+            ve ödeme durumu işlenir. Kart bilgileriniz tarafımızca işlenmez ve saklanmaz, ödeme
+            lisanslı bir ödeme kuruluşu tarafından alınır. Formlarda yazmadığınız hiçbir bilgi
+            toplanmaz.
           </p>
 
           <h2>3. İşleme amacı</h2>
           <p>
-            Kişisel verileriniz, iletişim talebinizi almak, değerlendirmek ve size dönüş
-            yapmak amacıyla işlenir. Bu veriler pazarlama amacıyla kullanılmaz.
+            Kişisel verileriniz, iletişim taleplerinizi almak, değerlendirmek ve size dönüş
+            yapmak; siparişinizi almak, hazırlamak, teslim etmek, ödeme durumunu izlemek, cayma
+            ve iade süreçlerini yürütmek ve yasal yükümlülüklerimizi (fatura, muhasebe vb.)
+            yerine getirmek amacıyla işlenir. Bu veriler pazarlama amacıyla kullanılmaz.
           </p>
 
           <h2>4. Toplama yöntemi ve hukuki sebep</h2>
           <p>
-            Verileriniz, internet sitesindeki iletişim formu aracılığıyla elektronik ortamda
-            otomatik yollarla toplanır. Verilerin işlenmesinin hukuki sebebi, iletişim
-            talebinizin yanıtlanması bakımından veri sorumlusunun meşru menfaatidir (KVKK
-            madde 5/2-f).
+            Verileriniz, internet sitesindeki iletişim ve sipariş formları aracılığıyla
+            elektronik ortamda otomatik yollarla toplanır. Hukuki sebepler şunlardır: iletişim
+            taleplerinin yanıtlanması bakımından veri sorumlusunun meşru menfaati (KVKK madde
+            5/2-f), sipariş bakımından sözleşmenin kurulması ve ifası (KVKK madde 5/2-c) ve
+            mevzuattan doğan yükümlülüklerin yerine getirilmesi (KVKK madde 5/2-ç).
           </p>
 
           <h2>5. Verilerin aktarılması</h2>
           <p>
-            Verileriniz yasal zorunluluklar dışında üçüncü kişilerle paylaşılmaz. İnternet
-            sitesinin işletilmesi için kullanılan bulut altyapı hizmeti sağlayıcıları
-            (veritabanı ve barındırma hizmetleri) verilerinizin saklandığı sunucuları
-            işletir. Bu sunucular yurt dışında bulunabilir.
+            Siparişlerin teslimi için ad, telefon ve adres bilgileriniz kargo firmasına; ödeme
+            işlemi için gerekli bilgiler ödeme kuruluşuna; yasal yükümlülükler kapsamında mali
+            müşavir ve yetkili kamu kurumlarına aktarılabilir. İnternet sitesinin işletilmesi için
+            kullanılan bulut altyapı hizmeti sağlayıcıları (veritabanı ve barındırma hizmetleri)
+            verilerinizin saklandığı sunucuları işletir. Bu sunucular yurt dışında bulunabilir.
           </p>
 
           <h2>6. Saklama süresi</h2>
           <p>
-            Mesajlarınız, talebiniz sonuçlandırılana kadar ve ilgili mevzuatın gerektirdiği
-            süre boyunca saklanır, ardından silinir veya anonim hâle getirilir.
+            İletişim mesajlarınız, talebiniz sonuçlandırılana kadar saklanır, ardından silinir
+            veya anonim hâle getirilir. Sipariş verileriniz, ilgili mevzuatta (vergi, ticaret ve
+            tüketici hukuku) öngörülen süreler boyunca saklanır, sürenin sonunda silinir, yok
+            edilir veya anonim hâle getirilir.
           </p>
 
           <h2>7. KVKK madde 11 kapsamındaki haklarınız</h2>

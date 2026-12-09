@@ -78,3 +78,14 @@
     justify-content: center;
   }
 }
+.footer-menu {
+  max-width: 560px;
+  justify-content: flex-end;
+  row-gap: 10px;
+}
+
+@media (max-width: 600px) {
+  .footer-menu {
+    max-width: none;
+  }
+}

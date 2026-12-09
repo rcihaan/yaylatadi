@@ -23,6 +23,9 @@ function Footer() {
           <Link to="/hakkimizda">Hakkımızda</Link>
           <Link to="/iletisim">İletişim</Link>
                     <Link to="/aydinlatma">Aydınlatma Metni</Link>
+                              <Link to="/mesafeli-satis">Mesafeli Satış Sözleşmesi</Link>
+          <Link to="/on-bilgilendirme">Ön Bilgilendirme</Link>
+          <Link to="/iade-teslimat">İade ve Teslimat</Link>
         </nav>
       </div>
 
