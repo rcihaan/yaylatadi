@@ -50,7 +50,7 @@ function HeroSlider() {
         {bannerlar.map((b, i) => (
           <article
             key={b.id}
-            className={`slayt ${b.image_url ? 'gorselli' : ''}`}
+            className={`slayt ${b.image_url ? 'gorselli' : ''} ${i === aktif ? 'aktif' : ''}`}
             aria-roledescription="slide"
             aria-label={`${i + 1} / ${n}`}
           >
