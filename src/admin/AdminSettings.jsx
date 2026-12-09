@@ -19,6 +19,9 @@ function AdminSettings() {
   const [telefon, setTelefon] = useState('')
   const [eposta, setEposta] = useState('')
   const [instagram, setInstagram] = useState('')
+  const [magaza, setMagaza] = useState(false)
+  const [kargo, setKargo] = useState('')
+  const [ucretsizEsik, setUcretsizEsik] = useState('')
   const [dosya, setDosya] = useState(null)
   const [kaldir, setKaldir] = useState(false)
   const [yukleniyor, setYukleniyor] = useState(true)
@@ -35,6 +38,9 @@ function AdminSettings() {
     setTelefon(a.contact_phone ?? '')
     setEposta(a.contact_email ?? '')
     setInstagram(a.contact_instagram ?? '')
+    setMagaza(!!a.shop_enabled)
+    setKargo(a.shipping_fee ?? '')
+    setUcretsizEsik(a.free_shipping_threshold ?? '')
     setDosya(null)
     setKaldir(false)
   }
@@ -75,6 +81,19 @@ function AdminSettings() {
       return setHata('Instagram bilgisi geçerli değil. Örnek: @yaylatadi')
     }
 
+    const kargoSayi = Number(String(kargo).replace(',', '.') || 0)
+    if (Number.isNaN(kargoSayi) || kargoSayi < 0) {
+      return setHata('Kargo ücreti geçerli bir sayı olmalı.')
+    }
+
+    let esikSayi = null
+    if (String(ucretsizEsik).trim() !== '') {
+      esikSayi = Number(String(ucretsizEsik).replace(',', '.'))
+      if (Number.isNaN(esikSayi) || esikSayi <= 0) {
+        return setHata('Ücretsiz kargo tutarı geçerli bir sayı olmalı.')
+      }
+    }
+
     setKaydediliyor(true)
 
     let g
@@ -91,6 +110,9 @@ function AdminSettings() {
       contact_phone: bos(telefon),
       contact_email: bos(eposta),
       contact_instagram: bos(instagram),
+      shop_enabled: magaza,
+      shipping_fee: kargoSayi,
+      free_shipping_threshold: esikSayi,
       updated_at: new Date().toISOString(),
     }
     if (g.imageUrl !== undefined) veri.hero_image_url = g.imageUrl
@@ -192,6 +214,39 @@ function AdminSettings() {
               onChange={(e) => setInstagram(e.target.value)}
               maxLength={120}
               placeholder="örn. @yaylatadi"
+            />
+          </label>
+
+          <h3 style={{ marginTop: '10px' }}>Satış ayarları</h3>
+
+          <div className="form-secenekler">
+            <label className="onay">
+              <input type="checkbox" checked={magaza} onChange={(e) => setMagaza(e.target.checked)} />
+              Online satışı aç
+            </label>
+          </div>
+          <small>
+            Kapalıyken sitede satışa ait hiçbir şey görünmez. Hukuki hazırlıklar ve ödeme testleri
+            bitmeden açma.
+          </small>
+
+          <label>
+            Kargo ücreti (₺, KDV dahil)
+            <input
+              value={kargo}
+              onChange={(e) => setKargo(e.target.value)}
+              inputMode="decimal"
+              placeholder="örn. 60"
+            />
+          </label>
+
+          <label>
+            Ücretsiz kargo tutarı (₺) — boş bırakılırsa her siparişe kargo eklenir
+            <input
+              value={ucretsizEsik}
+              onChange={(e) => setUcretsizEsik(e.target.value)}
+              inputMode="decimal"
+              placeholder="örn. 750"
             />
           </label>
 

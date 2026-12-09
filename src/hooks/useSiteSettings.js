@@ -10,6 +10,9 @@ export const VARSAYILAN_AYARLAR = {
   contact_phone: null,
   contact_email: null,
   contact_instagram: null,
+  shop_enabled: false,
+  shipping_fee: 0,
+  free_shipping_threshold: null,
 }
 
 let onbellek = null
@@ -19,7 +22,7 @@ function ayarlariGetir() {
     onbellek = supabase
       .from('site_settings')
       .select(
-        'hero_title, hero_text, hero_image_url, footer_text, contact_whatsapp, contact_phone, contact_email, contact_instagram'
+        'hero_title, hero_text, hero_image_url, footer_text, contact_whatsapp, contact_phone, contact_email, contact_instagram, shop_enabled, shipping_fee, free_shipping_threshold'
       )
       .eq('id', 1)
       .maybeSingle()

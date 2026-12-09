@@ -311,6 +311,9 @@ function AdminProducts() {
                     <td>
                       <strong>{u.name}</strong>
                       {u.is_featured && <span className="etiket">Öne çıkan</span>}
+                      {u.is_sellable && (
+                        <span className="etiket">{u.in_stock ? 'Satışta' : 'Tükendi'}</span>
+                      )}
                       <br />
                       <small>/urunler/{u.slug}</small>
                     </td>

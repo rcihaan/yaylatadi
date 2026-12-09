@@ -24,6 +24,8 @@ function ProductForm({ urun, galeri = [], kategoriler, onKaydet, onIptal, kayded
   const [kategoriId, setKategoriId] = useState(urun?.category_id ?? '')
   const [aktif, setAktif] = useState(urun?.is_active ?? true)
   const [oneCikan, setOneCikan] = useState(urun?.is_featured ?? false)
+  const [satisaAcik, setSatisaAcik] = useState(urun?.is_sellable ?? false)
+  const [stokta, setStokta] = useState(urun?.in_stock ?? true)
   const [gorselDosya, setGorselDosya] = useState(null)
   const [gorselKaldir, setGorselKaldir] = useState(false)
   const [galeriSilinen, setGaleriSilinen] = useState([])
@@ -45,6 +47,8 @@ function ProductForm({ urun, galeri = [], kategoriler, onKaydet, onIptal, kayded
     kategoriId !== (urun?.category_id ?? '') ||
     aktif !== (urun?.is_active ?? true) ||
     oneCikan !== (urun?.is_featured ?? false) ||
+    satisaAcik !== (urun?.is_sellable ?? false) ||
+    stokta !== (urun?.in_stock ?? true) ||
     !!gorselDosya ||
     gorselKaldir ||
     galeriSilinen.length > 0 ||
@@ -80,6 +84,10 @@ function ProductForm({ urun, galeri = [], kategoriler, onKaydet, onIptal, kayded
       }
     }
 
+    if (satisaAcik && !(fiyatSayi > 0)) {
+      return setYerelHata("Satışa açık ürünün fiyatı girilmiş ve 0'dan büyük olmalı.")
+    }
+
     onKaydet(
       {
         name: temizAd,
@@ -96,6 +104,8 @@ function ProductForm({ urun, galeri = [], kategoriler, onKaydet, onIptal, kayded
         category_id: kategoriId || null,
         is_active: aktif,
         is_featured: oneCikan,
+        is_sellable: satisaAcik,
+        in_stock: stokta,
       },
       { dosya: gorselDosya, kaldir: gorselKaldir },
       {
@@ -214,7 +224,7 @@ function ProductForm({ urun, galeri = [], kategoriler, onKaydet, onIptal, kayded
       </label>
 
       <label>
-        Fiyat (₺) — boş bırakılabilir
+        Fiyat (₺, KDV dahil) — katalogda boş bırakılabilir, satışa açık ürünlerde zorunlu
         <input
           value={fiyat}
           onChange={(e) => setFiyat(e.target.value)}
@@ -253,6 +263,14 @@ function ProductForm({ urun, galeri = [], kategoriler, onKaydet, onIptal, kayded
         <label className="onay">
           <input type="checkbox" checked={oneCikan} onChange={(e) => setOneCikan(e.target.checked)} />
           Öne çıkan ürün
+        </label>
+        <label className="onay">
+          <input type="checkbox" checked={satisaAcik} onChange={(e) => setSatisaAcik(e.target.checked)} />
+          Satışa açık (sepete eklenebilir, fiyat gerekli)
+        </label>
+        <label className="onay">
+          <input type="checkbox" checked={stokta} onChange={(e) => setStokta(e.target.checked)} />
+          Stokta var
         </label>
       </div>
 
