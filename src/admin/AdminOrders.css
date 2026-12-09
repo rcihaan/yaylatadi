@@ -1,0 +1,92 @@
+.siparis-bilgi {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 12px;
+}
+
+.siparis-bilgi h4 {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--renk-ana-koyu);
+  margin-bottom: 4px;
+}
+
+.siparis-bilgi p {
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+
+.siparis-bilgi a {
+  color: var(--renk-ana-koyu);
+}
+
+.siparis-not {
+  background: var(--renk-arka-acik);
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.siparis-kalemler {
+  list-style: none;
+  border-top: 1px solid #eee;
+  margin-bottom: 14px;
+}
+
+.siparis-kalemler li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #f3f3f3;
+}
+
+.siparis-kalemler .siparis-toplam {
+  font-weight: 700;
+  border-bottom: none;
+}
+
+.siparis-islem {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.siparis-islem label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.siparis-islem select {
+  padding: 10px 12px;
+  border: 1.5px solid #ddd;
+  border-radius: 8px;
+  background: var(--renk-beyaz);
+  min-width: 190px;
+}
+
+.siparis-odeme {
+  display: block;
+  margin-top: 10px;
+  color: var(--renk-yazi-soluk);
+}
+
+@media (max-width: 600px) {
+  .siparis-bilgi {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .siparis-islem select {
+    width: 100%;
+  }
+}

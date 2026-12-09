@@ -25,6 +25,7 @@ const Dashboard = lazy(() => import('./admin/Dashboard'))
 const AdminProducts = lazy(() => import('./admin/AdminProducts'))
 const AdminCategories = lazy(() => import('./admin/AdminCategories'))
 const AdminMessages = lazy(() => import('./admin/AdminMessages'))
+const AdminOrders = lazy(() => import('./admin/AdminOrders'))
 const AdminQR = lazy(() => import('./admin/AdminQR'))
 const AdminSettings = lazy(() => import('./admin/AdminSettings'))
 
@@ -76,6 +77,7 @@ function Duzen() {
               <Route path="products" element={<AdminProducts />} />
               <Route path="categories" element={<AdminCategories />} />
               <Route path="messages" element={<AdminMessages />} />
+                            <Route path="orders" element={<AdminOrders />} />
               <Route path="qr" element={<AdminQR />} />
               <Route path="settings" element={<AdminSettings />} />
             </Route>
