@@ -4,19 +4,31 @@ import { useAuth } from '../hooks/useAuth'
 import { gorselIsle, gorselSil } from '../utils/gorsel'
 import { VARSAYILAN_AYARLAR, ayarOnbellekSifirla } from '../hooks/useSiteSettings'
 import { whatsappLink, telLink, mailLink, instagramLink } from '../utils/iletisim'
+import { yoneticiApi } from '../utils/yoneticiApi'
 import ImageUpload from './ImageUpload'
+import ConfirmDialog from './ConfirmDialog'
 import Toast from './Toast'
 import './AdminProducts.css'
-import { yoneticiApi } from '../utils/yoneticiApi'
-import { baglantiTuru } from '../utils/baglanti'
-import '../pages/Checkout.css'
+import './AdminSettings.css'
+
+const SEKMELER = [
+  { id: 'genel', ad: 'Genel' },
+  { id: 'iletisim', ad: 'İletişim' },
+  { id: 'satis', ad: 'Satış ve kargo' },
+  { id: 'vitrin', ad: 'Vitrin' },
+  { id: 'eposta', ad: 'E-posta' },
+]
 
 const bos = (d) => (d ?? '').trim() || null
+const sayiOku = (d) => Number(String(d ?? '').replace(',', '.'))
+const BOS_GUVEN = [0, 1, 2, 3].map(() => ({ title: '', text: '' }))
 
 function AdminSettings() {
   const { oturum } = useAuth()
 
   const [ayar, setAyar] = useState(null)
+  const [sekme, setSekme] = useState('genel')
+
   const [footer, setFooter] = useState('')
   const [whatsapp, setWhatsapp] = useState('')
   const [telefon, setTelefon] = useState('')
@@ -24,28 +36,20 @@ function AdminSettings() {
   const [instagram, setInstagram] = useState('')
   const [magaza, setMagaza] = useState(false)
   const [kargo, setKargo] = useState('')
-  const [ucretsizEsik, setUcretsizEsik] = useState('')
-  const [duyuru, setDuyuru] = useState('')
-  const [duyuruLink, setDuyuruLink] = useState('')
-    const [populerBaslik, setPopulerBaslik] = useState('')
+  const [esik, setEsik] = useState('')
+  const [guven, setGuven] = useState(BOS_GUVEN)
+  const [populerBaslik, setPopulerBaslik] = useState('')
   const [populerMetin, setPopulerMetin] = useState('')
-  const [guven, setGuven] = useState([0, 1, 2, 3].map(() => ({ title: '', text: '' })))
   const [dosya, setDosya] = useState(null)
   const [kaldir, setKaldir] = useState(false)
+
   const [yukleniyor, setYukleniyor] = useState(true)
   const [kaydediliyor, setKaydediliyor] = useState(false)
   const [hata, setHata] = useState('')
+  const [onayAc, setOnayAc] = useState(false)
   const [bildirim, setBildirim] = useState({ mesaj: '', tur: 'basari' })
 
   const bildirimKapat = useCallback(() => setBildirim({ mesaj: '', tur: 'basari' }), [])
-    const testEposta = async () => {
-    try {
-      await yoneticiApi('/api/eposta-test')
-      setBildirim({ mesaj: 'Test e-postası gönderildi ✓ Gelen kutunu kontrol et.', tur: 'basari' })
-    } catch (e) {
-      setBildirim({ mesaj: 'Gönderilemedi: ' + e.message, tur: 'hata' })
-    }
-  }
 
   const doldur = (a) => {
     setAyar(a)
@@ -56,12 +60,11 @@ function AdminSettings() {
     setInstagram(a.contact_instagram ?? '')
     setMagaza(!!a.shop_enabled)
     setKargo(a.shipping_fee ?? '')
-    setUcretsizEsik(a.free_shipping_threshold ?? '')
-    setDuyuru(a.announcement_text ?? '')
-        setPopulerBaslik(a.popular_title ?? '')
-    setPopulerMetin(a.popular_text ?? '')
+    setEsik(a.free_shipping_threshold ?? '')
     const g = Array.isArray(a.trust_items) ? a.trust_items : []
     setGuven([0, 1, 2, 3].map((i) => ({ title: g[i]?.title ?? '', text: g[i]?.text ?? '' })))
+    setPopulerBaslik(a.popular_title ?? '')
+    setPopulerMetin(a.popular_text ?? '')
     setDosya(null)
     setKaldir(false)
   }
@@ -84,41 +87,44 @@ function AdminSettings() {
     }
   }, [])
 
-  const kaydet = async (e) => {
+  // Hatalı alan hangi sekmedeyse onu döndürür: [sekme, mesaj]
+  const dogrula = () => {
+    if (!footer.trim()) return ['genel', 'Footer yazısı boş olamaz.']
+    if (whatsapp.trim() && !whatsappLink(whatsapp)) {
+      return ['iletisim', 'WhatsApp numarası geçerli değil. Örnek: 0532 123 45 67']
+    }
+    if (telefon.trim() && !telLink(telefon)) return ['iletisim', 'Telefon numarası geçerli değil.']
+    if (eposta.trim() && !mailLink(eposta)) return ['iletisim', 'E-posta adresi geçerli değil.']
+    if (instagram.trim() && !instagramLink(instagram)) {
+      return ['iletisim', 'Instagram bilgisi geçerli değil. Örnek: @yaylatadi']
+    }
+    const k = String(kargo).trim() === '' ? 0 : sayiOku(kargo)
+    if (Number.isNaN(k) || k < 0) return ['satis', 'Kargo ücreti geçerli bir sayı olmalı.']
+    if (String(esik).trim() !== '') {
+      const e = sayiOku(esik)
+      if (Number.isNaN(e) || e <= 0) return ['satis', 'Ücretsiz kargo tutarı geçerli bir sayı olmalı.']
+    }
+    return null
+  }
+
+  const kaydet = (e) => {
     e.preventDefault()
     setHata('')
 
-    if (!footer.trim()) return setHata('Footer yazısı boş olamaz.')
-    if (whatsapp.trim() && !whatsappLink(whatsapp)) {
-      return setHata('WhatsApp numarası geçerli değil. Örnek: 0532 123 45 67')
-    }
-    if (telefon.trim() && !telLink(telefon)) {
-      return setHata('Telefon numarası geçerli değil.')
-    }
-    if (eposta.trim() && !mailLink(eposta)) {
-      return setHata('E-posta adresi geçerli değil.')
-    }
-    if (instagram.trim() && !instagramLink(instagram)) {
-      return setHata('Instagram bilgisi geçerli değil. Örnek: @yaylatadi')
+    const sorun = dogrula()
+    if (sorun) {
+      setSekme(sorun[0])
+      return setHata(sorun[1])
     }
 
-    const kargoSayi = Number(String(kargo).replace(',', '.') || 0)
-    if (Number.isNaN(kargoSayi) || kargoSayi < 0) {
-      return setHata('Kargo ücreti geçerli bir sayı olmalı.')
-    }
+    // Online satış ilk kez açılırken onay iste
+    if (magaza && !ayar.shop_enabled) return setOnayAc(true)
 
-    let esikSayi = null
-    if (String(ucretsizEsik).trim() !== '') {
-      esikSayi = Number(String(ucretsizEsik).replace(',', '.'))
-      if (Number.isNaN(esikSayi) || esikSayi <= 0) {
-        return setHata('Ücretsiz kargo tutarı geçerli bir sayı olmalı.')
-      }
-    }
+    uygula()
+  }
 
-    if (duyuruLink.trim() && !baglantiTuru(duyuruLink)) {
-      return setHata('Duyuru bağlantısı "/" ile başlayan site içi bir adres ya da "https://" ile başlayan bir adres olmalı.')
-    }
-
+  const uygula = async () => {
+    setOnayAc(false)
     setKaydediliyor(true)
 
     let g
@@ -126,6 +132,7 @@ function AdminSettings() {
       g = await gorselIsle('site', ayar.hero_image_url, { dosya, kaldir })
     } catch (err) {
       setKaydediliyor(false)
+      setSekme('vitrin')
       return setHata('Fotoğraf yüklenemedi: ' + err.message)
     }
 
@@ -135,16 +142,14 @@ function AdminSettings() {
       contact_phone: bos(telefon),
       contact_email: bos(eposta),
       contact_instagram: bos(instagram),
-      announcement_text: bos(duyuru),
-      announcement_link: bos(duyuruLink),
-            popular_title: bos(populerBaslik),
-      popular_text: bos(populerMetin),
+      shop_enabled: magaza,
+      shipping_fee: String(kargo).trim() === '' ? 0 : sayiOku(kargo),
+      free_shipping_threshold: String(esik).trim() === '' ? null : sayiOku(esik),
       trust_items: guven
         .filter((x) => x.title.trim())
         .map((x) => ({ title: x.title.trim(), text: x.text.trim() })),
-      shop_enabled: magaza,
-      shipping_fee: kargoSayi,
-      free_shipping_threshold: esikSayi,
+      popular_title: bos(populerBaslik),
+      popular_text: bos(populerMetin),
       updated_at: new Date().toISOString(),
     }
     if (g.imageUrl !== undefined) veri.hero_image_url = g.imageUrl
@@ -171,233 +176,268 @@ function AdminSettings() {
     setBildirim({ mesaj: 'Ayarlar kaydedildi ✓', tur: 'basari' })
   }
 
+  const testEposta = async () => {
+    try {
+      await yoneticiApi('/api/eposta-test')
+      setBildirim({ mesaj: 'Test e-postası gönderildi ✓ Gelen kutunu kontrol et.', tur: 'basari' })
+    } catch (e) {
+      setBildirim({ mesaj: 'Gönderilemedi: ' + e.message, tur: 'hata' })
+    }
+  }
+
+  const guvenDegistir = (i, alan, deger) =>
+    setGuven((l) => l.map((x, n) => (n === i ? { ...x, [alan]: deger } : x)))
+
   return (
     <>
       <h1 className="admin-baslik">Ayarlar</h1>
 
       {yukleniyor && <p>Yükleniyor...</p>}
+      {!yukleniyor && !ayar && hata && <p className="login-hata">{hata}</p>}
 
       {!yukleniyor && ayar && (
-        <form className="admin-kutu form" onSubmit={kaydet}>
-          <h3>Ana sayfa vitrini</h3>
+        <form className="admin-kutu form ayar-form" onSubmit={kaydet}>
+          <div className="ayar-sekmeler" role="tablist" aria-label="Ayar bölümleri">
+            {SEKMELER.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                role="tab"
+                aria-selected={sekme === s.id}
+                className={`ayar-sekme ${sekme === s.id ? 'secili' : ''}`}
+                onClick={() => setSekme(s.id)}
+              >
+                {s.ad}
+              </button>
+            ))}
+          </div>
 
-          <ImageUpload
-            mevcutUrl={ayar.hero_image_url}
-            dosya={dosya}
-            kaldir={kaldir}
-            onDosya={(d) => {
-              setDosya(d)
-              setKaldir(false)
-            }}
-            onKaldir={() => {
-              setDosya(null)
-              setKaldir(true)
-            }}
-            onHata={setHata}
-          />
-          <small>Vitrin görseli boşsa logo gösterilir. Dikey (4:5) fotoğraflar en iyi sonucu verir.</small>
+          {sekme === 'genel' && (
+            <div className="ayar-icerik">
+              <h3>Genel</h3>
 
-          <h3 style={{ marginTop: '10px' }}>Footer</h3>
-
-          <label>
-            Footer yazısı *
-            <input value={footer} onChange={(e) => setFooter(e.target.value)} maxLength={120} required />
-          </label>
-
-          <h3 style={{ marginTop: '10px' }}>İletişim bilgileri</h3>
-          <small>Boş bıraktığın alan sitede görünmez.</small>
-
-          <label>
-            WhatsApp numarası
-            <input
-              value={whatsapp}
-              onChange={(e) => setWhatsapp(e.target.value)}
-              maxLength={30}
-              inputMode="tel"
-              placeholder="örn. 0532 123 45 67"
-            />
-            <small>Girilince sitede WhatsApp düğmesi çıkar.</small>
-          </label>
-
-          <label>
-            Telefon
-            <input
-              value={telefon}
-              onChange={(e) => setTelefon(e.target.value)}
-              maxLength={30}
-              inputMode="tel"
-            />
-          </label>
-
-          <label>
-            E-posta
-            <input
-              value={eposta}
-              onChange={(e) => setEposta(e.target.value)}
-              maxLength={120}
-              inputMode="email"
-            />
-          </label>
-
-          <label>
-            Instagram
-            <input
-              value={instagram}
-              onChange={(e) => setInstagram(e.target.value)}
-              maxLength={120}
-              placeholder="örn. @yaylatadi"
-            />
-          </label>
-
-          <h3 style={{ marginTop: '10px' }}>Duyuru bandı</h3>
-          <small>Sitenin en üstünde ince turuncu bir şerit olarak görünür. Boşsa görünmez.</small>
-
-          <label>
-            Duyuru metni
-            <input
-              value={duyuru}
-              onChange={(e) => setDuyuru(e.target.value)}
-              maxLength={160}
-              placeholder="örn. Yeni ürünlerimiz kataloğumuzda"
-            />
-            <small>{duyuru.length}/160. Gerçek olmayan kampanya ya da süre iddiası yazma.</small>
-          </label>
-
-          <label>
-            Duyuru bağlantısı (isteğe bağlı)
-            <input
-              value={duyuruLink}
-              onChange={(e) => setDuyuruLink(e.target.value)}
-              maxLength={300}
-              placeholder="örn. /urunler"
-            />
-          </label>
-
-          <h3 style={{ marginTop: '10px' }}>Çok tercih edilen ürünler bölümü</h3>
-          <small>
-            Ana sayfadaki kayan ürün bölümünün başlığı. Ürünleri Ürünler sayfasında "★ Ekle" ile
-            seçersin. Boşsa varsayılan başlık görünür.
-          </small>
-
-          <label>
-            Bölüm başlığı
-            <input
-              value={populerBaslik}
-              onChange={(e) => setPopulerBaslik(e.target.value)}
-              maxLength={80}
-              placeholder="Çok Tercih Edilen Ürünler"
-            />
-          </label>
-
-          <label>
-            Bölüm alt metni (isteğe bağlı)
-            <input
-              value={populerMetin}
-              onChange={(e) => setPopulerMetin(e.target.value)}
-              maxLength={200}
-            />
-          </label>
-
-          <h3 style={{ marginTop: '10px' }}>Güven bandı</h3>
-          <small>
-            Ana sayfada en fazla 4 kutu olarak görünür. Yalnızca online satış açıkken gösterilir.
-            Yalnızca doğrulanabilir bilgi yaz (kargo süresi, iade koşulu gibi). Boş bıraktığın kutu
-            görünmez.
-          </small>
-
-          {guven.map((g, i) => (
-            <div className="odeme-cift" key={i}>
               <label>
-                {i + 1}. başlık
-                <input
-                  value={g.title}
-                  onChange={(e) =>
-                    setGuven((l) => l.map((x, n) => (n === i ? { ...x, title: e.target.value } : x)))
-                  }
-                  maxLength={40}
-                />
+                Footer yazısı *
+                <input value={footer} onChange={(e) => setFooter(e.target.value)} maxLength={120} />
+                <small>Sitenin en altında, YaylaTadı adının altında görünür.</small>
               </label>
+
+              <dl className="ayar-bilgi">
+                <div>
+                  <dt>Hesap</dt>
+                  <dd>{oturum?.user?.email}</dd>
+                </div>
+                <div>
+                  <dt>Site adresi (QR kodlarda kullanılan)</dt>
+                  <dd>{import.meta.env.VITE_SITE_URL || '(ayarlanmamış)'}</dd>
+                </div>
+              </dl>
+              <small>Site adresi Vercel ortam değişkeninden gelir, buradan değiştirilemez.</small>
+            </div>
+          )}
+
+          {sekme === 'iletisim' && (
+            <div className="ayar-icerik">
+              <h3>İletişim bilgileri</h3>
+              <small>
+                Boş bıraktığın alan sitede görünmez. Dolu olanlar İletişim sayfasında ve sitenin
+                altında (footer) gösterilir.
+              </small>
+
               <label>
-                {i + 1}. açıklama
+                WhatsApp numarası
                 <input
-                  value={g.text}
-                  onChange={(e) =>
-                    setGuven((l) => l.map((x, n) => (n === i ? { ...x, text: e.target.value } : x)))
-                  }
-                  maxLength={90}
+                  value={whatsapp}
+                  onChange={(e) => setWhatsapp(e.target.value)}
+                  maxLength={30}
+                  inputMode="tel"
+                  placeholder="örn. 0532 123 45 67"
+                />
+                <small>Girilince sitede WhatsApp düğmesi çıkar.</small>
+              </label>
+
+              <label>
+                Telefon
+                <input value={telefon} onChange={(e) => setTelefon(e.target.value)} maxLength={30} inputMode="tel" />
+              </label>
+
+              <label>
+                E-posta
+                <input value={eposta} onChange={(e) => setEposta(e.target.value)} maxLength={120} inputMode="email" />
+              </label>
+
+              <label>
+                Instagram
+                <input
+                  value={instagram}
+                  onChange={(e) => setInstagram(e.target.value)}
+                  maxLength={120}
+                  placeholder="örn. @yaylatadi"
                 />
               </label>
             </div>
-          ))}
+          )}
 
-          <h3 style={{ marginTop: '10px' }}>Satış ayarları</h3>
+          {sekme === 'satis' && (
+            <div className="ayar-icerik">
+              <h3>Satış ayarları</h3>
 
-          <div className="form-secenekler">
-            <label className="onay">
-              <input type="checkbox" checked={magaza} onChange={(e) => setMagaza(e.target.checked)} />
-              Online satışı aç
-            </label>
-          </div>
-          <small>
-            Kapalıyken sitede satışa ait hiçbir şey görünmez. Hukuki hazırlıklar ve ödeme testleri
-            bitmeden açma.
-          </small>
+              <label className="onay ayar-onay">
+                <input type="checkbox" checked={magaza} onChange={(e) => setMagaza(e.target.checked)} />
+                Online satışı aç
+              </label>
+              <small>
+                Kapalıyken sitede satışa ait hiçbir şey görünmez (sepet, "Sepete Ekle", ödeme).
+                Açmadan önce satıcı bilgilerinin, yasal sayfaların ve ödeme altyapısının hazır
+                olduğundan emin ol.
+              </small>
 
-          <label>
-            Kargo ücreti (₺, KDV dahil)
-            <input
-              value={kargo}
-              onChange={(e) => setKargo(e.target.value)}
-              inputMode="decimal"
-              placeholder="örn. 60"
-            />
-          </label>
+              <div className="ayar-cift">
+                <label>
+                  Kargo ücreti (₺, KDV dahil)
+                  <input
+                    value={kargo}
+                    onChange={(e) => setKargo(e.target.value)}
+                    inputMode="decimal"
+                    placeholder="örn. 60"
+                  />
+                </label>
 
-          <label>
-            Ücretsiz kargo tutarı (₺) — boş bırakılırsa her siparişe kargo eklenir
-            <input
-              value={ucretsizEsik}
-              onChange={(e) => setUcretsizEsik(e.target.value)}
-              inputMode="decimal"
-              placeholder="örn. 750"
-            />
-          </label>
+                <label>
+                  Ücretsiz kargo tutarı (₺)
+                  <input
+                    value={esik}
+                    onChange={(e) => setEsik(e.target.value)}
+                    inputMode="decimal"
+                    placeholder="boşsa hep kargo eklenir"
+                  />
+                </label>
+              </div>
+
+              <h3 className="ayar-ara">Güven bandı</h3>
+              <small>
+                Ana sayfada en fazla 4 kutu olarak görünür ve yalnızca online satış açıkken
+                gösterilir. Yalnızca doğrulanabilir bilgi yaz (kargo süresi, iade koşulu gibi). Boş
+                bıraktığın kutu görünmez.
+              </small>
+
+              {guven.map((g, i) => (
+                <div className="ayar-cift" key={i}>
+                  <label>
+                    {i + 1}. başlık
+                    <input value={g.title} onChange={(e) => guvenDegistir(i, 'title', e.target.value)} maxLength={40} />
+                  </label>
+                  <label>
+                    {i + 1}. açıklama
+                    <input value={g.text} onChange={(e) => guvenDegistir(i, 'text', e.target.value)} maxLength={90} />
+                  </label>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {sekme === 'vitrin' && (
+            <div className="ayar-icerik">
+              <h3>Vitrin görseli</h3>
+              <small>
+                Ana sayfada <strong>hiç banner yayında değilken</strong> görünen vitrinin görseli.
+                Boşsa logo gösterilir. Dikey (4:5) fotoğraflar en iyi sonucu verir.
+              </small>
+
+              <ImageUpload
+                mevcutUrl={ayar.hero_image_url}
+                dosya={dosya}
+                kaldir={kaldir}
+                onDosya={(d) => {
+                  setDosya(d)
+                  setKaldir(false)
+                }}
+                onKaldir={() => {
+                  setDosya(null)
+                  setKaldir(true)
+                }}
+                onHata={setHata}
+              />
+
+              <h3 className="ayar-ara">Çok tercih edilen ürünler bölümü</h3>
+              <small>
+                Ana sayfadaki kayan ürün bölümünün başlığı. Ürünleri Ürünler sayfasında "★ Ekle" ile
+                seçersin. Boşsa varsayılan başlık görünür.
+              </small>
+
+              <label>
+                Bölüm başlığı
+                <input
+                  value={populerBaslik}
+                  onChange={(e) => setPopulerBaslik(e.target.value)}
+                  maxLength={80}
+                  placeholder="Çok Tercih Edilen Ürünler"
+                />
+              </label>
+
+              <label>
+                Bölüm alt metni (isteğe bağlı)
+                <input value={populerMetin} onChange={(e) => setPopulerMetin(e.target.value)} maxLength={200} />
+              </label>
+            </div>
+          )}
+
+          {sekme === 'eposta' && (
+            <div className="ayar-icerik">
+              <h3>E-posta bildirimleri</h3>
+              <p className="ayar-metin">
+                Sipariş e-postaları (örneğin kargoya verildi bildirimi) Resend üzerinden gönderilir.
+                Ayarların çalıştığını görmek için kendine bir test e-postası gönderebilirsin.
+              </p>
+              <p>
+                <button type="button" className="btn btn-ikinci" onClick={testEposta}>
+                  Test e-postası gönder
+                </button>
+              </p>
+              <small>
+                E-posta anahtarları ve adresleri bu sayfadan değil, Vercel → Settings → Environment
+                Variables bölümünden yönetilir (RESEND_API_KEY, EPOSTA_GONDEREN, YONETICI_EPOSTA).
+                Test e-postası ancak o ayarlar yapıldıysa ve site Vercel'de yayında ise çalışır
+                (bilgisayarında <code>npm run dev</code> ile çalışmaz).
+              </small>
+            </div>
+          )}
 
           {hata && <p className="login-hata">{hata}</p>}
 
-          <div className="form-butonlar">
-            <button type="submit" className="btn btn-ana" disabled={kaydediliyor}>
-              {kaydediliyor ? 'Kaydediliyor...' : 'Kaydet'}
-            </button>
-            <button
-              type="button"
-              className="btn btn-ikinci"
-              disabled={kaydediliyor}
-              onClick={() => {
-                doldur(ayar)
-                setHata('')
-              }}
-            >
-              Değişiklikleri geri al
-            </button>
-          </div>
+          {sekme !== 'eposta' && (
+            <div className="ayar-kaydet">
+              <button type="submit" className="btn btn-ana" disabled={kaydediliyor}>
+                {kaydediliyor ? 'Kaydediliyor...' : 'Kaydet'}
+              </button>
+              <button
+                type="button"
+                className="btn btn-ikinci"
+                disabled={kaydediliyor}
+                onClick={() => {
+                  doldur(ayar)
+                  setHata('')
+                }}
+              >
+                Değişiklikleri geri al
+              </button>
+            </div>
+          )}
         </form>
       )}
 
-      {!yukleniyor && !ayar && hata && <p className="login-hata">{hata}</p>}
-
-      <div className="admin-kutu" style={{ marginTop: '20px' }}>
-        <p><strong>Hesap:</strong> {oturum?.user?.email}</p>
-        <p style={{ marginTop: '10px' }}>
-          <strong>Site adresi (QR kodlarda kullanılan):</strong>{' '}
-          {import.meta.env.VITE_SITE_URL || '(ayarlanmamış)'}
-        </p>
-        <p style={{ marginTop: '14px' }}>
-          <button type="button" className="btn btn-ikinci" onClick={testEposta}>
-            Test e-postası gönder
-          </button>
-        </p>
-      </div>
+      {onayAc && (
+        <ConfirmDialog
+          baslik="Online satış açılsın mı?"
+          mesaj={
+            'Online satışı açınca sitede sepet, "Sepete Ekle" ve ödeme sayfası görünür olacak.\n\nBunları açmadan önce satıcı bilgilerinin, mesafeli satış sözleşmesinin ve iade koşullarının doldurulduğundan ve ödeme altyapısının hazır olduğundan emin ol.'
+          }
+          onayMetni="Evet, satışı aç"
+          tehlike={false}
+          onOnay={uygula}
+          onIptal={() => setOnayAc(false)}
+        />
+      )}
 
       <Toast mesaj={bildirim.mesaj} tur={bildirim.tur} onKapat={bildirimKapat} />
     </>
