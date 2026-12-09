@@ -53,3 +53,17 @@
     font-size: 2.1rem;
   }
 }
+.stok-filtre {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  font-size: 0.92rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.stok-filtre input {
+  width: 18px;
+  height: 18px;
+}

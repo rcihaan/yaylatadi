@@ -1,11 +1,27 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import FavoriteButton from './FavoriteButton'
+import { useSiteSettings } from '../hooks/useSiteSettings'
+import { useCart } from '../hooks/useCart'
 import './ProductCard.css'
 
 function ProductCard({ urun }) {
   const [gorselHata, setGorselHata] = useState(false)
+  const [eklendi, setEklendi] = useState(false)
+  const ayar = useSiteSettings()
+  const { ekle } = useCart()
+
   const gorselVar = urun.image_url && !gorselHata
+
+  // Satış butonları yalnızca online satış açıkken, satışa açık ve fiyatlı ürünlerde görünür
+  const satista = ayar.shop_enabled && urun.is_sellable === true && Number(urun.price) > 0
+  const tukendi = satista && urun.in_stock === false
+
+  const sepeteEkle = () => {
+    ekle(urun.id, 1)
+    setEklendi(true)
+    setTimeout(() => setEklendi(false), 1800)
+  }
 
   return (
     <div className="urun-kart-kap">
@@ -24,6 +40,7 @@ function ProductCard({ urun }) {
               <span>Fotoğraf yakında</span>
             </div>
           )}
+          {tukendi && <span className="urun-rozet">Tükendi</span>}
         </div>
 
         <div className="urun-bilgi">
@@ -42,6 +59,17 @@ function ProductCard({ urun }) {
       </Link>
 
       <FavoriteButton urun={urun} />
+
+      {satista && (
+        <button
+          type="button"
+          className={`urun-sepet ${tukendi ? 'pasif' : ''} ${eklendi ? 'eklendi' : ''}`}
+          disabled={tukendi}
+          onClick={sepeteEkle}
+        >
+          {tukendi ? 'Tükendi' : eklendi ? 'Sepete eklendi ✓' : 'Sepete Ekle'}
+        </button>
+      )}
     </div>
   )
 }

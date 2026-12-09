@@ -16,12 +16,15 @@ const SIRALAMALAR = {
   yeni: [['created_at', false]],
   'ad-az': [['name', true]],
   'ad-za': [['name', false]],
+  'fiyat-artan': [['price', true], ['created_at', false]],
+  'fiyat-azalan': [['price', false], ['created_at', false]],
 }
 
 export function useProducts({
   kategoriSlug = null,
   sadeceOneCikan = false,
   sadecePopuler = false,
+  sadeceStokta = false,
   limit = null,
   arama = '',
   siralama = 'sirali',
@@ -41,20 +44,20 @@ export function useProducts({
         .from('products')
         .select(
           kategoriSlug
-            ? 'id, name, slug, description, short_description, price, image_url, is_featured, categories!inner(name, slug)'
-            : 'id, name, slug, description, short_description, price, image_url, is_featured, categories(name, slug)'
+            ? 'id, name, slug, description, short_description, price, image_url, is_featured, is_sellable, in_stock, categories!inner(name, slug)'
+            : 'id, name, slug, description, short_description, price, image_url, is_featured, is_sellable, in_stock, categories(name, slug)'
         )
         .eq('is_active', true)
 
       for (const [sutun, artan] of SIRALAMALAR[siralama] || SIRALAMALAR.sirali) {
-        sorgu = sorgu.order(sutun, { ascending: artan })
+        // Fiyatı olmayan ürünler fiyat sıralamasında hep sonda kalır
+        sorgu = sorgu.order(sutun, { ascending: artan, nullsFirst: false })
       }
 
       if (kategoriSlug) sorgu = sorgu.eq('categories.slug', kategoriSlug)
-                        if (sadeceOneCikan) sorgu = sorgu.eq('is_featured', true)
+      if (sadeceOneCikan) sorgu = sorgu.eq('is_featured', true)
       if (sadecePopuler) sorgu = sorgu.eq('is_popular', true)
-      if (sadecePopuler) sorgu = sorgu.eq('is_popular', true)
-      if (sadecePopuler) sorgu = sorgu.eq('is_popular', true)
+      if (sadeceStokta) sorgu = sorgu.eq('in_stock', true)
 
       const temiz = aramaTemizle(arama)
       if (temiz) {
@@ -75,7 +78,7 @@ export function useProducts({
     return () => {
       iptal = true
     }
-  }, [kategoriSlug, sadeceOneCikan, sadecePopuler, limit, arama, siralama])
+  }, [kategoriSlug, sadeceOneCikan, sadecePopuler, sadeceStokta, limit, arama, siralama])
 
   return { urunler, yukleniyor, hata }
 }

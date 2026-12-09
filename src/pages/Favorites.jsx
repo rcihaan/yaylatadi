@@ -20,7 +20,7 @@ function Favorites() {
 
     supabase
       .from('products')
-      .select('id, name, slug, description, short_description, price, image_url, is_featured, categories(name, slug)')
+      .select('id, name, slug, description, short_description, price, image_url, is_featured, is_sellable, in_stock, categories(name, slug)')
       .in('id', anahtar.split(','))
       .eq('is_active', true)
       .then(({ data, error }) => {

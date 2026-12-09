@@ -109,3 +109,58 @@
   flex: 1;
   min-width: 0;
 }
+.urun-kart-kap {
+  flex-direction: column;
+}
+
+.urun-gorsel {
+  position: relative;
+}
+
+.urun-rozet {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  z-index: 1;
+  background: var(--renk-yazi);
+  color: var(--renk-arka-acik);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 5px 10px;
+}
+
+.urun-sepet {
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid var(--renk-ana);
+  border-top: none;
+  background: var(--renk-ana);
+  color: var(--renk-yazi);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.urun-sepet:hover:not(:disabled) {
+  background: var(--renk-yazi);
+  border-color: var(--renk-yazi);
+  color: var(--renk-arka-acik);
+}
+
+.urun-sepet.eklendi {
+  background: var(--renk-yesil);
+  border-color: var(--renk-yesil);
+  color: #fff;
+}
+
+.urun-sepet.pasif {
+  background: var(--renk-arka-acik);
+  border-color: var(--cizgi);
+  color: var(--renk-yazi-soluk);
+  cursor: not-allowed;
+}
