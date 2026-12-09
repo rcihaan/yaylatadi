@@ -15,10 +15,18 @@ export const VARSAYILAN_AYARLAR = {
   free_shipping_threshold: null,
   announcement_text: null,
   announcement_link: null,
-    announcements: [],
-    popular_title: null,
-  popular_text: null,
+  announcements: [],
   trust_items: [],
+  popular_title: null,
+  popular_text: null,
+  why_title: null,
+  why_text: null,
+  why_items: [],
+  discover_title: null,
+  discover_text: null,
+  story_title: null,
+  story_text: null,
+  story_image_url: null,
   yuklendi: false,
 }
 
@@ -29,7 +37,7 @@ function ayarlariGetir() {
     onbellek = supabase
       .from('site_settings')
       .select(
-        'hero_title, hero_text, hero_image_url, footer_text, contact_whatsapp, contact_phone, contact_email, contact_instagram, shop_enabled, shipping_fee, free_shipping_threshold, announcement_text, announcement_link, announcements, trust_items, popular_title, popular_text'
+        'hero_title, hero_text, hero_image_url, footer_text, contact_whatsapp, contact_phone, contact_email, contact_instagram, shop_enabled, shipping_fee, free_shipping_threshold, announcement_text, announcement_link, announcements, trust_items, popular_title, popular_text, why_title, why_text, why_items, discover_title, discover_text, story_title, story_text, story_image_url'
       )
       .eq('id', 1)
       .maybeSingle()
