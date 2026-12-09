@@ -36,6 +36,7 @@ function AdminLayout() {
           <NavLink to="/admin" end>Dashboard</NavLink>
           <NavLink to="/admin/products">Ürünler</NavLink>
           <NavLink to="/admin/categories">Kategoriler</NavLink>
+                    <NavLink to="/admin/banners">Bannerlar</NavLink>
                     <NavLink to="/admin/orders">Siparişler</NavLink>
           <NavLink to="/admin/messages">
             Mesajlar

@@ -86,7 +86,8 @@ function Privacy() {
           <p>
             Siparişlerin teslimi için ad, telefon ve adres bilgileriniz kargo firmasına; ödeme
             işlemi için gerekli bilgiler ödeme kuruluşuna; yasal yükümlülükler kapsamında mali
-            müşavir ve yetkili kamu kurumlarına aktarılabilir. İnternet sitesinin işletilmesi için
+            müşavir, bildirim e-postalarının gönderimi için e-posta hizmet sağlayıcısına ve
+            yetkili kamu kurumlarına aktarılabilir. İnternet sitesinin işletilmesi için
             kullanılan bulut altyapı hizmeti sağlayıcıları (veritabanı ve barındırma hizmetleri)
             verilerinizin saklandığı sunucuları işletir. Bu sunucular yurt dışında bulunabilir.
           </p>

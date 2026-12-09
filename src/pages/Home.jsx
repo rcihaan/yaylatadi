@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import Hero from '../components/Hero'
+import HeroSlider from '../components/HeroSlider'
 import CategoryCard from '../components/CategoryCard'
 import ProductCard from '../components/ProductCard'
 import { useCategories } from '../hooks/useCategories'
@@ -25,7 +25,7 @@ function Home() {
 
   return (
     <>
-      <Hero />
+      <HeroSlider />
 
       <section className="marka bolum" id="marka">
         <div className="marka-ic">
