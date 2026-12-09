@@ -2,9 +2,13 @@ import { lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom'
 import { AuthProvider } from './lib/AuthProvider'
 import { CartProvider } from './lib/CartProvider'
+import { FavoritesProvider } from './lib/FavoritesProvider'
 import Header from './components/Header'
 import Footer from './components/Footer'
 import WhatsAppButton from './components/WhatsAppButton'
+import AnnouncementBar from './components/AnnouncementBar'
+import CartDrawer from './components/CartDrawer'
+import ScrollToTop from './components/ScrollToTop'
 import Home from './pages/Home'
 import Categories from './pages/Categories'
 import Products from './pages/Products'
@@ -13,13 +17,10 @@ import About from './pages/About'
 import Contact from './pages/Contact'
 import Privacy from './pages/Privacy'
 import Cart from './pages/Cart'
-import ScrollToTop from './components/ScrollToTop'
 import Checkout from './pages/Checkout'
 import OrderStatus from './pages/OrderStatus'
-import { SalesContract, PreInfo, ReturnsDelivery } from './pages/Legal'
-import AnnouncementBar from './components/AnnouncementBar'
-import { FavoritesProvider } from './lib/FavoritesProvider'
 import Favorites from './pages/Favorites'
+import { SalesContract, PreInfo, ReturnsDelivery } from './pages/Legal'
 
 // Yönetim paneli yalnızca girilince yüklenir
 const Login = lazy(() => import('./admin/Login'))
@@ -29,8 +30,9 @@ const Dashboard = lazy(() => import('./admin/Dashboard'))
 const AdminProducts = lazy(() => import('./admin/AdminProducts'))
 const AdminCategories = lazy(() => import('./admin/AdminCategories'))
 const AdminMessages = lazy(() => import('./admin/AdminMessages'))
-const AdminBanners = lazy(() => import('./admin/AdminBanners'))
 const AdminOrders = lazy(() => import('./admin/AdminOrders'))
+const AdminBanners = lazy(() => import('./admin/AdminBanners'))
+const AdminHome = lazy(() => import('./admin/AdminHome'))
 const AdminQR = lazy(() => import('./admin/AdminQR'))
 const AdminSettings = lazy(() => import('./admin/AdminSettings'))
 
@@ -67,13 +69,14 @@ function Duzen() {
             <Route path="/hakkimizda" element={<About />} />
             <Route path="/iletisim" element={<Contact />} />
             <Route path="/aydinlatma" element={<Privacy />} />
-                        <Route path="/mesafeli-satis" element={<SalesContract />} />
+            <Route path="/mesafeli-satis" element={<SalesContract />} />
             <Route path="/on-bilgilendirme" element={<PreInfo />} />
             <Route path="/iade-teslimat" element={<ReturnsDelivery />} />
             <Route path="/sepet" element={<Cart />} />
-                        <Route path="/favoriler" element={<Favorites />} />
             <Route path="/odeme" element={<Checkout />} />
             <Route path="/siparis/:token" element={<OrderStatus />} />
+            <Route path="/favoriler" element={<Favorites />} />
+
             <Route path="/admin/login" element={<Login />} />
             <Route
               path="/admin"
@@ -84,11 +87,12 @@ function Duzen() {
               }
             >
               <Route index element={<Dashboard />} />
+              <Route path="home" element={<AdminHome />} />
               <Route path="products" element={<AdminProducts />} />
               <Route path="categories" element={<AdminCategories />} />
+              <Route path="banners" element={<AdminBanners />} />
+              <Route path="orders" element={<AdminOrders />} />
               <Route path="messages" element={<AdminMessages />} />
-                            <Route path="banners" element={<AdminBanners />} />
-                            <Route path="orders" element={<AdminOrders />} />
               <Route path="qr" element={<AdminQR />} />
               <Route path="settings" element={<AdminSettings />} />
             </Route>
@@ -109,6 +113,7 @@ function Duzen() {
       </main>
       {!yonetimde && <Footer />}
       {!yonetimde && <WhatsAppButton />}
+      {!yonetimde && <CartDrawer />}
     </div>
   )
 }

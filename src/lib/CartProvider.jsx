@@ -20,6 +20,7 @@ function oku() {
 
 export function CartProvider({ children }) {
   const [items, setItems] = useState(oku)
+  const [cekmeceAcik, setCekmeceAcik] = useState(false)
 
   useEffect(() => {
     try {
@@ -60,6 +61,9 @@ export function CartProvider({ children }) {
 
   const temizle = useCallback(() => setItems([]), [])
 
+  const cekmeceAc = useCallback(() => setCekmeceAcik(true), [])
+  const cekmeceKapat = useCallback(() => setCekmeceAcik(false), [])
+
   const deger = useMemo(
     () => ({
       items,
@@ -68,8 +72,11 @@ export function CartProvider({ children }) {
       adetAyarla,
       cikar,
       temizle,
+      cekmeceAcik,
+      cekmeceAc,
+      cekmeceKapat,
     }),
-    [items, ekle, adetAyarla, cikar, temizle]
+    [items, ekle, adetAyarla, cikar, temizle, cekmeceAcik, cekmeceAc, cekmeceKapat]
   )
 
   return <CartContext.Provider value={deger}>{children}</CartContext.Provider>

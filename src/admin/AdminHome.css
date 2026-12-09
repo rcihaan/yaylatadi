@@ -1,0 +1,21 @@
+.ana-form {
+  max-width: 760px;
+}
+
+.ana-ara {
+  margin-top: 14px;
+  padding-top: 18px;
+  border-top: 1px solid #eee;
+}
+
+.ana-form .cift {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 600px) {
+  .ana-form .cift {
+    grid-template-columns: 1fr;
+  }
+}

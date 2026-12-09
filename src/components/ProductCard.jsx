@@ -9,7 +9,7 @@ function ProductCard({ urun }) {
   const [gorselHata, setGorselHata] = useState(false)
   const [eklendi, setEklendi] = useState(false)
   const ayar = useSiteSettings()
-  const { ekle } = useCart()
+  const { ekle, cekmeceAc } = useCart()
 
   const gorselVar = urun.image_url && !gorselHata
 
@@ -19,6 +19,7 @@ function ProductCard({ urun }) {
 
   const sepeteEkle = () => {
     ekle(urun.id, 1)
+    cekmeceAc()
     setEklendi(true)
     setTimeout(() => setEklendi(false), 1800)
   }

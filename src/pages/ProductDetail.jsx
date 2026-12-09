@@ -1,22 +1,28 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { useProduct } from '../hooks/useProduct'
-import RelatedProducts from '../components/RelatedProducts'
-import ProductGallery from '../components/ProductGallery'
-import './ProductDetail.css'
 import { useUrunJsonLd } from '../hooks/useUrunJsonLd'
 import { useCart } from '../hooks/useCart'
 import { useSiteSettings } from '../hooks/useSiteSettings'
 import { MAKS_ADET } from '../lib/cartContext'
+import RelatedProducts from '../components/RelatedProducts'
+import ProductGallery from '../components/ProductGallery'
 import FavoriteButton from '../components/FavoriteButton'
+import './ProductDetail.css'
+
 function ProductDetail() {
   const { slug } = useParams()
   const { urun, yukleniyor, hata } = useProduct(slug)
-  const [kopyalandi, setKopyalandi] = useState(false)
-    const { ekle } = useCart()
+  const { ekle, cekmeceAc } = useCart()
   const ayar = useSiteSettings()
+
+  const [kopyalandi, setKopyalandi] = useState(false)
   const [adet, setAdet] = useState(1)
   const [eklendi, setEklendi] = useState(false)
+  const [altBar, setAltBar] = useState(false)
+  const satinAlmaRef = useRef(null)
+
+  useUrunJsonLd(urun)
 
   // Sekme başlığı ve sayfa açıklaması (ürünün SEO alanlarından)
   useEffect(() => {
@@ -34,16 +40,45 @@ function ProductDetail() {
       if (meta) meta.setAttribute('content', eskiAciklama)
     }
   }, [urun])
-  useUrunJsonLd(urun)
+
+  // Satın alma alanı ekrandan çıkınca telefonda alta yapışan çubuk göster
+  const satisVar =
+    !!urun &&
+    ayar.shop_enabled &&
+    urun.is_sellable === true &&
+    urun.in_stock === true &&
+    Number(urun.price) > 0
+
+  useEffect(() => {
+    const el = satinAlmaRef.current
+    if (!satisVar || !el || typeof IntersectionObserver === 'undefined') return
+    const gozlem = new IntersectionObserver(([e]) => setAltBar(!e.isIntersecting))
+    gozlem.observe(el)
+    return () => {
+      gozlem.disconnect()
+      setAltBar(false)
+    }
+  }, [satisVar, urun])
+
+  // Yapışan çubuk varken WhatsApp düğmesi onun üstüne çıkar
+  useEffect(() => {
+    if (!altBar) return
+    document.body.classList.add('yapisik-var')
+    return () => document.body.classList.remove('yapisik-var')
+  }, [altBar])
+
   // Büyük harfli adresleri küçük harfliye yönlendir
   if (slug !== slug.toLowerCase()) {
     return <Navigate to={`/urunler/${slug.toLowerCase()}`} replace />
   }
+
   const sepeteEkle = () => {
     ekle(urun.id, adet)
+    cekmeceAc()
     setEklendi(true)
     setTimeout(() => setEklendi(false), 2500)
   }
+
   const paylas = async () => {
     const adres = window.location.href
     try {
@@ -97,6 +132,11 @@ function ProductDetail() {
     { etiket: 'Kullanım Bilgisi', deger: urun.usage_info },
   ].filter((o) => o.deger && o.deger.trim())
 
+  const fiyatMetni =
+    urun.price !== null && urun.price !== undefined
+      ? Number(urun.price).toLocaleString('tr-TR', { minimumFractionDigits: 2 }) + ' ₺'
+      : ''
+
   return (
     <section className="bolum">
       <nav className="detay-yol" aria-label="Sayfa yolu">
@@ -127,11 +167,7 @@ function ProductDetail() {
 
           {urun.short_description && <p className="detay-kisa">{urun.short_description}</p>}
 
-          {urun.price !== null && urun.price !== undefined && (
-            <strong className="detay-fiyat">
-              {Number(urun.price).toLocaleString('tr-TR', { minimumFractionDigits: 2 })} ₺
-            </strong>
-          )}
+          {fiyatMetni && <strong className="detay-fiyat">{fiyatMetni}</strong>}
 
           {urun.description && <p className="detay-aciklama">{urun.description}</p>}
 
@@ -145,8 +181,9 @@ function ProductDetail() {
               ))}
             </dl>
           )}
+
           {ayar.shop_enabled && urun.is_sellable && (
-            <div className="satin-alma">
+            <div className="satin-alma" ref={satinAlmaRef}>
               {urun.in_stock ? (
                 <>
                   <div className="adet-sec" role="group" aria-label="Adet">
@@ -171,13 +208,13 @@ function ProductDetail() {
                   <button type="button" className="btn btn-ana" onClick={sepeteEkle}>
                     {eklendi ? 'Sepete eklendi ✓' : 'Sepete Ekle'}
                   </button>
-                  {eklendi && <Link to="/sepet" className="btn btn-ikinci">Sepete git</Link>}
                 </>
               ) : (
                 <p className="tukendi">Bu ürün şu an tükendi.</p>
               )}
             </div>
           )}
+
           <div className="detay-butonlar">
             <FavoriteButton urun={urun} etiketli />
             <button className="btn btn-ikinci" onClick={paylas}>
@@ -190,6 +227,18 @@ function ProductDetail() {
 
       {urun.categories && (
         <RelatedProducts kategoriSlug={urun.categories.slug} mevcutSlug={urun.slug} />
+      )}
+
+      {satisVar && altBar && (
+        <div className="yapisik-bar">
+          <div className="yapisik-bilgi">
+            <strong>{urun.name}</strong>
+            {fiyatMetni && <span>{fiyatMetni}</span>}
+          </div>
+          <button type="button" className="btn btn-ana" onClick={sepeteEkle}>
+            {eklendi ? 'Eklendi ✓' : 'Sepete Ekle'}
+          </button>
+        </div>
       )}
     </section>
   )

@@ -236,3 +236,52 @@
   color: #b3261e;
   font-weight: 600;
 }
+.yapisik-bar {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .yapisik-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 95;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    background: var(--renk-beyaz);
+    border-top: 1px solid var(--cizgi);
+    box-shadow: 0 -4px 14px rgba(42, 33, 24, 0.12);
+  }
+
+  .yapisik-bilgi {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .yapisik-bilgi strong {
+    font-size: 0.92rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .yapisik-bilgi span {
+    color: var(--renk-ana-koyu);
+    font-weight: 600;
+  }
+
+  .yapisik-bar .btn {
+    flex-shrink: 0;
+    padding: 0 22px;
+  }
+
+  /* Yapışan çubuk varken WhatsApp düğmesi onun üstüne çıkar */
+  .yapisik-var .wa-dugme {
+    bottom: 84px;
+  }
+}
