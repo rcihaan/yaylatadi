@@ -1,0 +1,171 @@
+/* Büyüteç düğmesi (sepet ve kalp simgesiyle aynı görünüm) */
+.arama-dugme {
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+/* Panel: header'ın hemen altında açılır */
+.arama-arka {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 100vh;
+  z-index: 1;
+  background: rgba(42, 33, 24, 0.4);
+}
+
+.header-arama {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  background: var(--renk-beyaz);
+  border-bottom: 1px solid var(--cizgi);
+  box-shadow: 0 10px 24px rgba(42, 33, 24, 0.15);
+  padding: 16px 20px 20px;
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+}
+
+.header-arama > * {
+  max-width: 720px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.header-arama-form {
+  display: flex;
+  gap: 10px;
+}
+
+.header-arama-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--renk-toprak);
+  border-radius: 4px;
+  background: var(--renk-beyaz);
+}
+
+.header-arama-form input:focus {
+  outline: none;
+  border-color: var(--renk-ana);
+}
+
+.arama-bilgi {
+  margin-top: 14px;
+  color: var(--renk-yazi-soluk);
+  font-size: 0.92rem;
+}
+
+.arama-liste {
+  list-style: none;
+  margin-top: 12px;
+}
+
+.arama-liste li + li {
+  border-top: 1px solid var(--cizgi);
+}
+
+.arama-liste a {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 6px;
+}
+
+.arama-liste a:hover {
+  background: var(--renk-arka-acik);
+}
+
+.arama-gorsel {
+  width: 52px;
+  height: 52px;
+  background: var(--renk-arka-acik);
+  border: 1px solid var(--cizgi);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.arama-gorsel img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.arama-gorsel img.yedek {
+  width: 60%;
+  height: auto;
+  opacity: 0.55;
+}
+
+.arama-bilgi-kutu {
+  min-width: 0;
+}
+
+.arama-bilgi-kutu strong {
+  display: block;
+  font-family: var(--font-baslik);
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arama-bilgi-kutu small {
+  color: var(--renk-yazi-soluk);
+  font-size: 0.8rem;
+}
+
+.arama-fiyat {
+  color: var(--renk-ana-koyu);
+  font-weight: 600;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.arama-hepsi {
+  display: block;
+  margin-top: 8px;
+  padding: 12px 6px;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--renk-ana-koyu);
+  border-top: 1px solid var(--cizgi);
+}
+
+/* Telefon: üç simge (arama, kalp, sepet) dar ekrana sığsın */
+@media (max-width: 520px) {
+  .header-sag .header-sepet {
+    width: 40px;
+  }
+
+  .header-arama {
+    padding: 12px 14px 16px;
+  }
+
+  .header-arama-form .btn {
+    padding: 0 16px;
+  }
+
+  .arama-liste a {
+    grid-template-columns: 46px minmax(0, 1fr) auto;
+    gap: 10px;
+  }
+
+  .arama-gorsel {
+    width: 46px;
+    height: 46px;
+  }
+}

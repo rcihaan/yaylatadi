@@ -33,9 +33,18 @@
 .header-logo img {
   height: 68px;
   width: auto;
-  display: block;
   background: transparent;
   border-radius: 0;
+}
+
+/* Masaüstünde yazılı tam logo, telefonda simge logosu görünür (hiçbir zaman ikisi birden değil).
+   Seçiciler ".header-logo img" kuralından daha güçlü olsun diye ".header-logo" ile başlar. */
+.header-logo .logo-tam {
+  display: block;
+}
+
+.header-logo .logo-simge {
+  display: none;
 }
 
 .header-sag {
@@ -151,6 +160,14 @@
 
 /* Telefon: yalnızca simge logosu görünür */
 @media (max-width: 700px) {
+  .header-logo .logo-tam {
+    display: none;
+  }
+
+  .header-logo .logo-simge {
+    display: block;
+  }
+
   .header-logo img {
     height: 54px;
   }
