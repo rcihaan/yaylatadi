@@ -5,6 +5,10 @@ import ProductForm from './ProductForm'
 import ConfirmDialog from './ConfirmDialog'
 import Toast from './Toast'
 import './AdminProducts.css'
+import './ProductAdmin.css'
+
+const tl = (n) =>
+  Number(n).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺'
 
 function AdminProducts() {
   const [urunler, setUrunler] = useState([])
@@ -14,6 +18,8 @@ function AdminProducts() {
   const [hata, setHata] = useState('')
   const [bildirim, setBildirim] = useState({ mesaj: '', tur: 'basari' })
   const [arama, setArama] = useState('')
+  const [durum, setDurum] = useState('hepsi')
+  const [kategori, setKategori] = useState('')
   const [form, setForm] = useState(null) // null = kapalı, 'yeni' = ekleme, {urun} = düzenleme
   const [kaydediliyor, setKaydediliyor] = useState(false)
   const [formHata, setFormHata] = useState('')
@@ -149,30 +155,16 @@ function AdminProducts() {
     }
   }
 
-  const durumDegistir = async (urun) => {
-    const { error } = await supabase
-      .from('products')
-      .update({ is_active: !urun.is_active })
-      .eq('id', urun.id)
-
-    if (error) return bildir('Durum değiştirilemedi: ' + error.message, 'hata')
-    setUrunler((liste) =>
-      liste.map((u) => (u.id === urun.id ? { ...u, is_active: !u.is_active } : u))
-    )
-    bildir(urun.is_active ? 'Ürün taslağa alındı (sitede gizli)' : 'Ürün yayına alındı')
-  }
-  const populerDegistir = async (urun) => {
-    const { error } = await supabase
-      .from('products')
-      .update({ is_popular: !urun.is_popular })
-      .eq('id', urun.id)
-
+  // Listeden tek tıkla değiştirilen alanlar (yayında, stok, öne çıkan, çok tercih edilen)
+  const alanDegistir = async (urun, alan, acikMesaj, kapaliMesaj) => {
+    const yeni = !urun[alan]
+    const { error } = await supabase.from('products').update({ [alan]: yeni }).eq('id', urun.id)
     if (error) return bildir('Değiştirilemedi: ' + error.message, 'hata')
-    setUrunler((liste) =>
-      liste.map((u) => (u.id === urun.id ? { ...u, is_popular: !u.is_popular } : u))
-    )
-    bildir(urun.is_popular ? 'Ürün bölümden çıkarıldı' : 'Ürün bölüme eklendi ✓')
+
+    setUrunler((liste) => liste.map((u) => (u.id === urun.id ? { ...u, [alan]: yeni } : u)))
+    bildir(yeni ? acikMesaj : kapaliMesaj)
   }
+
   const tasi = async (id, yon) => {
     const i = urunler.findIndex((u) => u.id === id)
     const j = i + yon
@@ -183,14 +175,10 @@ function AdminProducts() {
     yeni[i] = yeni[j]
     yeni[j] = gecici
 
-    const degisenler = yeni
-      .map((u, n) => ({ u, n }))
-      .filter(({ u, n }) => u.sort_order !== n)
+    const degisenler = yeni.map((u, n) => ({ u, n })).filter(({ u, n }) => u.sort_order !== n)
 
     const sonuclar = await Promise.all(
-      degisenler.map(({ u, n }) =>
-        supabase.from('products').update({ sort_order: n }).eq('id', u.id)
-      )
+      degisenler.map(({ u, n }) => supabase.from('products').update({ sort_order: n }).eq('id', u.id))
     )
     const sorun = sonuclar.find((s) => s.error)
     if (sorun) return bildir('Sıra değiştirilemedi: ' + sorun.error.message, 'hata')
@@ -213,15 +201,27 @@ function AdminProducts() {
     setYenile((n) => n + 1)
   }
 
-  const aramaVar = arama.trim() !== ''
+  const aramaMetni = arama.trim().toLocaleLowerCase('tr-TR')
+  const filtreVar = aramaMetni !== '' || durum !== 'hepsi' || kategori !== ''
+
+  const sayac = {
+    hepsi: urunler.length,
+    yayinda: urunler.filter((u) => u.is_active).length,
+    taslak: urunler.filter((u) => !u.is_active).length,
+    tukenen: urunler.filter((u) => u.is_sellable && !u.in_stock).length,
+  }
 
   const gorunen = urunler.filter((u) => {
-    const a = arama.trim().toLocaleLowerCase('tr-TR')
-    if (!a) return true
+    if (durum === 'yayinda' && !u.is_active) return false
+    if (durum === 'taslak' && u.is_active) return false
+    if (durum === 'tukenen' && !(u.is_sellable && !u.in_stock)) return false
+    if (kategori === 'yok' && u.category_id) return false
+    if (kategori && kategori !== 'yok' && u.category_id !== kategori) return false
+    if (!aramaMetni) return true
     return (
-      u.name.toLocaleLowerCase('tr-TR').includes(a) ||
-      u.slug.includes(a) ||
-      (u.categories?.name ?? '').toLocaleLowerCase('tr-TR').includes(a)
+      u.name.toLocaleLowerCase('tr-TR').includes(aramaMetni) ||
+      u.slug.includes(aramaMetni) ||
+      (u.categories?.name ?? '').toLocaleLowerCase('tr-TR').includes(aramaMetni)
     )
   })
 
@@ -257,14 +257,45 @@ function AdminProducts() {
 
       {hata && <p className="login-hata" style={{ marginBottom: '14px' }}>{hata}</p>}
 
-      <input
-        className="arama"
-        placeholder="Ürün, adres veya kategori ara..."
-        value={arama}
-        onChange={(e) => setArama(e.target.value)}
-      />
-      {aramaVar && (
-        <p className="sonuc-bilgi">Sıralamayı değiştirmek için aramayı temizle.</p>
+      <div className="u-araclar">
+        <input
+          className="arama"
+          placeholder="Ürün, adres veya kategori ara..."
+          value={arama}
+          onChange={(e) => setArama(e.target.value)}
+        />
+        <select value={durum} onChange={(e) => setDurum(e.target.value)} aria-label="Durum">
+          <option value="hepsi">Tümü ({sayac.hepsi})</option>
+          <option value="yayinda">Yayında ({sayac.yayinda})</option>
+          <option value="taslak">Taslak ({sayac.taslak})</option>
+          <option value="tukenen">Tükenen ({sayac.tukenen})</option>
+        </select>
+        <select value={kategori} onChange={(e) => setKategori(e.target.value)} aria-label="Kategori">
+          <option value="">Tüm kategoriler</option>
+          <option value="yok">Kategorisiz</option>
+          {kategoriler.map((k) => (
+            <option key={k.id} value={k.id}>
+              {k.name}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {filtreVar && (
+        <p className="sonuc-bilgi">
+          {gorunen.length} ürün gösteriliyor. Sıralamayı (▲ ▼) değiştirmek için filtreleri temizle.{' '}
+          <button
+            type="button"
+            className="filtre-temizle"
+            onClick={() => {
+              setArama('')
+              setDurum('hepsi')
+              setKategori('')
+            }}
+          >
+            Filtreleri temizle
+          </button>
+        </p>
       )}
 
       {yukleniyor && <p>Yükleniyor...</p>}
@@ -273,92 +304,109 @@ function AdminProducts() {
           <p>Henüz ürün yok. "+ Yeni ürün" düğmesiyle ilk ürünü ekle.</p>
         </div>
       )}
-      {!yukleniyor && urunler.length > 0 && gorunen.length === 0 && <p>Aramaya uygun ürün yok.</p>}
+      {!yukleniyor && urunler.length > 0 && gorunen.length === 0 && <p>Filtrelere uygun ürün yok.</p>}
 
       {gorunen.length > 0 && (
-        <div className="tablo-kap">
-          <table className="tablo">
-            <thead>
-              <tr>
-                <th>Sıra</th>
-                <th>Görsel</th>
-                <th>Ürün</th>
-                <th>Kategori</th>
-                <th>Fiyat</th>
-                <th>Durum</th>
-                <th>İşlemler</th>
-              </tr>
-            </thead>
-            <tbody>
-              {gorunen.map((u) => {
-                const i = urunler.findIndex((x) => x.id === u.id)
-                return (
-                  <tr key={u.id} className={u.is_active ? '' : 'pasif-satir'}>
-                    <td>
-                      <div className="sira-hucre">
-                        <button
-                          className="sira-btn"
-                          onClick={() => tasi(u.id, -1)}
-                          disabled={aramaVar || i === 0}
-                          aria-label="Yukarı taşı"
-                        >
-                          ▲
-                        </button>
-                        <button
-                          className="sira-btn"
-                          onClick={() => tasi(u.id, 1)}
-                          disabled={aramaVar || i === urunler.length - 1}
-                          aria-label="Aşağı taşı"
-                        >
-                          ▼
-                        </button>
-                      </div>
-                    </td>
-                    <td>
-                      <div className="kucuk-gorsel">
-                        {u.image_url ? <img src={u.image_url} alt="" /> : <span>Yok</span>}
-                      </div>
-                    </td>
-                    <td>
-                      <strong>{u.name}</strong>
-                      {u.is_featured && <span className="etiket">Öne çıkan</span>}
-                      {u.is_popular && <span className="etiket">Çok tercih edilen</span>}
-                      {u.is_sellable && (
-                        <span className="etiket">{u.in_stock ? 'Satışta' : 'Tükendi'}</span>
-                      )}
-                      <br />
-                      <small>/urunler/{u.slug}</small>
-                    </td>
-                    <td>{u.categories?.name ?? '—'}</td>
-                    <td>
-                      {u.price !== null
-                        ? Number(u.price).toLocaleString('tr-TR', { minimumFractionDigits: 2 }) + ' ₺'
-                        : '—'}
-                    </td>
-                    <td>
+        <ul className="u-liste">
+          {gorunen.map((u) => {
+            const i = urunler.findIndex((x) => x.id === u.id)
+            return (
+              <li key={u.id} className={`u-satir ${u.is_active ? '' : 'taslak'}`}>
+                <div className="u-sira">
+                  <button
+                    className="sira-btn"
+                    onClick={() => tasi(u.id, -1)}
+                    disabled={filtreVar || i === 0}
+                    aria-label="Yukarı taşı"
+                  >
+                    ▲
+                  </button>
+                  <button
+                    className="sira-btn"
+                    onClick={() => tasi(u.id, 1)}
+                    disabled={filtreVar || i === urunler.length - 1}
+                    aria-label="Aşağı taşı"
+                  >
+                    ▼
+                  </button>
+                </div>
+
+                <div className="kucuk-gorsel u-gorsel">
+                  {u.image_url ? <img src={u.image_url} alt="" /> : <span>Yok</span>}
+                </div>
+
+                <div className="u-bilgi">
+                  <strong>{u.name}</strong>
+                  <small>/urunler/{u.slug}</small>
+                  <span className="u-meta">
+                    {u.categories?.name ?? 'Kategorisiz'}
+                    {' · '}
+                    {u.price !== null && u.price !== undefined ? tl(u.price) : 'Fiyat yok'}
+                    {u.is_sellable && <span className="u-satista"> · Satışa açık</span>}
+                  </span>
+
+                  <div className="u-chipler">
+                    <button
+                      type="button"
+                      className={`u-chip ${u.is_active ? 'acik' : ''}`}
+                      onClick={() =>
+                        alanDegistir(u, 'is_active', 'Ürün yayına alındı', 'Ürün taslağa alındı (sitede gizli)')
+                      }
+                      title="Yayında / taslak"
+                    >
+                      {u.is_active ? 'Yayında' : 'Taslak'}
+                    </button>
+
+                    {u.is_sellable && (
                       <button
-                        className={`durum ${u.is_active ? 'aktif' : 'pasif'}`}
-                        onClick={() => durumDegistir(u)}
-                        title="Durumu değiştirmek için tıkla"
+                        type="button"
+                        className={`u-chip ${u.in_stock ? 'acik' : 'kirmizi'}`}
+                        onClick={() =>
+                          alanDegistir(u, 'in_stock', 'Ürün stokta', 'Ürün tükendi olarak işaretlendi')
+                        }
+                        title="Stokta var / tükendi"
                       >
-                        {u.is_active ? 'Yayında' : 'Taslak'}
+                        {u.in_stock ? 'Stokta' : 'Tükendi'}
                       </button>
-                    </td>
-                    <td>
-                      <div className="islemler">
-                        <button onClick={() => populerDegistir(u)}>
-                          {u.is_popular ? '★ Çıkar' : '☆ Ekle'}
-                        </button>
-                        <button onClick={() => setForm({ urun: u })}>Düzenle</button>
-                        <button className="tehlike" onClick={() => setSilinecek(u)}>Sil</button>
-                      </div>
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
+                    )}
+
+                    <button
+                      type="button"
+                      className={`u-chip ${u.is_featured ? 'acik vurgu' : ''}`}
+                      onClick={() =>
+                        alanDegistir(u, 'is_featured', 'Öne çıkan yapıldı', 'Öne çıkandan çıkarıldı')
+                      }
+                      title="Öne çıkan ürün"
+                    >
+                      {u.is_featured ? '★' : '☆'} Öne çıkan
+                    </button>
+
+                    <button
+                      type="button"
+                      className={`u-chip ${u.is_popular ? 'acik vurgu' : ''}`}
+                      onClick={() =>
+                        alanDegistir(
+                          u,
+                          'is_popular',
+                          'Çok tercih edilen bölümüne eklendi',
+                          'Çok tercih edilen bölümünden çıkarıldı'
+                        )
+                      }
+                      title="Ana sayfadaki çok tercih edilen bölümü"
+                    >
+                      {u.is_popular ? '★' : '☆'} Çok tercih edilen
+                    </button>
+                  </div>
+                </div>
+
+                <div className="u-islem islemler">
+                  <button onClick={() => setForm({ urun: u })}>Düzenle</button>
+                  <button className="tehlike" onClick={() => setSilinecek(u)}>Sil</button>
+                </div>
+              </li>
+            )
+          })}
+        </ul>
       )}
 
       {silinecek && (
