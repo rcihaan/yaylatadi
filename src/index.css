@@ -355,3 +355,54 @@ body {
 html {
   background: #2A2118;
 }
+/* ---------- BUTON SİSTEMİ (tek yer, en sonda olduğu için diğerlerinin üstüne geçer) ---------- */
+
+a.btn,
+button.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 26px;
+  border: 2px solid var(--renk-ana);
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.btn.btn-ana {
+  background: var(--renk-ana);
+  border-color: var(--renk-ana);
+  color: var(--renk-yazi);
+}
+
+.btn.btn-ana:hover:not(:disabled) {
+  background: var(--renk-yazi);
+  border-color: var(--renk-yazi);
+  color: var(--renk-arka-acik);
+}
+
+.btn.btn-ikinci {
+  background: transparent;
+  border-color: var(--renk-yazi);
+  color: var(--renk-yazi);
+}
+
+.btn.btn-ikinci:hover:not(:disabled) {
+  background: var(--renk-yazi);
+  border-color: var(--renk-yazi);
+  color: var(--renk-arka-acik);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
