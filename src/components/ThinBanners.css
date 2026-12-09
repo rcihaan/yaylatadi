@@ -1,36 +1,31 @@
-.ince-yol {
+.ince-sarmal {
+  position: relative;
+}
+
+.ince-pencere {
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
+  touch-action: pan-y;
 }
 
-/* İki özdeş grup yan yana: bir grup genişliği kadar sağa kayınca başa sarar (kesintisiz döngü) */
-.ince-iz {
-  display: flex;
-  width: max-content;
-  animation: ince-sag var(--sure, 40s) linear infinite;
-}
-
-.ince-grup {
+.ince-yol {
   display: flex;
   gap: 18px;
-  padding-right: 18px;
+  width: max-content;
+  will-change: transform;
 }
 
-.ince-yol:hover .ince-iz,
-.ince-iz:focus-within,
-.ince.durdu .ince-iz {
-  animation-play-state: paused;
+.ince-oge {
+  flex: 0 0 auto;
+  display: flex;
 }
 
 .ince-kart {
   position: relative;
-  flex: 0 0 min(570px, 85vw);
-  height: 120px;
+  height: 140px;
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 0 24px;
+  padding: 0 28px;
   overflow: hidden;
   border: 1px solid var(--cizgi);
 }
@@ -71,13 +66,13 @@
 }
 
 .ince-yazi h3 {
-  font-size: 1.55rem;
+  font-size: 1.75rem;
   line-height: 1.1;
 }
 
 .ince-yazi p {
-  font-size: 0.9rem;
-  margin-top: 4px;
+  font-size: 0.95rem;
+  margin-top: 5px;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -90,77 +85,86 @@
 .ince-ok {
   position: relative;
   z-index: 1;
-  font-size: 1.5rem;
+  font-size: 1.6rem;
+  transition: transform 0.2s ease;
 }
 
 a.ince-kart:hover .ince-ok {
   transform: translateX(4px);
 }
 
-.ince-ok {
-  transition: transform 0.2s ease;
-}
-
-.ince-alt {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 8px;
-}
-
-.ince-durdur {
-  min-height: 32px;
-  padding: 0 12px;
-  border: 1px solid var(--renk-yazi);
-  background: transparent;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
+.ince-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  min-height: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 253, 248, 0.94);
+  box-shadow: 0 2px 8px rgba(42, 33, 24, 0.25);
+  color: var(--renk-yazi);
+  font-size: 1.6rem;
+  line-height: 1;
   cursor: pointer;
 }
 
-.ince-durdur:hover {
-  background: var(--renk-yazi);
-  color: var(--renk-arka-acik);
+.ince-nav:hover {
+  background: var(--renk-ana);
 }
 
-@keyframes ince-sag {
-  from {
-    transform: translateX(-50%);
-  }
-  to {
-    transform: translateX(0);
-  }
+.ince-nav.sol {
+  left: -14px;
 }
 
-/* Hareketi azaltmak isteyenler: kayma yok, elle yatay kaydırılır */
-@media (prefers-reduced-motion: reduce) {
-  .ince-yol {
-    overflow-x: auto;
-    -webkit-mask-image: none;
-    mask-image: none;
+.ince-nav.sag {
+  right: -14px;
+}
+
+/* Tek banner ya da hareketi azaltma tercihi: sabit / elle kaydırılan liste */
+.ince-basit {
+  display: flex;
+  gap: 18px;
+  overflow-x: auto;
+}
+
+.ince-basit .ince-kart {
+  flex: 1 0 min(560px, 85%);
+}
+
+.ince-basit.tek .ince-kart {
+  flex: 1 0 100%;
+}
+
+@media (max-width: 1260px) {
+  .ince-nav.sol {
+    left: 6px;
   }
 
-  .ince-grup[aria-hidden='true'] {
-    display: none;
-  }
-
-  .ince-alt {
-    display: none;
+  .ince-nav.sag {
+    right: 6px;
   }
 }
 
 @media (max-width: 600px) {
-  .ince-grup {
+  .ince-yol,
+  .ince-basit {
     gap: 12px;
-    padding-right: 12px;
   }
 
   .ince-kart {
-    height: 100px;
-    padding: 0 16px;
+    height: 110px;
+    padding: 0 18px;
   }
 
   .ince-yazi h3 {
-    font-size: 1.3rem;
+    font-size: 1.4rem;
+  }
+
+  /* Telefonda parmakla sağa ya da sola çekilir */
+  .ince-nav {
+    display: none;
   }
 }

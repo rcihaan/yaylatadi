@@ -48,6 +48,7 @@ function Home() {
       <CategoryStrip />
       <PopularProducts />
       <TrustBand />
+      <ThinBanners />
 
       {nedenVar && (
         <section className="neden bolum" id="marka">
@@ -73,8 +74,6 @@ function Home() {
           </div>
         </section>
       )}
-
-      <ThinBanners />
 
       {(tumu.yukleniyor || tumu.urunler.length > 0) && (
         <section className="bolum">

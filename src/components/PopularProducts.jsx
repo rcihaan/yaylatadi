@@ -6,7 +6,7 @@ import { useSiteSettings } from '../hooks/useSiteSettings'
 import './PopularProducts.css'
 
 const VARSAYILAN_BASLIK = 'Çok Tercih Edilen Ürünler'
-const BEKLEME_MS = 2500 // iki ilerleme arasındaki süre
+const BEKLEME_MS = 3500 // iki ilerleme arasındaki süre
 const GECIS_MS = 700 // kayma süresi
 const ADIM = 2 // her seferinde ilerleyen kart sayısı
 

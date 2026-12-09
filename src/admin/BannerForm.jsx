@@ -111,7 +111,7 @@ function BannerForm({ banner, onKaydet, onIptal, kaydediliyor, hata, varsayilanY
       </label>
 
       <p className="gorsel-etiket">
-        Görsel (önerilen {duo ? '1000 × 200' : '1600 × 360'})
+        Görsel (önerilen {duo ? '1200 × 300' : '1600 × 360'})
       </p>
       <ImageUpload
         mevcutUrl={banner?.image_url}
