@@ -8,6 +8,8 @@ import ImageUpload from './ImageUpload'
 import Toast from './Toast'
 import './AdminProducts.css'
 import { yoneticiApi } from '../utils/yoneticiApi'
+import { baglantiTuru } from '../utils/baglanti'
+import '../pages/Checkout.css'
 
 const bos = (d) => (d ?? '').trim() || null
 
@@ -23,6 +25,9 @@ function AdminSettings() {
   const [magaza, setMagaza] = useState(false)
   const [kargo, setKargo] = useState('')
   const [ucretsizEsik, setUcretsizEsik] = useState('')
+  const [duyuru, setDuyuru] = useState('')
+  const [duyuruLink, setDuyuruLink] = useState('')
+  const [guven, setGuven] = useState([0, 1, 2, 3].map(() => ({ title: '', text: '' })))
   const [dosya, setDosya] = useState(null)
   const [kaldir, setKaldir] = useState(false)
   const [yukleniyor, setYukleniyor] = useState(true)
@@ -50,6 +55,10 @@ function AdminSettings() {
     setMagaza(!!a.shop_enabled)
     setKargo(a.shipping_fee ?? '')
     setUcretsizEsik(a.free_shipping_threshold ?? '')
+    setDuyuru(a.announcement_text ?? '')
+    setDuyuruLink(a.announcement_link ?? '')
+    const g = Array.isArray(a.trust_items) ? a.trust_items : []
+    setGuven([0, 1, 2, 3].map((i) => ({ title: g[i]?.title ?? '', text: g[i]?.text ?? '' })))
     setDosya(null)
     setKaldir(false)
   }
@@ -103,6 +112,10 @@ function AdminSettings() {
       }
     }
 
+    if (duyuruLink.trim() && !baglantiTuru(duyuruLink)) {
+      return setHata('Duyuru bağlantısı "/" ile başlayan site içi bir adres ya da "https://" ile başlayan bir adres olmalı.')
+    }
+
     setKaydediliyor(true)
 
     let g
@@ -119,6 +132,11 @@ function AdminSettings() {
       contact_phone: bos(telefon),
       contact_email: bos(eposta),
       contact_instagram: bos(instagram),
+      announcement_text: bos(duyuru),
+      announcement_link: bos(duyuruLink),
+      trust_items: guven
+        .filter((x) => x.title.trim())
+        .map((x) => ({ title: x.title.trim(), text: x.text.trim() })),
       shop_enabled: magaza,
       shipping_fee: kargoSayi,
       free_shipping_threshold: esikSayi,
@@ -225,6 +243,62 @@ function AdminSettings() {
               placeholder="örn. @yaylatadi"
             />
           </label>
+
+          <h3 style={{ marginTop: '10px' }}>Duyuru bandı</h3>
+          <small>Sitenin en üstünde ince turuncu bir şerit olarak görünür. Boşsa görünmez.</small>
+
+          <label>
+            Duyuru metni
+            <input
+              value={duyuru}
+              onChange={(e) => setDuyuru(e.target.value)}
+              maxLength={160}
+              placeholder="örn. Yeni ürünlerimiz kataloğumuzda"
+            />
+            <small>{duyuru.length}/160. Gerçek olmayan kampanya ya da süre iddiası yazma.</small>
+          </label>
+
+          <label>
+            Duyuru bağlantısı (isteğe bağlı)
+            <input
+              value={duyuruLink}
+              onChange={(e) => setDuyuruLink(e.target.value)}
+              maxLength={300}
+              placeholder="örn. /urunler"
+            />
+          </label>
+
+          <h3 style={{ marginTop: '10px' }}>Güven bandı</h3>
+          <small>
+            Ana sayfada en fazla 4 kutu olarak görünür. Yalnızca online satış açıkken gösterilir.
+            Yalnızca doğrulanabilir bilgi yaz (kargo süresi, iade koşulu gibi). Boş bıraktığın kutu
+            görünmez.
+          </small>
+
+          {guven.map((g, i) => (
+            <div className="odeme-cift" key={i}>
+              <label>
+                {i + 1}. başlık
+                <input
+                  value={g.title}
+                  onChange={(e) =>
+                    setGuven((l) => l.map((x, n) => (n === i ? { ...x, title: e.target.value } : x)))
+                  }
+                  maxLength={40}
+                />
+              </label>
+              <label>
+                {i + 1}. açıklama
+                <input
+                  value={g.text}
+                  onChange={(e) =>
+                    setGuven((l) => l.map((x, n) => (n === i ? { ...x, text: e.target.value } : x)))
+                  }
+                  maxLength={90}
+                />
+              </label>
+            </div>
+          ))}
 
           <h3 style={{ marginTop: '10px' }}>Satış ayarları</h3>
 

@@ -1,0 +1,22 @@
+.duyuru {
+  background: var(--renk-ana);
+  color: var(--renk-yazi);
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  padding: 9px 16px;
+}
+
+.duyuru a {
+  display: inline-block;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .duyuru {
+    font-size: 0.8rem;
+    padding: 8px 12px;
+  }
+}

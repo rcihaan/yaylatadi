@@ -1,43 +1,44 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 
-let onbellek = null
+const onbellekler = {}
 
 // Yönetimde banner değişince çağrılır, site yeni veriyi okur
 export function bannerOnbellekSifirla() {
-  onbellek = null
+  Object.keys(onbellekler).forEach((k) => delete onbellekler[k])
 }
 
-export function useBanners() {
+export function useBanners(yer = 'hero') {
   const [durum, setDurum] = useState({ bannerlar: [], yukleniyor: true })
 
   useEffect(() => {
     let iptal = false
 
-    if (!onbellek) {
-      onbellek = supabase
+    if (!onbellekler[yer]) {
+      onbellekler[yer] = supabase
         .from('banners')
         .select('id, title, subtitle, button_text, link_url, image_url, mobile_image_url')
         .eq('is_active', true)
+        .eq('placement', yer)
         .order('sort_order', { ascending: true })
         .order('created_at', { ascending: false })
         .then(({ data, error }) => {
           if (error || !data) {
-            onbellek = null
+            delete onbellekler[yer]
             return []
           }
           return data
         })
     }
 
-    onbellek.then((d) => {
+    onbellekler[yer].then((d) => {
       if (!iptal) setDurum({ bannerlar: d, yukleniyor: false })
     })
 
     return () => {
       iptal = true
     }
-  }, [])
+  }, [yer])
 
   return durum
 }

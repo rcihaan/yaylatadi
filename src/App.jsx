@@ -17,6 +17,7 @@ import ScrollToTop from './components/ScrollToTop'
 import Checkout from './pages/Checkout'
 import OrderStatus from './pages/OrderStatus'
 import { SalesContract, PreInfo, ReturnsDelivery } from './pages/Legal'
+import AnnouncementBar from './components/AnnouncementBar'
 
 // Yönetim paneli yalnızca girilince yüklenir
 const Login = lazy(() => import('./admin/Login'))
@@ -50,6 +51,7 @@ function Duzen() {
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <ScrollToTop />
+      {!yonetimde && <AnnouncementBar />}
       {!yonetimde && <Header />}
       <main style={{ flex: 1 }}>
         <Suspense fallback={<section className="bolum"><p>Yükleniyor...</p></section>}>

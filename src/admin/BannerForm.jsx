@@ -5,7 +5,8 @@ import ConfirmDialog from './ConfirmDialog'
 
 const bos = (d) => (d ?? '').trim() || null
 
-function BannerForm({ banner, onKaydet, onIptal, kaydediliyor, hata }) {
+function BannerForm({ banner, onKaydet, onIptal, kaydediliyor, hata, varsayilanYer = 'hero' }) {
+  const [yer, setYer] = useState(banner?.placement ?? varsayilanYer)
   const [baslik, setBaslik] = useState(banner?.title ?? '')
   const [altyazi, setAltyazi] = useState(banner?.subtitle ?? '')
   const [dugme, setDugme] = useState(banner?.button_text ?? '')
@@ -21,6 +22,7 @@ function BannerForm({ banner, onKaydet, onIptal, kaydediliyor, hata }) {
   const [vazgecOnay, setVazgecOnay] = useState(false)
 
   const degisti =
+    yer !== (banner?.placement ?? varsayilanYer) ||
     baslik !== (banner?.title ?? '') ||
     altyazi !== (banner?.subtitle ?? '') ||
     dugme !== (banner?.button_text ?? '') ||
@@ -49,6 +51,7 @@ function BannerForm({ banner, onKaydet, onIptal, kaydediliyor, hata }) {
 
     onKaydet(
       {
+        placement: yer,
         title: baslik.trim(),
         subtitle: bos(altyazi),
         button_text: bos(dugme),
@@ -56,13 +59,23 @@ function BannerForm({ banner, onKaydet, onIptal, kaydediliyor, hata }) {
         is_active: aktif,
       },
       { dosya: masaDosya, kaldir: masaKaldir },
-      { dosya: mobilDosya, kaldir: mobilKaldir }
+      yer === 'hero' ? { dosya: mobilDosya, kaldir: mobilKaldir } : { dosya: null, kaldir: false }
     )
   }
+
+  const duo = yer === 'duo'
 
   return (
     <form className="admin-kutu form" onSubmit={gonder}>
       <h3>{banner ? 'Banner düzenle' : 'Yeni banner'}</h3>
+
+      <label>
+        Yer
+        <select value={yer} onChange={(e) => setYer(e.target.value)}>
+          <option value="hero">Ana slider (sayfanın en üstü)</option>
+          <option value="duo">İkili kampanya bölümü (en fazla 2 tane görünür)</option>
+        </select>
+      </label>
 
       <label>
         Başlık *
@@ -95,7 +108,9 @@ function BannerForm({ banner, onKaydet, onIptal, kaydediliyor, hata }) {
         />
       </label>
 
-      <p className="gorsel-etiket">Masaüstü görseli (önerilen 1600 × 400)</p>
+      <p className="gorsel-etiket">
+        Görsel (önerilen {duo ? '800 × 400' : '1600 × 400'})
+      </p>
       <ImageUpload
         mevcutUrl={banner?.image_url}
         dosya={masaDosya}
@@ -111,25 +126,30 @@ function BannerForm({ banner, onKaydet, onIptal, kaydediliyor, hata }) {
         onHata={setYerelHata}
       />
 
-      <p className="gorsel-etiket">Telefon görseli (isteğe bağlı, önerilen 900 × 600)</p>
-      <ImageUpload
-        mevcutUrl={banner?.mobile_image_url}
-        dosya={mobilDosya}
-        kaldir={mobilKaldir}
-        onDosya={(d) => {
-          setMobilDosya(d)
-          setMobilKaldir(false)
-        }}
-        onKaldir={() => {
-          setMobilDosya(null)
-          setMobilKaldir(true)
-        }}
-        onHata={setYerelHata}
-      />
+      {!duo && (
+        <>
+          <p className="gorsel-etiket">Telefon görseli (isteğe bağlı, önerilen 900 × 600)</p>
+          <ImageUpload
+            mevcutUrl={banner?.mobile_image_url}
+            dosya={mobilDosya}
+            kaldir={mobilKaldir}
+            onDosya={(d) => {
+              setMobilDosya(d)
+              setMobilKaldir(false)
+            }}
+            onKaldir={() => {
+              setMobilDosya(null)
+              setMobilKaldir(true)
+            }}
+            onHata={setYerelHata}
+          />
+        </>
+      )}
+
       <small>
-        Görsel yüklemezsen banner, marka renginde zemin ve metinle görünür. Telefon görseli
-        yoksa masaüstü görseli kırpılarak kullanılır. Yazıyı görselin içine gömme, metni yukarıdaki
-        alanlara yaz.
+        Görsel yüklemezsen banner, marka renginde zemin ve metinle görünür. Önemli içeriği görselin
+        ortasına koy, kenarlar kırpılabilir. Yazıyı görselin içine gömme, metni yukarıdaki alanlara
+        yaz.
       </small>
 
       <div className="form-secenekler">

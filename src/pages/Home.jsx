@@ -6,6 +6,9 @@ import { useCategories } from '../hooks/useCategories'
 import { useProducts } from '../hooks/useProducts'
 import './Home.css'
 import { useSayfaBasligi } from '../hooks/useSayfaBasligi'
+import CategoryStrip from '../components/CategoryStrip'
+import DuoBanners from '../components/DuoBanners'
+import TrustBand from '../components/TrustBand'
 
 const DEGERLER = [
   { no: '01', baslik: 'Geleneksel Üretim Anlayışı', metin: 'Gelenekten ilham alan, sabırlı bir üretim yaklaşımı.' },
@@ -26,6 +29,9 @@ function Home() {
   return (
     <>
       <HeroSlider />
+      <CategoryStrip />
+      <DuoBanners />
+      <TrustBand />
 
       <section className="marka bolum" id="marka">
         <div className="marka-ic">

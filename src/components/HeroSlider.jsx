@@ -21,7 +21,7 @@ function Dugme({ banner }) {
 }
 
 function HeroSlider() {
-  const { bannerlar, yukleniyor } = useBanners()
+  const { bannerlar, yukleniyor } = useBanners('hero')
   const yol = useRef(null)
   const [aktif, setAktif] = useState(0)
 

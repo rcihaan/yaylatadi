@@ -6,9 +6,13 @@ import BannerForm from './BannerForm'
 import ConfirmDialog from './ConfirmDialog'
 import Toast from './Toast'
 import './AdminProducts.css'
+import './AdminMessages.css'
+
+const YERLER = { hero: 'Ana slider', duo: 'İkili kampanya' }
 
 function AdminBanners() {
   const [bannerlar, setBannerlar] = useState([])
+  const [sekme, setSekme] = useState('hero')
   const [yukleniyor, setYukleniyor] = useState(true)
   const [hata, setHata] = useState('')
   const [bildirim, setBildirim] = useState({ mesaj: '', tur: 'basari' })
@@ -42,6 +46,10 @@ function AdminBanners() {
     }
   }, [yenile])
 
+  const liste = bannerlar.filter((b) => b.placement === sekme)
+  const sonSira = (yer) =>
+    bannerlar.filter((b) => b.placement === yer).reduce((m, b) => Math.max(m, b.sort_order ?? 0), -1) + 1
+
   const kaydet = async (veri, masa, mobil) => {
     setKaydediliyor(true)
     setFormHata('')
@@ -54,7 +62,7 @@ function AdminBanners() {
       g1 = await gorselIsle('site', eski?.image_url ?? null, masa)
     } catch (e) {
       setKaydediliyor(false)
-      return setFormHata('Masaüstü görseli yüklenemedi: ' + e.message)
+      return setFormHata('Görsel yüklenemedi: ' + e.message)
     }
     try {
       g2 = await gorselIsle('site', eski?.mobile_image_url ?? null, mobil)
@@ -69,9 +77,11 @@ function AdminBanners() {
 
     let sonuc
     if (form === 'yeni') {
-      veri.sort_order = bannerlar.reduce((m, b) => Math.max(m, b.sort_order ?? 0), -1) + 1
+      veri.sort_order = sonSira(veri.placement)
       sonuc = await supabase.from('banners').insert(veri)
     } else {
+      // Yer değiştiyse yeni yerin sonuna ekle
+      if (veri.placement !== eski.placement) veri.sort_order = sonSira(veri.placement)
       sonuc = await supabase.from('banners').update(veri).eq('id', eski.id)
     }
 
@@ -88,6 +98,7 @@ function AdminBanners() {
 
     bannerOnbellekSifirla()
     bildir(form === 'yeni' ? 'Banner eklendi ✓' : 'Banner güncellendi ✓')
+    setSekme(veri.placement)
     setForm(null)
     setYenile((n) => n + 1)
   }
@@ -97,16 +108,16 @@ function AdminBanners() {
     if (error) return bildir('Durum değiştirilemedi: ' + error.message, 'hata')
 
     bannerOnbellekSifirla()
-    setBannerlar((liste) => liste.map((x) => (x.id === b.id ? { ...x, is_active: !x.is_active } : x)))
+    setBannerlar((l) => l.map((x) => (x.id === b.id ? { ...x, is_active: !x.is_active } : x)))
     bildir(b.is_active ? 'Banner taslağa alındı (sitede gizli)' : 'Banner yayına alındı')
   }
 
   const tasi = async (id, yon) => {
-    const i = bannerlar.findIndex((b) => b.id === id)
+    const i = liste.findIndex((b) => b.id === id)
     const j = i + yon
-    if (i < 0 || j < 0 || j >= bannerlar.length) return
+    if (i < 0 || j < 0 || j >= liste.length) return
 
-    const yeni = [...bannerlar]
+    const yeni = [...liste]
     const gecici = yeni[i]
     yeni[i] = yeni[j]
     yeni[j] = gecici
@@ -120,7 +131,8 @@ function AdminBanners() {
     if (sorun) return bildir('Sıra değiştirilemedi: ' + sorun.error.message, 'hata')
 
     bannerOnbellekSifirla()
-    setBannerlar(yeni.map((b, n) => ({ ...b, sort_order: n })))
+    const yeniSira = Object.fromEntries(yeni.map((b, n) => [b.id, n]))
+    setBannerlar((l) => l.map((b) => (b.id in yeniSira ? { ...b, sort_order: yeniSira[b.id] } : b)))
   }
 
   const silOnayli = async () => {
@@ -145,6 +157,7 @@ function AdminBanners() {
         <BannerForm
           key={form === 'yeni' ? 'yeni' : form.banner.id}
           banner={form === 'yeni' ? null : form.banner}
+          varsayilanYer={sekme}
           onKaydet={kaydet}
           onIptal={() => {
             setForm(null)
@@ -157,6 +170,8 @@ function AdminBanners() {
     )
   }
 
+  const aktifDuo = bannerlar.filter((b) => b.placement === 'duo' && b.is_active).length
+
   return (
     <>
       <div className="admin-ust">
@@ -168,19 +183,37 @@ function AdminBanners() {
 
       {hata && <p className="login-hata" style={{ marginBottom: '14px' }}>{hata}</p>}
 
+      <div className="mesaj-araclar">
+        {Object.entries(YERLER).map(([anahtar, ad]) => (
+          <button
+            key={anahtar}
+            className={`filtre-btn ${sekme === anahtar ? 'secili' : ''}`}
+            onClick={() => setSekme(anahtar)}
+          >
+            {ad} ({bannerlar.filter((b) => b.placement === anahtar).length})
+          </button>
+        ))}
+      </div>
+
       <p className="sonuc-bilgi">
-        Yayındaki bannerlar ana sayfanın en üstünde bu sırayla kayar. Hiç banner yoksa şimdiki
-        vitrin görünür.
+        {sekme === 'hero'
+          ? 'Yayındaki bannerlar ana sayfanın en üstünde bu sırayla kayar. Hiç banner yoksa şimdiki vitrin görünür.'
+          : 'Ana sayfada kategori şeridinin altında yan yana görünür. Yayındaki ilk 2 banner gösterilir.'}
       </p>
+      {sekme === 'duo' && aktifDuo > 2 && (
+        <p className="login-hata" style={{ marginBottom: '14px' }}>
+          Yayında {aktifDuo} banner var, sitede yalnızca ilk 2'si görünür. Fazlasını taslağa al ya da sırala.
+        </p>
+      )}
 
       {yukleniyor && <p>Yükleniyor...</p>}
-      {!yukleniyor && bannerlar.length === 0 && (
+      {!yukleniyor && liste.length === 0 && (
         <div className="admin-kutu">
-          <p>Henüz banner yok. "+ Yeni banner" düğmesiyle ilkini ekle.</p>
+          <p>Bu bölümde henüz banner yok. "+ Yeni banner" düğmesiyle ekle.</p>
         </div>
       )}
 
-      {bannerlar.length > 0 && (
+      {liste.length > 0 && (
         <div className="tablo-kap">
           <table className="tablo">
             <thead>
@@ -193,7 +226,7 @@ function AdminBanners() {
               </tr>
             </thead>
             <tbody>
-              {bannerlar.map((b, i) => (
+              {liste.map((b, i) => (
                 <tr key={b.id} className={b.is_active ? '' : 'pasif-satir'}>
                   <td>
                     <div className="sira-hucre">
@@ -208,7 +241,7 @@ function AdminBanners() {
                       <button
                         className="sira-btn"
                         onClick={() => tasi(b.id, 1)}
-                        disabled={i === bannerlar.length - 1}
+                        disabled={i === liste.length - 1}
                         aria-label="Aşağı taşı"
                       >
                         ▼
