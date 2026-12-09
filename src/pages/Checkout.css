@@ -1,0 +1,49 @@
+.odeme-form {
+  background: var(--renk-arka-acik);
+  border: 1px solid var(--cizgi);
+  padding: 26px;
+}
+
+.odeme-cift {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.odeme-onay {
+  flex-direction: row !important;
+  align-items: flex-start;
+  gap: 10px !important;
+  font-weight: 400 !important;
+}
+
+.odeme-onay input {
+  margin-top: 4px;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.odeme-liste {
+  list-style: none;
+  margin-bottom: 8px;
+}
+
+.odeme-liste li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--cizgi);
+  font-size: 0.92rem;
+}
+
+@media (max-width: 600px) {
+  .odeme-cift {
+    grid-template-columns: 1fr;
+  }
+
+  .odeme-form {
+    padding: 18px;
+  }
+}

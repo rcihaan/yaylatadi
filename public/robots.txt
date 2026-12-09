@@ -2,4 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /admin/
 Disallow: /sepet
+Disallow: /odeme
+Disallow: /siparis/
 Sitemap: https://yaylatadi.vercel.app/sitemap.xml

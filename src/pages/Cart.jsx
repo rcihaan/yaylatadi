@@ -205,12 +205,15 @@ function Cart() {
                 <p className="sepet-ipucu">{tl(kalanEsik)} daha ekleyin, kargo ücretsiz olsun.</p>
               )}
 
-              <button type="button" className="btn btn-ana" disabled>
-                Siparişi Tamamla
-              </button>
+              {araToplam > 0 ? (
+                <Link to="/odeme" className="btn btn-ana">Siparişi Tamamla</Link>
+              ) : (
+                <button type="button" className="btn btn-ana" disabled>
+                  Siparişi Tamamla
+                </button>
+              )}
               <small>
-                Ödeme adımı bir sonraki aşamada eklenecek. Kesin tutar, ödeme öncesinde güncel
-                fiyatlarla yeniden hesaplanır.
+                Kesin tutar, sipariş oluşturulurken güncel fiyatlarla yeniden hesaplanır.
               </small>
             </aside>
           </div>

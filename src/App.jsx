@@ -14,6 +14,8 @@ import Contact from './pages/Contact'
 import Privacy from './pages/Privacy'
 import Cart from './pages/Cart'
 import ScrollToTop from './components/ScrollToTop'
+import Checkout from './pages/Checkout'
+import OrderStatus from './pages/OrderStatus'
 
 // Yönetim paneli yalnızca girilince yüklenir
 const Login = lazy(() => import('./admin/Login'))
@@ -59,7 +61,8 @@ function Duzen() {
             <Route path="/iletisim" element={<Contact />} />
             <Route path="/aydinlatma" element={<Privacy />} />
             <Route path="/sepet" element={<Cart />} />
-
+            <Route path="/odeme" element={<Checkout />} />
+            <Route path="/siparis/:token" element={<OrderStatus />} />
             <Route path="/admin/login" element={<Login />} />
             <Route
               path="/admin"
