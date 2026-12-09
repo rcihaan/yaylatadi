@@ -95,7 +95,7 @@ function BannerForm({ banner, onKaydet, onIptal, kaydediliyor, hata }) {
         />
       </label>
 
-      <p className="gorsel-etiket">Masaüstü görseli (önerilen 1600 × 640)</p>
+      <p className="gorsel-etiket">Masaüstü görseli (önerilen 1600 × 400)</p>
       <ImageUpload
         mevcutUrl={banner?.image_url}
         dosya={masaDosya}
@@ -111,7 +111,7 @@ function BannerForm({ banner, onKaydet, onIptal, kaydediliyor, hata }) {
         onHata={setYerelHata}
       />
 
-      <p className="gorsel-etiket">Telefon görseli (isteğe bağlı, önerilen 900 × 1100)</p>
+      <p className="gorsel-etiket">Telefon görseli (isteğe bağlı, önerilen 900 × 600)</p>
       <ImageUpload
         mevcutUrl={banner?.mobile_image_url}
         dosya={mobilDosya}
