@@ -31,16 +31,14 @@ function Header() {
           </nav>
         </div>
 
-        <Link to="/" className="header-logo" onClick={menuKapat}>
-          <img src="/logo.png" alt="YAYLATADI" />
-          <span>YaylaTadı</span>
+        <Link to="/" className="header-logo" onClick={menuKapat} aria-label="YaylaTadı ana sayfa">
+          <picture>
+            <source media="(max-width: 700px)" srcSet="/logo-simge.png" />
+            <img src="/logo-seffaf.png" alt="YaylaTadı" decoding="async" />
+          </picture>
         </Link>
 
         <div className="header-sag">
-          <NavLink to="/urunler" className="header-hizli" onClick={menuKapat}>
-            Ürünler
-          </NavLink>
-
           {ayar.shop_enabled && (
             <NavLink
               to="/sepet"
