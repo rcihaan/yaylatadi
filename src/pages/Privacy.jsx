@@ -60,17 +60,20 @@ function Privacy() {
           <p>
             Online sipariş verdiğinizde ad soyadınız, telefon numaranız, e-posta adresiniz,
             teslimat adresiniz (il ve ilçe dahil), varsa sipariş notunuz, sipariş içeriği, tutarı
-            ve ödeme durumu işlenir. Kart bilgileriniz tarafımızca işlenmez ve saklanmaz, ödeme
-            lisanslı bir ödeme kuruluşu tarafından alınır. Formlarda yazmadığınız hiçbir bilgi
-            toplanmaz.
+            ve ödeme durumu işlenir. Sipariş e-posta adresiniz, siparişinizle ilgili bildirim
+            e-postalarının (örneğin siparişinizin kargoya verildiğine dair bilgilendirme) size
+            gönderilmesi için de kullanılır. Kart bilgileriniz tarafımızca işlenmez ve saklanmaz,
+            ödeme lisanslı bir ödeme kuruluşu tarafından alınır. Formlarda yazmadığınız hiçbir
+            bilgi toplanmaz.
           </p>
 
           <h2>3. İşleme amacı</h2>
           <p>
             Kişisel verileriniz, iletişim taleplerinizi almak, değerlendirmek ve size dönüş
-            yapmak; siparişinizi almak, hazırlamak, teslim etmek, ödeme durumunu izlemek, cayma
-            ve iade süreçlerini yürütmek ve yasal yükümlülüklerimizi (fatura, muhasebe vb.)
-            yerine getirmek amacıyla işlenir. Bu veriler pazarlama amacıyla kullanılmaz.
+            yapmak; siparişinizi almak, hazırlamak, teslim etmek, ödeme durumunu izlemek, sipariş
+            durumuna ilişkin bildirim e-postaları göndermek, cayma ve iade süreçlerini yürütmek ve
+            yasal yükümlülüklerimizi (fatura, muhasebe vb.) yerine getirmek amacıyla işlenir. Bu
+            veriler pazarlama amacıyla kullanılmaz.
           </p>
 
           <h2>4. Toplama yöntemi ve hukuki sebep</h2>
@@ -86,10 +89,14 @@ function Privacy() {
           <p>
             Siparişlerin teslimi için ad, telefon ve adres bilgileriniz kargo firmasına; ödeme
             işlemi için gerekli bilgiler ödeme kuruluşuna; yasal yükümlülükler kapsamında mali
-            müşavir, bildirim e-postalarının gönderimi için e-posta hizmet sağlayıcısına ve
-            yetkili kamu kurumlarına aktarılabilir. İnternet sitesinin işletilmesi için
-            kullanılan bulut altyapı hizmeti sağlayıcıları (veritabanı ve barındırma hizmetleri)
-            verilerinizin saklandığı sunucuları işletir. Bu sunucular yurt dışında bulunabilir.
+            müşavire ve yetkili kamu kurumlarına aktarılabilir.
+          </p>
+          <p>
+            Sipariş bildirimlerinin e-posta ile gönderilmesi için ad soyadınız, e-posta adresiniz
+            ve sipariş bilgileriniz, e-posta gönderim hizmeti sağlayıcısına aktarılır. İnternet
+            sitesinin işletilmesi için kullanılan bulut altyapı hizmeti sağlayıcıları (veritabanı,
+            barındırma ve e-posta gönderim hizmetleri) verilerinizin saklandığı ya da işlendiği
+            sistemleri işletir. Bu sistemler yurt dışında bulunabilir.
           </p>
 
           <h2>6. Saklama süresi</h2>
