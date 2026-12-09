@@ -3,94 +3,77 @@
   margin-top: 4px;
 }
 
-.populer-sag {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-shrink: 0;
-}
-
-.populer-durdur {
-  min-height: 36px;
-  padding: 0 14px;
-  border: 1px solid var(--renk-yazi);
-  background: transparent;
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  cursor: pointer;
-}
-
-.populer-durdur:hover {
-  background: var(--renk-yazi);
-  color: var(--renk-arka-acik);
+.populer-sarmal {
+  position: relative;
 }
 
 .populer-yol {
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
-}
-
-/* İki özdeş grup yan yana: bir grup genişliği kadar sağa kayınca başa sarar (kesintisiz döngü) */
-.populer-iz {
-  display: flex;
-  width: max-content;
-  animation: populer-sag var(--sure, 40s) linear infinite;
-}
-
-.populer-grup {
   display: flex;
   gap: 18px;
-  padding-right: 18px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.populer-yol::-webkit-scrollbar {
+  display: none;
 }
 
 .populer-oge {
   flex: 0 0 240px;
   width: 240px;
   display: flex;
+  scroll-snap-align: start;
 }
 
 .populer-oge .urun-kart {
   width: 100%;
 }
 
-.populer-yol:hover .populer-iz,
-.populer-iz:focus-within,
-.populer.durdu .populer-iz {
-  animation-play-state: paused;
+.populer-ok {
+  position: absolute;
+  top: 40%;
+  transform: translateY(-50%);
+  z-index: 2;
+  width: 42px;
+  height: 42px;
+  min-height: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 253, 248, 0.94);
+  box-shadow: 0 2px 8px rgba(42, 33, 24, 0.25);
+  color: var(--renk-yazi);
+  font-size: 1.7rem;
+  line-height: 1;
+  cursor: pointer;
 }
 
-@keyframes populer-sag {
-  from {
-    transform: translateX(-50%);
-  }
-  to {
-    transform: translateX(0);
-  }
+.populer-ok:hover {
+  background: var(--renk-ana);
 }
 
-/* Hareketi azaltmak isteyenler: kayma yok, elle yatay kaydırılır */
-@media (prefers-reduced-motion: reduce) {
-  .populer-yol {
-    overflow-x: auto;
-    -webkit-mask-image: none;
-    mask-image: none;
+.populer-ok.sol {
+  left: -14px;
+}
+
+.populer-ok.sag {
+  right: -14px;
+}
+
+@media (max-width: 1260px) {
+  .populer-ok.sol {
+    left: 6px;
   }
 
-  .populer-grup.kopya {
-    display: none;
-  }
-
-  .populer-durdur {
-    display: none;
+  .populer-ok.sag {
+    right: 6px;
   }
 }
 
 @media (max-width: 600px) {
-  .populer-grup {
+  .populer-yol {
     gap: 12px;
-    padding-right: 12px;
   }
 
   .populer-oge {
@@ -98,8 +81,9 @@
     width: 170px;
   }
 
-  .populer-sag {
-    gap: 10px;
+  /* Telefonda parmakla kaydırılır */
+  .populer-ok {
+    display: none;
   }
 
   .populer .bolum-baslik {
