@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { mailLink, telLink } from '../utils/iletisim'
+import { yoneticiApi } from '../utils/yoneticiApi'
 import ConfirmDialog from './ConfirmDialog'
 import Toast from './Toast'
 import './AdminProducts.css'
@@ -97,7 +98,16 @@ function AdminOrders() {
     setOnay(null)
     durumUygula(o.siparis, o.yeni)
   }
-
+  const kargoEpostasi = async (s) => {
+    const takip = window.prompt('Kargo takip numarası (boş bırakabilirsin):', '')
+    if (takip === null) return
+    try {
+      await yoneticiApi('/api/kargo-bildirim', { orderId: s.id, takipNo: takip.trim() })
+      bildir('Kargo e-postası gönderildi ✓')
+    } catch (e) {
+      bildir('E-posta gönderilemedi: ' + e.message, 'hata')
+    }
+  }
   const sayi = (durum) => siparisler.filter((s) => s.status === durum).length
   const gorunen = siparisler.filter((s) => filtre === 'hepsi' || s.status === filtre)
 
@@ -216,6 +226,12 @@ function AdminOrders() {
                     ))}
                   </select>
                 </label>
+
+                {s.status === 'shipped' && (
+                  <div className="islemler">
+                    <button onClick={() => kargoEpostasi(s)}>Kargo e-postası gönder</button>
+                  </div>
+                )}
 
                 {SILINEBILIR.includes(s.status) && (
                   <div className="islemler">

@@ -7,6 +7,7 @@ import { whatsappLink, telLink, mailLink, instagramLink } from '../utils/iletisi
 import ImageUpload from './ImageUpload'
 import Toast from './Toast'
 import './AdminProducts.css'
+import { yoneticiApi } from '../utils/yoneticiApi'
 
 const bos = (d) => (d ?? '').trim() || null
 
@@ -30,6 +31,14 @@ function AdminSettings() {
   const [bildirim, setBildirim] = useState({ mesaj: '', tur: 'basari' })
 
   const bildirimKapat = useCallback(() => setBildirim({ mesaj: '', tur: 'basari' }), [])
+    const testEposta = async () => {
+    try {
+      await yoneticiApi('/api/eposta-test')
+      setBildirim({ mesaj: 'Test e-postası gönderildi ✓ Gelen kutunu kontrol et.', tur: 'basari' })
+    } catch (e) {
+      setBildirim({ mesaj: 'Gönderilemedi: ' + e.message, tur: 'hata' })
+    }
+  }
 
   const doldur = (a) => {
     setAyar(a)
@@ -278,6 +287,11 @@ function AdminSettings() {
         <p style={{ marginTop: '10px' }}>
           <strong>Site adresi (QR kodlarda kullanılan):</strong>{' '}
           {import.meta.env.VITE_SITE_URL || '(ayarlanmamış)'}
+        </p>
+        <p style={{ marginTop: '14px' }}>
+          <button type="button" className="btn btn-ikinci" onClick={testEposta}>
+            Test e-postası gönder
+          </button>
         </p>
       </div>
 
