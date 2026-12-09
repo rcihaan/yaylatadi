@@ -7,6 +7,7 @@ import ConfirmDialog from './ConfirmDialog'
 import Toast from './Toast'
 import './AdminProducts.css'
 import './AdminMessages.css'
+import './ProductAdmin.css'
 
 const YERLER = { hero: 'Ana slider', duo: "İnce banner (2'li)" }
 
@@ -170,8 +171,6 @@ function AdminBanners() {
     )
   }
 
-
-
   return (
     <>
       <div className="admin-ust">
@@ -198,7 +197,7 @@ function AdminBanners() {
       <p className="sonuc-bilgi">
         {sekme === 'hero'
           ? 'Yayındaki bannerlar ana sayfanın en üstünde kendiliğinden döner. Hiç banner yoksa şimdiki vitrin görünür.'
-          : 'Ana sayfada "Neden YaylaTadı?" bölümünün altında ince şerit olarak kendiliğinden akar. Masaüstünde aynı anda 2, telefonda 1 banner görünür.'}
+          : 'Ana sayfada çok tercih edilen ürünlerin altında ince şerit olarak kendiliğinden akar. Masaüstünde aynı anda 2, telefonda 1 banner görünür.'}
       </p>
 
       {yukleniyor && <p>Yükleniyor...</p>}
@@ -209,70 +208,56 @@ function AdminBanners() {
       )}
 
       {liste.length > 0 && (
-        <div className="tablo-kap">
-          <table className="tablo">
-            <thead>
-              <tr>
-                <th>Sıra</th>
-                <th>Görsel</th>
-                <th>Banner</th>
-                <th>Durum</th>
-                <th>İşlemler</th>
-              </tr>
-            </thead>
-            <tbody>
-              {liste.map((b, i) => (
-                <tr key={b.id} className={b.is_active ? '' : 'pasif-satir'}>
-                  <td>
-                    <div className="sira-hucre">
-                      <button
-                        className="sira-btn"
-                        onClick={() => tasi(b.id, -1)}
-                        disabled={i === 0}
-                        aria-label="Yukarı taşı"
-                      >
-                        ▲
-                      </button>
-                      <button
-                        className="sira-btn"
-                        onClick={() => tasi(b.id, 1)}
-                        disabled={i === liste.length - 1}
-                        aria-label="Aşağı taşı"
-                      >
-                        ▼
-                      </button>
-                    </div>
-                  </td>
-                  <td>
-                    <div className="kucuk-gorsel">
-                      {b.image_url ? <img src={b.image_url} alt="" /> : <span>Yok</span>}
-                    </div>
-                  </td>
-                  <td>
-                    <strong>{b.title}</strong>
-                    <br />
-                    <small>{b.link_url || 'Bağlantı yok'}</small>
-                  </td>
-                  <td>
-                    <button
-                      className={`durum ${b.is_active ? 'aktif' : 'pasif'}`}
-                      onClick={() => durumDegistir(b)}
-                      title="Durumu değiştirmek için tıkla"
-                    >
-                      {b.is_active ? 'Yayında' : 'Taslak'}
-                    </button>
-                  </td>
-                  <td>
-                    <div className="islemler">
-                      <button onClick={() => setForm({ banner: b })}>Düzenle</button>
-                      <button className="tehlike" onClick={() => setSilinecek(b)}>Sil</button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ul className="u-liste">
+          {liste.map((b, i) => (
+            <li key={b.id} className={`u-satir ${b.is_active ? '' : 'taslak'}`}>
+              <div className="u-sira">
+                <button
+                  className="sira-btn"
+                  onClick={() => tasi(b.id, -1)}
+                  disabled={i === 0}
+                  aria-label="Yukarı taşı"
+                >
+                  ▲
+                </button>
+                <button
+                  className="sira-btn"
+                  onClick={() => tasi(b.id, 1)}
+                  disabled={i === liste.length - 1}
+                  aria-label="Aşağı taşı"
+                >
+                  ▼
+                </button>
+              </div>
+
+              <div className="kucuk-gorsel u-gorsel">
+                {b.image_url ? <img src={b.image_url} alt="" /> : <span>Yok</span>}
+              </div>
+
+              <div className="u-bilgi">
+                <strong>{b.title}</strong>
+                <small>{b.subtitle || 'Kısa metin yok'}</small>
+                <span className="u-meta">{b.link_url || 'Bağlantı yok'}</span>
+
+                <div className="u-chipler">
+                  <button
+                    type="button"
+                    className={`u-chip ${b.is_active ? 'acik' : ''}`}
+                    onClick={() => durumDegistir(b)}
+                    title="Yayında / taslak"
+                  >
+                    {b.is_active ? 'Yayında' : 'Taslak'}
+                  </button>
+                </div>
+              </div>
+
+              <div className="u-islem islemler">
+                <button onClick={() => setForm({ banner: b })}>Düzenle</button>
+                <button className="tehlike" onClick={() => setSilinecek(b)}>Sil</button>
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
 
       {silinecek && (

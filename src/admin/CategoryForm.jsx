@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { slugOlustur } from '../utils/slug'
 import ImageUpload from './ImageUpload'
 import ConfirmDialog from './ConfirmDialog'
+import './AdminProducts.css'
+import './ProductAdmin.css'
 
 function CategoryForm({ kategori, onKaydet, onIptal, kaydediliyor, hata }) {
   const duzenleme = !!kategori
@@ -28,6 +30,7 @@ function CategoryForm({ kategori, onKaydet, onIptal, kaydediliyor, hata }) {
     if (degisti) setVazgecOnay(true)
     else onIptal()
   }
+
   const adDegisti = (e) => {
     const yeni = e.target.value
     setAd(yeni)
@@ -48,7 +51,7 @@ function CategoryForm({ kategori, onKaydet, onIptal, kaydediliyor, hata }) {
       {
         name: temizAd,
         slug: temizSlug,
-        description: aciklama.trim() || null,
+        description: (aciklama ?? '').trim() || null,
         is_active: aktif,
       },
       { dosya: gorselDosya, kaldir: gorselKaldir }
@@ -56,63 +59,66 @@ function CategoryForm({ kategori, onKaydet, onIptal, kaydediliyor, hata }) {
   }
 
   return (
-    <form className="admin-kutu form" onSubmit={gonder}>
-      <h3>{duzenleme ? 'Kategoriyi düzenle' : 'Yeni kategori ekle'}</h3>
-
-      <label>
-        Kategori adı *
-        <input value={ad} onChange={adDegisti} maxLength={100} required />
-      </label>
-
-      <label>
-        Kategori adresi (slug) *
-        <input
-          value={slug}
-          onChange={(e) => {
-            setSlug(e.target.value)
-            setSlugElle(true)
-          }}
-          disabled={duzenleme}
-          maxLength={100}
-          required
-        />
-        <small>
-          {duzenleme
-            ? 'Bağlantılar bozulmasın diye kategori oluşturulduktan sonra değiştirilemez.'
-            : 'Otomatik üretilir. İstersen değiştirebilirsin, kaydedildikten sonra sabit kalır.'}
-        </small>
-      </label>
-
-      <ImageUpload
-        mevcutUrl={kategori?.image_url}
-        dosya={gorselDosya}
-        kaldir={gorselKaldir}
-        onDosya={(d) => {
-          setGorselDosya(d)
-          setGorselKaldir(false)
-        }}
-        onKaldir={() => {
-          setGorselDosya(null)
-          setGorselKaldir(true)
-        }}
-        onHata={setYerelHata}
-      />
-
-      <label>
-        Açıklama
-        <textarea rows={4} value={aciklama} onChange={(e) => setAciklama(e.target.value)} />
-      </label>
-
-      <div className="form-secenekler">
-        <label className="onay">
-          <input type="checkbox" checked={aktif} onChange={(e) => setAktif(e.target.checked)} />
-          Aktif (sitede görünsün)
-        </label>
+    <form className="admin-kutu form pf" onSubmit={gonder}>
+      <div className="pf-ust">
+        <h3>{duzenleme ? `Kategoriyi düzenle: ${kategori.name}` : 'Yeni kategori ekle'}</h3>
       </div>
 
-      {(yerelHata || hata) && <p className="login-hata">{yerelHata || hata}</p>}
+      <div className="pf-icerik">
+        <label>
+          Kategori adı *
+          <input value={ad} onChange={adDegisti} maxLength={100} />
+        </label>
 
-      <div className="form-butonlar">
+        <label>
+          Kategori adresi (slug) *
+          <input
+            value={slug}
+            onChange={(e) => {
+              setSlug(e.target.value)
+              setSlugElle(true)
+            }}
+            disabled={duzenleme}
+            maxLength={100}
+          />
+          <small>
+            {duzenleme
+              ? 'Bağlantılar bozulmasın diye kategori oluşturulduktan sonra değiştirilemez.'
+              : 'Otomatik üretilir. İstersen değiştirebilirsin, kaydedildikten sonra sabit kalır.'}
+          </small>
+        </label>
+
+        <ImageUpload
+          mevcutUrl={kategori?.image_url}
+          dosya={gorselDosya}
+          kaldir={gorselKaldir}
+          onDosya={(d) => {
+            setGorselDosya(d)
+            setGorselKaldir(false)
+          }}
+          onKaldir={() => {
+            setGorselDosya(null)
+            setGorselKaldir(true)
+          }}
+          onHata={setYerelHata}
+        />
+
+        <label>
+          Açıklama
+          <textarea rows={4} value={aciklama} onChange={(e) => setAciklama(e.target.value)} />
+        </label>
+
+        <div className="pf-secenekler">
+          <label className="onay">
+            <input type="checkbox" checked={aktif} onChange={(e) => setAktif(e.target.checked)} />
+            Aktif (sitede görünsün)
+          </label>
+        </div>
+      </div>
+
+      {(yerelHata || hata) && <p className="login-hata pf-hata">{yerelHata || hata}</p>}
+
+      <div className="pf-kaydet">
         <button type="submit" className="btn btn-ana" disabled={kaydediliyor}>
           {kaydediliyor ? 'Kaydediliyor...' : 'Kaydet'}
         </button>
@@ -120,33 +126,7 @@ function CategoryForm({ kategori, onKaydet, onIptal, kaydediliyor, hata }) {
           Vazgeç
         </button>
       </div>
-          {vazgecOnay && (
-        <ConfirmDialog
-          baslik="Değişiklikler kaydedilmedi"
-          mesaj="Yaptığın değişiklikler kaybolacak. Çıkmak istediğine emin misin?"
-          onayMetni="Evet, çık"
-          onOnay={onIptal}
-          onIptal={() => setVazgecOnay(false)}
-        />
-      )}
-          {vazgecOnay && (
-        <ConfirmDialog
-          baslik="Değişiklikler kaydedilmedi"
-          mesaj="Yaptığın değişiklikler kaybolacak. Çıkmak istediğine emin misin?"
-          onayMetni="Evet, çık"
-          onOnay={onIptal}
-          onIptal={() => setVazgecOnay(false)}
-        />
-      )}
-          {vazgecOnay && (
-        <ConfirmDialog
-          baslik="Değişiklikler kaydedilmedi"
-          mesaj="Yaptığın değişiklikler kaybolacak. Çıkmak istediğine emin misin?"
-          onayMetni="Evet, çık"
-          onOnay={onIptal}
-          onIptal={() => setVazgecOnay(false)}
-        />
-      )}
+
       {vazgecOnay && (
         <ConfirmDialog
           baslik="Değişiklikler kaydedilmedi"
@@ -156,16 +136,8 @@ function CategoryForm({ kategori, onKaydet, onIptal, kaydediliyor, hata }) {
           onIptal={() => setVazgecOnay(false)}
         />
       )}
-          {vazgecOnay && (
-        <ConfirmDialog
-          baslik="Değişiklikler kaydedilmedi"
-          mesaj="Yaptığın değişiklikler kaybolacak. Çıkmak istediğine emin misin?"
-          onayMetni="Evet, çık"
-          onOnay={onIptal}
-          onIptal={() => setVazgecOnay(false)}
-        />
-      )}
-    </form>  )
+    </form>
+  )
 }
 
 export default CategoryForm

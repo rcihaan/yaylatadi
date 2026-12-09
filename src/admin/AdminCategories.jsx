@@ -5,6 +5,7 @@ import CategoryForm from './CategoryForm'
 import ConfirmDialog from './ConfirmDialog'
 import Toast from './Toast'
 import './AdminProducts.css'
+import './ProductAdmin.css'
 
 function AdminCategories() {
   const [kategoriler, setKategoriler] = useState([])
@@ -117,14 +118,10 @@ function AdminCategories() {
     yeni[i] = yeni[j]
     yeni[j] = gecici
 
-    const degisenler = yeni
-      .map((k, n) => ({ k, n }))
-      .filter(({ k, n }) => k.sort_order !== n)
+    const degisenler = yeni.map((k, n) => ({ k, n })).filter(({ k, n }) => k.sort_order !== n)
 
     const sonuclar = await Promise.all(
-      degisenler.map(({ k, n }) =>
-        supabase.from('categories').update({ sort_order: n }).eq('id', k.id)
-      )
+      degisenler.map(({ k, n }) => supabase.from('categories').update({ sort_order: n }).eq('id', k.id))
     )
     const sorun = sonuclar.find((s) => s.error)
     if (sorun) return bildir('Sıra değiştirilemedi: ' + sorun.error.message, 'hata')
@@ -184,6 +181,11 @@ function AdminCategories() {
 
       {hata && <p className="login-hata" style={{ marginBottom: '14px' }}>{hata}</p>}
 
+      <p className="sonuc-bilgi">
+        Sıra, sitedeki kategori şeridinde ve filtre düğmelerinde bu sırayla görünür. Pasif kategori sitede
+        gizlenir.
+      </p>
+
       {yukleniyor && <p>Yükleniyor...</p>}
       {!yukleniyor && kategoriler.length === 0 && (
         <div className="admin-kutu">
@@ -192,72 +194,56 @@ function AdminCategories() {
       )}
 
       {kategoriler.length > 0 && (
-        <div className="tablo-kap">
-          <table className="tablo">
-            <thead>
-              <tr>
-                <th>Sıra</th>
-                <th>Görsel</th>
-                <th>Kategori</th>
-                <th>Ürün sayısı</th>
-                <th>Durum</th>
-                <th>İşlemler</th>
-              </tr>
-            </thead>
-            <tbody>
-              {kategoriler.map((k, i) => (
-                <tr key={k.id} className={k.is_active ? '' : 'pasif-satir'}>
-                  <td>
-                    <div className="sira-hucre">
-                      <button
-                        className="sira-btn"
-                        onClick={() => tasi(k.id, -1)}
-                        disabled={i === 0}
-                        aria-label="Yukarı taşı"
-                      >
-                        ▲
-                      </button>
-                      <button
-                        className="sira-btn"
-                        onClick={() => tasi(k.id, 1)}
-                        disabled={i === kategoriler.length - 1}
-                        aria-label="Aşağı taşı"
-                      >
-                        ▼
-                      </button>
-                    </div>
-                  </td>
-                  <td>
-                    <div className="kucuk-gorsel">
-                      {k.image_url ? <img src={k.image_url} alt="" /> : <span>Yok</span>}
-                    </div>
-                  </td>
-                  <td>
-                    <strong>{k.name}</strong>
-                    <br />
-                    <small>{k.description || 'Açıklama yok'}</small>
-                  </td>
-                  <td>{urunSayisi(k)}</td>
-                  <td>
-                    <button
-                      className={`durum ${k.is_active ? 'aktif' : 'pasif'}`}
-                      onClick={() => durumDegistir(k)}
-                      title="Durumu değiştirmek için tıkla"
-                    >
-                      {k.is_active ? 'Aktif' : 'Pasif'}
-                    </button>
-                  </td>
-                  <td>
-                    <div className="islemler">
-                      <button onClick={() => setForm({ kategori: k })}>Düzenle</button>
-                      <button className="tehlike" onClick={() => setSilinecek(k)}>Sil</button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ul className="u-liste">
+          {kategoriler.map((k, i) => (
+            <li key={k.id} className={`u-satir ${k.is_active ? '' : 'taslak'}`}>
+              <div className="u-sira">
+                <button
+                  className="sira-btn"
+                  onClick={() => tasi(k.id, -1)}
+                  disabled={i === 0}
+                  aria-label="Yukarı taşı"
+                >
+                  ▲
+                </button>
+                <button
+                  className="sira-btn"
+                  onClick={() => tasi(k.id, 1)}
+                  disabled={i === kategoriler.length - 1}
+                  aria-label="Aşağı taşı"
+                >
+                  ▼
+                </button>
+              </div>
+
+              <div className="kucuk-gorsel u-gorsel">
+                {k.image_url ? <img src={k.image_url} alt="" /> : <span>Yok</span>}
+              </div>
+
+              <div className="u-bilgi">
+                <strong>{k.name}</strong>
+                <small>{k.description || 'Açıklama yok'}</small>
+                <span className="u-meta">{urunSayisi(k)} ürün</span>
+
+                <div className="u-chipler">
+                  <button
+                    type="button"
+                    className={`u-chip ${k.is_active ? 'acik' : ''}`}
+                    onClick={() => durumDegistir(k)}
+                    title="Aktif / pasif"
+                  >
+                    {k.is_active ? 'Aktif' : 'Pasif'}
+                  </button>
+                </div>
+              </div>
+
+              <div className="u-islem islemler">
+                <button onClick={() => setForm({ kategori: k })}>Düzenle</button>
+                <button className="tehlike" onClick={() => setSilinecek(k)}>Sil</button>
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
 
       {silinecek && (

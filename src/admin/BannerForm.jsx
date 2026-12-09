@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { baglantiTuru } from '../utils/baglanti'
 import ImageUpload from './ImageUpload'
 import ConfirmDialog from './ConfirmDialog'
+import './AdminProducts.css'
+import './ProductAdmin.css'
 
 const bos = (d) => (d ?? '').trim() || null
 
@@ -66,104 +68,103 @@ function BannerForm({ banner, onKaydet, onIptal, kaydediliyor, hata, varsayilanY
   const duo = yer === 'duo'
 
   return (
-    <form className="admin-kutu form" onSubmit={gonder}>
-      <h3>{banner ? 'Banner düzenle' : 'Yeni banner'}</h3>
-
-      <label>
-        Yer
-        <select value={yer} onChange={(e) => setYer(e.target.value)}>
-          <option value="hero">Ana slider (sayfanın en üstü)</option>
-          <option value="duo">İnce banner (Neden YaylaTadı'nın altı)</option>
-        </select>
-      </label>
-
-
-
-      <label>
-        Başlık *
-        <input value={baslik} onChange={(e) => setBaslik(e.target.value)} maxLength={120} required />
-      </label>
-
-      <label>
-        Kısa metin
-        <textarea rows={2} value={altyazi} onChange={(e) => setAltyazi(e.target.value)} maxLength={300} />
-      </label>
-
-      <label>
-        Bağlantı
-        <input
-          value={baglanti}
-          onChange={(e) => setBaglanti(e.target.value)}
-          maxLength={300}
-          placeholder="örn. /urunler ya da /urunler?kategori=fermente-sirkeler"
-        />
-        <small>Boşsa banner'da buton görünmez.</small>
-      </label>
-
-      <label>
-        Buton yazısı
-        <input
-          value={dugme}
-          onChange={(e) => setDugme(e.target.value)}
-          maxLength={40}
-          placeholder="Boşsa 'Keşfet' yazılır"
-        />
-      </label>
-
-      <p className="gorsel-etiket">
-        Görsel (önerilen {duo ? '1200 × 300' : '1600 × 360'})
-      </p>
-      <ImageUpload
-        mevcutUrl={banner?.image_url}
-        dosya={masaDosya}
-        kaldir={masaKaldir}
-        onDosya={(d) => {
-          setMasaDosya(d)
-          setMasaKaldir(false)
-        }}
-        onKaldir={() => {
-          setMasaDosya(null)
-          setMasaKaldir(true)
-        }}
-        onHata={setYerelHata}
-      />
-
-      {!duo && (
-        <>
-          <p className="gorsel-etiket">Telefon görseli (isteğe bağlı, önerilen 900 × 600)</p>
-          <ImageUpload
-            mevcutUrl={banner?.mobile_image_url}
-            dosya={mobilDosya}
-            kaldir={mobilKaldir}
-            onDosya={(d) => {
-              setMobilDosya(d)
-              setMobilKaldir(false)
-            }}
-            onKaldir={() => {
-              setMobilDosya(null)
-              setMobilKaldir(true)
-            }}
-            onHata={setYerelHata}
-          />
-        </>
-      )}
-
-      <small>
-        Görsel yüklemezsen banner, marka renginde zemin ve metinle görünür. Önemli içeriği görselin
-        ortasına koy, kenarlar kırpılabilir. Yazıyı görselin içine gömme, metni yukarıdaki alanlara
-        yaz.
-      </small>
-
-      <div className="form-secenekler">
-        <label className="onay">
-          <input type="checkbox" checked={aktif} onChange={(e) => setAktif(e.target.checked)} />
-          Yayında (kapalıysa sitede görünmez)
-        </label>
+    <form className="admin-kutu form pf" onSubmit={gonder}>
+      <div className="pf-ust">
+        <h3>{banner ? 'Banner düzenle' : 'Yeni banner'}</h3>
       </div>
 
-      {(yerelHata || hata) && <p className="login-hata">{yerelHata || hata}</p>}
+      <div className="pf-icerik">
+        <label>
+          Yer
+          <select value={yer} onChange={(e) => setYer(e.target.value)}>
+            <option value="hero">Ana slider (sayfanın en üstü)</option>
+            <option value="duo">İnce banner (Neden YaylaTadı'nın üstü)</option>
+          </select>
+        </label>
 
-      <div className="form-butonlar">
+        <label>
+          Başlık *
+          <input value={baslik} onChange={(e) => setBaslik(e.target.value)} maxLength={120} />
+        </label>
+
+        <label>
+          Kısa metin
+          <textarea rows={2} value={altyazi} onChange={(e) => setAltyazi(e.target.value)} maxLength={300} />
+        </label>
+
+        <label>
+          Bağlantı
+          <input
+            value={baglanti}
+            onChange={(e) => setBaglanti(e.target.value)}
+            maxLength={300}
+            placeholder="örn. /urunler ya da /urunler?kategori=fermente-sirkeler"
+          />
+          <small>Boşsa banner'da buton görünmez.</small>
+        </label>
+
+        <label>
+          Buton yazısı
+          <input
+            value={dugme}
+            onChange={(e) => setDugme(e.target.value)}
+            maxLength={40}
+            placeholder="Boşsa 'Keşfet' yazılır"
+          />
+        </label>
+
+        <p className="gorsel-etiket">Görsel (önerilen {duo ? '1200 × 300' : '1600 × 360'})</p>
+        <ImageUpload
+          mevcutUrl={banner?.image_url}
+          dosya={masaDosya}
+          kaldir={masaKaldir}
+          onDosya={(d) => {
+            setMasaDosya(d)
+            setMasaKaldir(false)
+          }}
+          onKaldir={() => {
+            setMasaDosya(null)
+            setMasaKaldir(true)
+          }}
+          onHata={setYerelHata}
+        />
+
+        {!duo && (
+          <>
+            <p className="gorsel-etiket">Telefon görseli (isteğe bağlı, önerilen 900 × 600)</p>
+            <ImageUpload
+              mevcutUrl={banner?.mobile_image_url}
+              dosya={mobilDosya}
+              kaldir={mobilKaldir}
+              onDosya={(d) => {
+                setMobilDosya(d)
+                setMobilKaldir(false)
+              }}
+              onKaldir={() => {
+                setMobilDosya(null)
+                setMobilKaldir(true)
+              }}
+              onHata={setYerelHata}
+            />
+          </>
+        )}
+
+        <small>
+          Görsel yüklemezsen banner, marka renginde zemin ve metinle görünür. Önemli içeriği görselin
+          ortasına koy, kenarlar kırpılabilir. Yazıyı görselin içine gömme, metni yukarıdaki alanlara yaz.
+        </small>
+
+        <div className="pf-secenekler">
+          <label className="onay">
+            <input type="checkbox" checked={aktif} onChange={(e) => setAktif(e.target.checked)} />
+            Yayında (kapalıysa sitede görünmez)
+          </label>
+        </div>
+      </div>
+
+      {(yerelHata || hata) && <p className="login-hata pf-hata">{yerelHata || hata}</p>}
+
+      <div className="pf-kaydet">
         <button type="submit" className="btn btn-ana" disabled={kaydediliyor}>
           {kaydediliyor ? 'Kaydediliyor...' : 'Kaydet'}
         </button>
