@@ -1,4 +1,4 @@
-/* global process */
+
 import { SUPABASE_URL, ANON_KEY, SITE, kacis, bearer, adminMi, eposta, sablon } from './_lib.js'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
