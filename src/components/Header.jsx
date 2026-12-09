@@ -3,12 +3,15 @@ import { Link, NavLink } from 'react-router-dom'
 import { useSiteSettings } from '../hooks/useSiteSettings'
 import { useCart } from '../hooks/useCart'
 import './Header.css'
+import { useFavorites } from '../hooks/useFavorites'
+import Kalp from './Kalp'
 
 function Header() {
   const [menuAcik, setMenuAcik] = useState(false)
   const menuKapat = () => setMenuAcik(false)
   const ayar = useSiteSettings()
   const { toplamAdet } = useCart()
+    const { adet: favoriAdet } = useFavorites()
 
   return (
     <header className="header">
@@ -39,6 +42,15 @@ function Header() {
         </Link>
 
         <div className="header-sag">
+                    <NavLink
+            to="/favoriler"
+            className="header-sepet"
+            onClick={menuKapat}
+            aria-label={`Favoriler, ${favoriAdet} ürün`}
+          >
+            <Kalp boyut={22} />
+            {favoriAdet > 0 && <span className="sepet-rozet">{favoriAdet}</span>}
+          </NavLink>
           {ayar.shop_enabled && (
             <NavLink
               to="/sepet"

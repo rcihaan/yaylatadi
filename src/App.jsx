@@ -18,6 +18,8 @@ import Checkout from './pages/Checkout'
 import OrderStatus from './pages/OrderStatus'
 import { SalesContract, PreInfo, ReturnsDelivery } from './pages/Legal'
 import AnnouncementBar from './components/AnnouncementBar'
+import { FavoritesProvider } from './lib/FavoritesProvider'
+import Favorites from './pages/Favorites'
 
 // Yönetim paneli yalnızca girilince yüklenir
 const Login = lazy(() => import('./admin/Login'))
@@ -69,6 +71,7 @@ function Duzen() {
             <Route path="/on-bilgilendirme" element={<PreInfo />} />
             <Route path="/iade-teslimat" element={<ReturnsDelivery />} />
             <Route path="/sepet" element={<Cart />} />
+                        <Route path="/favoriler" element={<Favorites />} />
             <Route path="/odeme" element={<Checkout />} />
             <Route path="/siparis/:token" element={<OrderStatus />} />
             <Route path="/admin/login" element={<Login />} />
@@ -115,7 +118,9 @@ function App() {
     <BrowserRouter>
       <AuthProvider>
         <CartProvider>
-          <Duzen />
+          <FavoritesProvider>
+            <Duzen />
+          </FavoritesProvider>
         </CartProvider>
       </AuthProvider>
     </BrowserRouter>

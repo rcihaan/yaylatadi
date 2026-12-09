@@ -98,3 +98,14 @@
     display: none;
   }
 }
+.urun-kart-kap {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+}
+
+.urun-kart-kap > .urun-kart {
+  flex: 1;
+  min-width: 0;
+}

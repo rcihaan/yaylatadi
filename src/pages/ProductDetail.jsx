@@ -8,6 +8,7 @@ import { useUrunJsonLd } from '../hooks/useUrunJsonLd'
 import { useCart } from '../hooks/useCart'
 import { useSiteSettings } from '../hooks/useSiteSettings'
 import { MAKS_ADET } from '../lib/cartContext'
+import FavoriteButton from '../components/FavoriteButton'
 function ProductDetail() {
   const { slug } = useParams()
   const { urun, yukleniyor, hata } = useProduct(slug)
@@ -178,6 +179,7 @@ function ProductDetail() {
             </div>
           )}
           <div className="detay-butonlar">
+            <FavoriteButton urun={urun} etiketli />
             <button className="btn btn-ikinci" onClick={paylas}>
               {kopyalandi ? 'Bağlantı kopyalandı ✓' : 'Paylaş'}
             </button>
