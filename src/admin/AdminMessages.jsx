@@ -4,13 +4,18 @@ import { mailLink, telLink } from '../utils/iletisim'
 import ConfirmDialog from './ConfirmDialog'
 import Toast from './Toast'
 import './AdminProducts.css'
-import './AdminMessages.css'
+import './OrderAdmin.css'
+
+const tarih = (t) =>
+  new Date(t).toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'short' })
 
 function AdminMessages() {
   const [mesajlar, setMesajlar] = useState([])
   const [yukleniyor, setYukleniyor] = useState(true)
   const [hata, setHata] = useState('')
   const [filtre, setFiltre] = useState('hepsi')
+  const [arama, setArama] = useState('')
+  const [acik, setAcik] = useState({})
   const [silinecek, setSilinecek] = useState(null)
   const [bildirim, setBildirim] = useState({ mesaj: '', tur: 'basari' })
 
@@ -34,14 +39,17 @@ function AdminMessages() {
     }
   }, [])
 
-  const okunduDegistir = async (m) => {
-    const { error } = await supabase
-      .from('contact_messages')
-      .update({ is_read: !m.is_read })
-      .eq('id', m.id)
-
+  const okunduAyarla = async (m, deger) => {
+    const { error } = await supabase.from('contact_messages').update({ is_read: deger }).eq('id', m.id)
     if (error) return bildir('Güncellenemedi: ' + error.message, 'hata')
-    setMesajlar((liste) => liste.map((x) => (x.id === m.id ? { ...x, is_read: !x.is_read } : x)))
+    setMesajlar((liste) => liste.map((x) => (x.id === m.id ? { ...x, is_read: deger } : x)))
+  }
+
+  // Mesajı açınca okunmamışsa otomatik okundu olur
+  const ac = (m) => {
+    const acilacak = !acik[m.id]
+    setAcik((o) => ({ ...o, [m.id]: acilacak }))
+    if (acilacak && !m.is_read) okunduAyarla(m, true)
   }
 
   const silOnayli = async () => {
@@ -56,9 +64,17 @@ function AdminMessages() {
   }
 
   const okunmamis = mesajlar.filter((m) => !m.is_read).length
-  const gorunen = mesajlar.filter((m) => filtre === 'hepsi' || !m.is_read)
 
-  const iletisimLinki = (metin) => mailLink(metin) || telLink(metin)
+  const a = arama.trim().toLocaleLowerCase('tr-TR')
+  const gorunen = mesajlar.filter((m) => {
+    if (filtre === 'okunmamis' && m.is_read) return false
+    if (!a) return true
+    return (
+      m.name.toLocaleLowerCase('tr-TR').includes(a) ||
+      m.contact.toLocaleLowerCase('tr-TR').includes(a) ||
+      m.message.toLocaleLowerCase('tr-TR').includes(a)
+    )
+  })
 
   return (
     <>
@@ -68,19 +84,28 @@ function AdminMessages() {
 
       {hata && <p className="login-hata" style={{ marginBottom: '14px' }}>{hata}</p>}
 
-      <div className="mesaj-araclar">
-        <button
-          className={`filtre-btn ${filtre === 'hepsi' ? 'secili' : ''}`}
-          onClick={() => setFiltre('hepsi')}
-        >
-          Tümü ({mesajlar.length})
-        </button>
-        <button
-          className={`filtre-btn ${filtre === 'okunmamis' ? 'secili' : ''}`}
-          onClick={() => setFiltre('okunmamis')}
-        >
-          Okunmamış ({okunmamis})
-        </button>
+      <div className="o-araclar">
+        <input
+          className="arama"
+          placeholder="Ad, iletişim bilgisi ya da mesajda ara..."
+          value={arama}
+          onChange={(e) => setArama(e.target.value)}
+        />
+
+        <div className="o-filtre">
+          <button
+            className={`filtre-btn ${filtre === 'hepsi' ? 'secili' : ''}`}
+            onClick={() => setFiltre('hepsi')}
+          >
+            Tümü ({mesajlar.length})
+          </button>
+          <button
+            className={`filtre-btn ${filtre === 'okunmamis' ? 'secili' : ''}`}
+            onClick={() => setFiltre('okunmamis')}
+          >
+            Okunmamış ({okunmamis})
+          </button>
+        </div>
       </div>
 
       {yukleniyor && <p>Yükleniyor...</p>}
@@ -89,40 +114,54 @@ function AdminMessages() {
           <p>Henüz mesaj yok. İletişim formundan gelen mesajlar burada listelenir.</p>
         </div>
       )}
-      {!yukleniyor && mesajlar.length > 0 && gorunen.length === 0 && <p>Okunmamış mesaj yok.</p>}
+      {!yukleniyor && mesajlar.length > 0 && gorunen.length === 0 && <p>Filtrelere uygun mesaj yok.</p>}
 
-      <div className="mesaj-liste">
-        {gorunen.map((m) => {
-          const link = iletisimLinki(m.contact)
-          return (
-            <article key={m.id} className={`mesaj ${m.is_read ? '' : 'okunmamis'}`}>
-              <div className="mesaj-ust">
-                <div>
-                  <strong>{m.name}</strong>
-                  {!m.is_read && <span className="etiket">Yeni</span>}
-                  <br />
-                  {link ? <a href={link}>{m.contact}</a> : <span>{m.contact}</span>}
-                </div>
-                <small>
-                  {new Date(m.created_at).toLocaleString('tr-TR', {
-                    dateStyle: 'medium',
-                    timeStyle: 'short',
-                  })}
-                </small>
-              </div>
+      {gorunen.length > 0 && (
+        <ul className="o-liste">
+          {gorunen.map((m) => {
+            const link = mailLink(m.contact) || telLink(m.contact)
+            const acikMi = !!acik[m.id]
 
-              <p className="mesaj-metin">{m.message}</p>
-
-              <div className="islemler">
-                <button onClick={() => okunduDegistir(m)}>
-                  {m.is_read ? 'Okunmadı işaretle' : 'Okundu işaretle'}
+            return (
+              <li key={m.id} className={`o-kart ${m.is_read ? '' : 'dikkat'}`}>
+                <button type="button" className="o-baslik" onClick={() => ac(m)} aria-expanded={acikMi}>
+                  <span className="o-sol">
+                    <strong>{m.name}</strong>
+                    {!m.is_read && <span className="etiket">Yeni</span>}
+                    <small>{m.contact}</small>
+                  </span>
+                  <span className="o-sag">
+                    <small>{tarih(m.created_at)}</small>
+                  </span>
+                  {!acikMi && (
+                    <span className="o-ozet">
+                      {m.message.length > 110 ? m.message.slice(0, 110) + '…' : m.message}
+                    </span>
+                  )}
                 </button>
-                <button className="tehlike" onClick={() => setSilinecek(m)}>Sil</button>
-              </div>
-            </article>
-          )
-        })}
-      </div>
+
+                {acikMi && (
+                  <div className="o-detay">
+                    <p className="o-mesaj">{m.message}</p>
+
+                    <div className="islemler">
+                      {link && (
+                        <a className="o-yanitla" href={link}>
+                          {link.startsWith('mailto:') ? 'E-postayla yanıtla' : 'Ara'}
+                        </a>
+                      )}
+                      <button onClick={() => okunduAyarla(m, !m.is_read)}>
+                        {m.is_read ? 'Okunmadı işaretle' : 'Okundu işaretle'}
+                      </button>
+                      <button className="tehlike" onClick={() => setSilinecek(m)}>Sil</button>
+                    </div>
+                  </div>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      )}
 
       {silinecek && (
         <ConfirmDialog

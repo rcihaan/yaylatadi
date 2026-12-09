@@ -1,0 +1,281 @@
+/* Siparişler ve Mesajlar sayfaları için ortak liste düzeni */
+
+.o-araclar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.o-araclar .arama {
+  max-width: none;
+  margin-bottom: 0;
+}
+
+.o-filtre {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.o-liste {
+  list-style: none;
+  background: var(--renk-beyaz);
+  border: 1px solid #e8e2d6;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.o-kart {
+  border-top: 1px solid #f0ebe0;
+  border-left: 4px solid transparent;
+}
+
+.o-kart:first-child {
+  border-top: none;
+}
+
+.o-kart.dikkat {
+  border-left-color: var(--renk-ana);
+  background: #fffaf2;
+}
+
+.o-baslik {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 16px;
+  padding: 14px 16px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.o-baslik:hover {
+  background: rgba(0, 0, 0, 0.02);
+}
+
+.o-sol {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.o-sol small,
+.o-sag small {
+  display: block;
+  color: var(--renk-yazi-soluk);
+  font-size: 0.8rem;
+}
+
+.o-sag {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  text-align: right;
+}
+
+.o-ozet {
+  grid-column: 1 / -1;
+  color: var(--renk-yazi-soluk);
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+
+/* Sipariş durum etiketleri */
+.o-durum {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #eee;
+  color: #555;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.o-durum.pending_payment {
+  background: #eee;
+  color: #555;
+}
+
+.o-durum.paid {
+  background: #fff4e5;
+  color: #8a5300;
+}
+
+.o-durum.preparing {
+  background: #e8f0fe;
+  color: #1a4fa0;
+}
+
+.o-durum.shipped {
+  background: #f1e8fb;
+  color: #5b2a9a;
+}
+
+.o-durum.delivered {
+  background: #e8f5e9;
+  color: #1b5e20;
+}
+
+.o-durum.payment_failed {
+  background: #fdecea;
+  color: #b3261e;
+}
+
+.o-durum.cancelled {
+  background: #eee;
+  color: #888;
+}
+
+/* Açılan detay */
+.o-detay {
+  padding: 0 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.o-iki {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.o-iki h4 {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--renk-ana-koyu);
+  margin-bottom: 4px;
+}
+
+.o-iki p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.o-iki a,
+.o-yanitla {
+  color: var(--renk-ana-koyu);
+}
+
+.o-not {
+  background: var(--renk-arka-acik);
+  padding: 10px 12px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.o-kalemler {
+  list-style: none;
+  border-top: 1px solid #eee;
+}
+
+.o-kalemler li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #f3f3f3;
+}
+
+.o-kalemler .o-toplam {
+  font-weight: 700;
+  border-bottom: none;
+}
+
+.o-islem {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.o-islem label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.o-islem select {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1.5px solid #ddd;
+  border-radius: 8px;
+  background: var(--renk-beyaz);
+  min-width: 190px;
+}
+
+.o-odeme {
+  color: var(--renk-yazi-soluk);
+}
+
+.o-mesaj {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+  margin: 0;
+}
+
+.o-yanitla {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1.5px solid var(--renk-ana);
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.o-yanitla:hover {
+  background: var(--renk-ana);
+  color: var(--renk-beyaz);
+}
+
+/* Kargo penceresi */
+.o-takip {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 18px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.o-takip input {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1.5px solid #ddd;
+  border-radius: 8px;
+  font-weight: 400;
+}
+
+@media (max-width: 600px) {
+  .o-baslik {
+    padding: 12px;
+  }
+
+  .o-detay {
+    padding: 0 12px 14px;
+  }
+
+  .o-iki {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .o-islem select {
+    width: 100%;
+  }
+}
