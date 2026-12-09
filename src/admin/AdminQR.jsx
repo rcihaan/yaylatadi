@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabase'
 import QRCard from '../components/QRCard'
 import SiteQRCard from '../components/SiteQRCard'
 import './AdminProducts.css'
-console.count('AdminQR render')
+import './ProductAdmin.css'
 
 const SAYFA = 12
 
@@ -44,13 +44,13 @@ function AdminQR() {
 
   return (
     <>
-      <h1 className="admin-baslik">QR Kodlar</h1>
+      <h1 className="admin-baslik">QR kodlar</h1>
 
       <SiteQRCard />
 
       {hata && <p className="login-hata" style={{ marginBottom: '14px' }}>Ürünler yüklenemedi: {hata}</p>}
 
-      <div className="qr-araclar">
+      <div className="u-araclar">
         <input
           className="arama"
           placeholder="Ürün veya adres ara..."
@@ -66,15 +66,22 @@ function AdminQR() {
             setDurum(e.target.value)
             setGorunenAdet(SAYFA)
           }}
+          aria-label="Durum"
         >
           <option value="hepsi">Tüm ürünler</option>
-          <option value="aktif">Yalnızca aktif</option>
-          <option value="pasif">Yalnızca pasif</option>
+          <option value="aktif">Yalnızca yayında</option>
+          <option value="pasif">Yalnızca taslak</option>
         </select>
-        {!yukleniyor && <small>{filtreli.length} ürün</small>}
       </div>
 
+      {!yukleniyor && <p className="sonuc-bilgi">{filtreli.length} ürün</p>}
+
       {yukleniyor && <p>Yükleniyor...</p>}
+      {!yukleniyor && !hata && urunler.length === 0 && (
+        <div className="admin-kutu">
+          <p>Henüz ürün yok. Önce Ürünler sayfasından ürün ekle.</p>
+        </div>
+      )}
       {!yukleniyor && urunler.length > 0 && filtreli.length === 0 && <p>Uygun ürün yok.</p>}
 
       <div className="qr-grid">
