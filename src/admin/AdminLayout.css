@@ -1,59 +1,119 @@
+/* ---------- YÖNETİM KABUĞU ---------- */
+
 .admin {
   display: grid;
-  grid-template-columns: 240px 1fr;
+  grid-template-columns: 260px minmax(0, 1fr);
   min-height: 100vh;
-  background: #f7f7f8;
+  background: #f6f4ef;
 }
 
 .admin-yan {
-  background: var(--renk-beyaz);
-  border-right: 1px solid #eee;
-  padding: 20px 14px;
+  background: #fff;
+  border-right: 1px solid #e8e2d6;
   display: flex;
   flex-direction: column;
-  gap: 20px;
   position: sticky;
   top: 0;
   height: 100vh;
+  overflow-y: auto;
 }
 
 .admin-marka {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-weight: 700;
-  padding: 0 6px;
+  gap: 12px;
+  padding: 18px 18px 14px;
+  border-bottom: 1px solid #eee7da;
 }
 
 .admin-marka img {
-  width: 40px;
-  height: 40px;
-  border-radius: 8px;
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.admin-marka strong {
+  display: block;
+  font-family: var(--font-baslik);
+  font-size: 1.4rem;
+  line-height: 1.1;
+}
+
+.admin-marka small {
+  display: block;
+  color: var(--renk-yazi-soluk);
+  font-size: 0.75rem;
+}
+
+.admin-yan-kapat {
+  display: none;
+  margin-left: auto;
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  border: none;
+  background: transparent;
+  font-size: 1.3rem;
+  cursor: pointer;
 }
 
 .admin-menu {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  padding: 10px 12px;
+  flex: 1;
+}
+
+.admin-grup + .admin-grup {
+  margin-top: 14px;
+}
+
+.admin-grup-baslik {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--renk-yazi-soluk);
+  padding: 6px 10px;
 }
 
 .admin-menu a {
-  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
   border-radius: 8px;
+  border-left: 3px solid transparent;
   font-weight: 500;
+  font-size: 0.95rem;
 }
 
 .admin-menu a:hover {
-  background: var(--renk-arka-acik);
+  background: #f6f1e7;
 }
 
 .admin-menu a.active {
+  background: #2a2118;
+  color: #fff3dc;
+  border-left-color: var(--renk-ana);
+}
+
+.menu-rozet {
+  display: inline-block;
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: 999px;
   background: var(--renk-ana);
-  color: var(--renk-beyaz);
+  color: var(--renk-yazi);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
 }
 
 .admin-alt {
-  margin-top: auto;
+  padding: 14px 18px 18px;
+  border-top: 1px solid #eee7da;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -71,7 +131,7 @@
 }
 
 .admin-alt button {
-  padding: 9px;
+  min-height: 44px;
   border-radius: 8px;
   border: 1.5px solid var(--renk-ana);
   background: var(--renk-beyaz);
@@ -81,126 +141,141 @@
 
 .admin-alt button:hover {
   background: var(--renk-ana);
-  color: var(--renk-beyaz);
 }
 
 .admin-icerik {
   padding: 30px;
   min-width: 0;
-  .admin-icerik {
-  padding: 30px;
-  min-width: 0;
-}
 }
 
+/* Telefon üst çubuğu (masaüstünde gizli) */
+.admin-mobil-bar {
+  display: none;
+}
+
+.admin-arka {
+  display: none;
+}
+
+/* ---------- ORTAK PARÇALAR (tüm yönetim sayfaları kullanır) ---------- */
+
 .admin-baslik {
-  font-size: 1.6rem;
+  font-family: var(--font-baslik);
+  font-size: 1.9rem;
   margin-bottom: 22px;
 }
 
 .admin-kutu {
   background: var(--renk-beyaz);
-  border: 1px solid #eee;
-  border-radius: 14px;
+  border: 1px solid #e8e2d6;
+  border-radius: 12px;
   padding: 22px;
 }
 
-.istatistik-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-  margin-bottom: 24px;
-}
-
-.istatistik {
-  background: var(--renk-beyaz);
-  border: 1px solid #eee;
-  border-radius: 14px;
-  padding: 20px;
-}
-
-.istatistik span {
-  display: block;
-  color: var(--renk-yazi-soluk);
+.login-hata {
+  background: #fdecea;
+  color: #b3261e;
+  padding: 10px 12px;
+  border-radius: 8px;
   font-size: 0.9rem;
-  margin-bottom: 6px;
 }
 
-.istatistik strong {
-  font-size: 2rem;
-  color: var(--renk-ana-koyu);
-}
-
-.hizli-linkler {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-}
+/* ---------- TELEFON VE TABLET ---------- */
 
 @media (max-width: 900px) {
-  .istatistik-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 768px) {
-  .admin {
-    grid-template-columns: 1fr;
-  }
-
-  .admin-yan {
-    position: static;
-    height: auto;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .admin-menu {
-    flex-direction: row;
-    overflow-x: auto;
-    gap: 6px;
-  }
-
-  .admin-menu a {
-    white-space: nowrap;
-  }
-
-  .admin-alt {
-    margin-top: 0;
-  }
-
-  .admin-icerik {
-    padding: 18px 14px;
-  }
-}
-@media (max-width: 768px) {
   .admin {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .admin-yan,
-  .admin-icerik {
-    min-width: 0;
-    max-width: 100vw;
+  .admin-mobil-bar {
+    position: sticky;
+    top: 0;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    background: #fff;
+    border-bottom: 1px solid #e8e2d6;
   }
 
-  .admin-menu {
-    max-width: 100%;
-  }
-
-  .istatistik strong {
+  .admin-menu-dugme {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    min-height: 0;
+    border: none;
+    background: transparent;
     font-size: 1.6rem;
+    cursor: pointer;
+  }
+
+  .menu-rozet-kucuk {
+    position: absolute;
+    top: 2px;
+    right: 0;
+    min-width: 18px;
+    padding: 0 5px;
+    font-size: 0.68rem;
+    line-height: 18px;
+  }
+
+  .admin-mobil-marka {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-baslik);
+    font-size: 1.3rem;
+    font-weight: 600;
+  }
+
+  .admin-mobil-marka img {
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+  }
+
+  .admin-yan {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    z-index: 300;
+    width: min(300px, 86vw);
+    height: auto;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    box-shadow: 8px 0 30px rgba(42, 33, 24, 0.2);
+  }
+
+  .admin-yan.acik {
+    transform: none;
+  }
+
+  .admin-yan-kapat {
+    display: block;
+  }
+
+  .admin-arka {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 250;
+    background: rgba(42, 33, 24, 0.45);
+  }
+
+  .admin-icerik {
+    padding: 18px 14px 40px;
+  }
+
+  .admin-baslik {
+    font-size: 1.6rem;
+    margin-bottom: 16px;
   }
 }
-.menu-rozet {
-  display: inline-block;
-  margin-left: 8px;
-  min-width: 22px;
-  padding: 1px 7px;
-  border-radius: 999px;
-  background: var(--renk-ana);
-  color: var(--renk-yazi);
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-align: center;
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-yan {
+    transition: none;
+  }
 }
