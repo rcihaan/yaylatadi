@@ -5,10 +5,17 @@ import RelatedProducts from '../components/RelatedProducts'
 import ProductGallery from '../components/ProductGallery'
 import './ProductDetail.css'
 import { useUrunJsonLd } from '../hooks/useUrunJsonLd'
+import { useCart } from '../hooks/useCart'
+import { useSiteSettings } from '../hooks/useSiteSettings'
+import { MAKS_ADET } from '../lib/cartContext'
 function ProductDetail() {
   const { slug } = useParams()
   const { urun, yukleniyor, hata } = useProduct(slug)
   const [kopyalandi, setKopyalandi] = useState(false)
+    const { ekle } = useCart()
+  const ayar = useSiteSettings()
+  const [adet, setAdet] = useState(1)
+  const [eklendi, setEklendi] = useState(false)
 
   // Sekme başlığı ve sayfa açıklaması (ürünün SEO alanlarından)
   useEffect(() => {
@@ -31,7 +38,11 @@ function ProductDetail() {
   if (slug !== slug.toLowerCase()) {
     return <Navigate to={`/urunler/${slug.toLowerCase()}`} replace />
   }
-
+  const sepeteEkle = () => {
+    ekle(urun.id, adet)
+    setEklendi(true)
+    setTimeout(() => setEklendi(false), 2500)
+  }
   const paylas = async () => {
     const adres = window.location.href
     try {
@@ -133,7 +144,39 @@ function ProductDetail() {
               ))}
             </dl>
           )}
-
+          {ayar.shop_enabled && urun.is_sellable && (
+            <div className="satin-alma">
+              {urun.in_stock ? (
+                <>
+                  <div className="adet-sec" role="group" aria-label="Adet">
+                    <button
+                      type="button"
+                      onClick={() => setAdet((a) => Math.max(1, a - 1))}
+                      disabled={adet <= 1}
+                      aria-label="Azalt"
+                    >
+                      −
+                    </button>
+                    <span>{adet}</span>
+                    <button
+                      type="button"
+                      onClick={() => setAdet((a) => Math.min(MAKS_ADET, a + 1))}
+                      disabled={adet >= MAKS_ADET}
+                      aria-label="Arttır"
+                    >
+                      +
+                    </button>
+                  </div>
+                  <button type="button" className="btn btn-ana" onClick={sepeteEkle}>
+                    {eklendi ? 'Sepete eklendi ✓' : 'Sepete Ekle'}
+                  </button>
+                  {eklendi && <Link to="/sepet" className="btn btn-ikinci">Sepete git</Link>}
+                </>
+              ) : (
+                <p className="tukendi">Bu ürün şu an tükendi.</p>
+              )}
+            </div>
+          )}
           <div className="detay-butonlar">
             <button className="btn btn-ikinci" onClick={paylas}>
               {kopyalandi ? 'Bağlantı kopyalandı ✓' : 'Paylaş'}

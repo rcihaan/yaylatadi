@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom'
 import { AuthProvider } from './lib/AuthProvider'
+import { CartProvider } from './lib/CartProvider'
 import Header from './components/Header'
 import Footer from './components/Footer'
 import WhatsAppButton from './components/WhatsAppButton'
@@ -10,8 +11,9 @@ import Products from './pages/Products'
 import ProductDetail from './pages/ProductDetail'
 import About from './pages/About'
 import Contact from './pages/Contact'
-import ScrollToTop from './components/ScrollToTop'
 import Privacy from './pages/Privacy'
+import Cart from './pages/Cart'
+import ScrollToTop from './components/ScrollToTop'
 
 // Yönetim paneli yalnızca girilince yüklenir
 const Login = lazy(() => import('./admin/Login'))
@@ -55,7 +57,8 @@ function Duzen() {
             <Route path="/product/:slug" element={<EskiUrunYonlendir />} />
             <Route path="/hakkimizda" element={<About />} />
             <Route path="/iletisim" element={<Contact />} />
-                        <Route path="/aydinlatma" element={<Privacy />} />
+            <Route path="/aydinlatma" element={<Privacy />} />
+            <Route path="/sepet" element={<Cart />} />
 
             <Route path="/admin/login" element={<Login />} />
             <Route
@@ -98,7 +101,9 @@ function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <Duzen />
+        <CartProvider>
+          <Duzen />
+        </CartProvider>
       </AuthProvider>
     </BrowserRouter>
   )

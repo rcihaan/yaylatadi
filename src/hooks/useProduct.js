@@ -17,7 +17,7 @@ export function useProduct(slug) {
       const { data, error } = await supabase
         .from('products')
         .select(
-          'id, name, slug, description, short_description, ingredients, volume, storage_info, usage_info, seo_title, seo_description, price, image_url, categories(name, slug), product_images(id, image_url, sort_order)'
+          'id, name, slug, description, short_description, ingredients, volume, storage_info, usage_info, seo_title, seo_description, price, image_url, is_sellable, in_stock, categories(name, slug), product_images(id, image_url, sort_order)'
         )
         .eq('slug', slug)
         .eq('is_active', true)

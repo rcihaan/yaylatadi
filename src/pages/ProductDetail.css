@@ -191,3 +191,48 @@
 .galeri-kucuk-btn.secili {
   border: 2px solid var(--renk-ana);
 }
+.satin-alma {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid var(--cizgi);
+}
+
+.satin-alma .adet-sec {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--renk-toprak);
+}
+
+.satin-alma .adet-sec button {
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  background: transparent;
+  border: none;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.satin-alma .adet-sec button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.satin-alma .adet-sec span {
+  min-width: 40px;
+  text-align: center;
+  font-weight: 600;
+}
+
+.satin-alma .btn {
+  cursor: pointer;
+}
+
+.tukendi {
+  color: #b3261e;
+  font-weight: 600;
+}

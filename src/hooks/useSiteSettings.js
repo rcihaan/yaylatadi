@@ -13,6 +13,7 @@ export const VARSAYILAN_AYARLAR = {
   shop_enabled: false,
   shipping_fee: 0,
   free_shipping_threshold: null,
+    yuklendi: false,
 }
 
 let onbellek = null
@@ -45,7 +46,7 @@ export function useSiteSettings() {
   useEffect(() => {
     let iptal = false
     ayarlariGetir().then((data) => {
-      if (!iptal && data) setAyarlar(data)
+      if (!iptal && data) setAyarlar({ ...data, yuklendi: true })
     })
     return () => {
       iptal = true
