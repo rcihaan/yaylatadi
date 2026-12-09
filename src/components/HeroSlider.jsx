@@ -25,7 +25,6 @@ function HeroSlider() {
   const yol = useRef(null)
   const [aktif, setAktif] = useState(0)
   const [bekle, setBekle] = useState(false)
-  const [durdu, setDurdu] = useState(false)
   const [azalt] = useState(
     () =>
       typeof window !== 'undefined' &&
@@ -35,9 +34,9 @@ function HeroSlider() {
 
   const n = bannerlar.length
 
-  // Kendiliğinden geçiş: üstüne gelince, dokununca ya da durdurulunca bekler
+  // Kendiliğinden geçiş: üstüne gelince ya da dokununca bekler
   useEffect(() => {
-    if (n < 2 || bekle || durdu || azalt) return
+    if (n < 2 || bekle || azalt) return
     const z = setInterval(() => {
       const el = yol.current
       if (!el || document.hidden || el.clientWidth === 0) return
@@ -49,7 +48,7 @@ function HeroSlider() {
       })
     }, 5500)
     return () => clearInterval(z)
-  }, [n, bekle, durdu, azalt])
+  }, [n, bekle, azalt])
 
   if (yukleniyor) return <div className="slider-iskelet" aria-hidden="true" />
   if (n === 0) return <Hero />
@@ -136,18 +135,6 @@ function HeroSlider() {
               />
             ))}
           </div>
-
-          {!azalt && (
-            <button
-              type="button"
-              className="slider-durdur"
-              onClick={() => setDurdu((d) => !d)}
-              aria-pressed={durdu}
-              aria-label={durdu ? 'Otomatik geçişi başlat' : 'Otomatik geçişi durdur'}
-            >
-              {durdu ? '▶' : '❚❚'}
-            </button>
-          )}
         </>
       )}
     </section>
