@@ -27,6 +27,8 @@ function AdminSettings() {
   const [ucretsizEsik, setUcretsizEsik] = useState('')
   const [duyuru, setDuyuru] = useState('')
   const [duyuruLink, setDuyuruLink] = useState('')
+    const [populerBaslik, setPopulerBaslik] = useState('')
+  const [populerMetin, setPopulerMetin] = useState('')
   const [guven, setGuven] = useState([0, 1, 2, 3].map(() => ({ title: '', text: '' })))
   const [dosya, setDosya] = useState(null)
   const [kaldir, setKaldir] = useState(false)
@@ -56,7 +58,8 @@ function AdminSettings() {
     setKargo(a.shipping_fee ?? '')
     setUcretsizEsik(a.free_shipping_threshold ?? '')
     setDuyuru(a.announcement_text ?? '')
-    setDuyuruLink(a.announcement_link ?? '')
+        setPopulerBaslik(a.popular_title ?? '')
+    setPopulerMetin(a.popular_text ?? '')
     const g = Array.isArray(a.trust_items) ? a.trust_items : []
     setGuven([0, 1, 2, 3].map((i) => ({ title: g[i]?.title ?? '', text: g[i]?.text ?? '' })))
     setDosya(null)
@@ -134,6 +137,8 @@ function AdminSettings() {
       contact_instagram: bos(instagram),
       announcement_text: bos(duyuru),
       announcement_link: bos(duyuruLink),
+            popular_title: bos(populerBaslik),
+      popular_text: bos(populerMetin),
       trust_items: guven
         .filter((x) => x.title.trim())
         .map((x) => ({ title: x.title.trim(), text: x.text.trim() })),
@@ -265,6 +270,31 @@ function AdminSettings() {
               onChange={(e) => setDuyuruLink(e.target.value)}
               maxLength={300}
               placeholder="örn. /urunler"
+            />
+          </label>
+
+          <h3 style={{ marginTop: '10px' }}>Çok tercih edilen ürünler bölümü</h3>
+          <small>
+            Ana sayfadaki kayan ürün bölümünün başlığı. Ürünleri Ürünler sayfasında "★ Ekle" ile
+            seçersin. Boşsa varsayılan başlık görünür.
+          </small>
+
+          <label>
+            Bölüm başlığı
+            <input
+              value={populerBaslik}
+              onChange={(e) => setPopulerBaslik(e.target.value)}
+              maxLength={80}
+              placeholder="Çok Tercih Edilen Ürünler"
+            />
+          </label>
+
+          <label>
+            Bölüm alt metni (isteğe bağlı)
+            <input
+              value={populerMetin}
+              onChange={(e) => setPopulerMetin(e.target.value)}
+              maxLength={200}
             />
           </label>
 

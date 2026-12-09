@@ -26,6 +26,7 @@ function ProductForm({ urun, galeri = [], kategoriler, onKaydet, onIptal, kayded
   const [oneCikan, setOneCikan] = useState(urun?.is_featured ?? false)
   const [satisaAcik, setSatisaAcik] = useState(urun?.is_sellable ?? false)
   const [stokta, setStokta] = useState(urun?.in_stock ?? true)
+    const [populer, setPopuler] = useState(urun?.is_popular ?? false)
   const [gorselDosya, setGorselDosya] = useState(null)
   const [gorselKaldir, setGorselKaldir] = useState(false)
   const [galeriSilinen, setGaleriSilinen] = useState([])
@@ -49,6 +50,7 @@ function ProductForm({ urun, galeri = [], kategoriler, onKaydet, onIptal, kayded
     oneCikan !== (urun?.is_featured ?? false) ||
     satisaAcik !== (urun?.is_sellable ?? false) ||
     stokta !== (urun?.in_stock ?? true) ||
+        populer !== (urun?.is_popular ?? false) ||
     !!gorselDosya ||
     gorselKaldir ||
     galeriSilinen.length > 0 ||
@@ -106,6 +108,7 @@ function ProductForm({ urun, galeri = [], kategoriler, onKaydet, onIptal, kayded
         is_featured: oneCikan,
         is_sellable: satisaAcik,
         in_stock: stokta,
+                is_popular: populer,
       },
       { dosya: gorselDosya, kaldir: gorselKaldir },
       {
@@ -271,6 +274,10 @@ function ProductForm({ urun, galeri = [], kategoriler, onKaydet, onIptal, kayded
         <label className="onay">
           <input type="checkbox" checked={stokta} onChange={(e) => setStokta(e.target.checked)} />
           Stokta var
+        </label>
+        <label className="onay">
+          <input type="checkbox" checked={populer} onChange={(e) => setPopuler(e.target.checked)} />
+          Ana sayfadaki "Çok tercih edilen" bölümünde göster
         </label>
       </div>
 

@@ -161,7 +161,18 @@ function AdminProducts() {
     )
     bildir(urun.is_active ? 'Ürün taslağa alındı (sitede gizli)' : 'Ürün yayına alındı')
   }
+  const populerDegistir = async (urun) => {
+    const { error } = await supabase
+      .from('products')
+      .update({ is_popular: !urun.is_popular })
+      .eq('id', urun.id)
 
+    if (error) return bildir('Değiştirilemedi: ' + error.message, 'hata')
+    setUrunler((liste) =>
+      liste.map((u) => (u.id === urun.id ? { ...u, is_popular: !u.is_popular } : u))
+    )
+    bildir(urun.is_popular ? 'Ürün bölümden çıkarıldı' : 'Ürün bölüme eklendi ✓')
+  }
   const tasi = async (id, yon) => {
     const i = urunler.findIndex((u) => u.id === id)
     const j = i + yon
@@ -311,6 +322,7 @@ function AdminProducts() {
                     <td>
                       <strong>{u.name}</strong>
                       {u.is_featured && <span className="etiket">Öne çıkan</span>}
+                      {u.is_popular && <span className="etiket">Çok tercih edilen</span>}
                       {u.is_sellable && (
                         <span className="etiket">{u.in_stock ? 'Satışta' : 'Tükendi'}</span>
                       )}
@@ -334,6 +346,9 @@ function AdminProducts() {
                     </td>
                     <td>
                       <div className="islemler">
+                        <button onClick={() => populerDegistir(u)}>
+                          {u.is_popular ? '★ Çıkar' : '☆ Ekle'}
+                        </button>
                         <button onClick={() => setForm({ urun: u })}>Düzenle</button>
                         <button className="tehlike" onClick={() => setSilinecek(u)}>Sil</button>
                       </div>

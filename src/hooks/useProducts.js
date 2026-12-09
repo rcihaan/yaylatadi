@@ -21,6 +21,7 @@ const SIRALAMALAR = {
 export function useProducts({
   kategoriSlug = null,
   sadeceOneCikan = false,
+  sadecePopuler = false,
   limit = null,
   arama = '',
   siralama = 'sirali',
@@ -50,7 +51,10 @@ export function useProducts({
       }
 
       if (kategoriSlug) sorgu = sorgu.eq('categories.slug', kategoriSlug)
-      if (sadeceOneCikan) sorgu = sorgu.eq('is_featured', true)
+                        if (sadeceOneCikan) sorgu = sorgu.eq('is_featured', true)
+      if (sadecePopuler) sorgu = sorgu.eq('is_popular', true)
+      if (sadecePopuler) sorgu = sorgu.eq('is_popular', true)
+      if (sadecePopuler) sorgu = sorgu.eq('is_popular', true)
 
       const temiz = aramaTemizle(arama)
       if (temiz) {
@@ -71,7 +75,7 @@ export function useProducts({
     return () => {
       iptal = true
     }
-  }, [kategoriSlug, sadeceOneCikan, limit, arama, siralama])
+  }, [kategoriSlug, sadeceOneCikan, sadecePopuler, limit, arama, siralama])
 
   return { urunler, yukleniyor, hata }
 }

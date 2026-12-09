@@ -8,7 +8,7 @@ import Toast from './Toast'
 import './AdminProducts.css'
 import './AdminMessages.css'
 
-const YERLER = { hero: 'Ana slider', duo: 'İkili kampanya' }
+const YERLER = { hero: 'Ana slider' }
 
 function AdminBanners() {
   const [bannerlar, setBannerlar] = useState([])

@@ -1,0 +1,109 @@
+.populer-metin {
+  color: var(--renk-yazi-soluk);
+  margin-top: 4px;
+}
+
+.populer-sag {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.populer-durdur {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--renk-yazi);
+  background: transparent;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.populer-durdur:hover {
+  background: var(--renk-yazi);
+  color: var(--renk-arka-acik);
+}
+
+.populer-yol {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
+}
+
+/* İki özdeş grup yan yana: bir grup genişliği kadar sağa kayınca başa sarar (kesintisiz döngü) */
+.populer-iz {
+  display: flex;
+  width: max-content;
+  animation: populer-sag var(--sure, 40s) linear infinite;
+}
+
+.populer-grup {
+  display: flex;
+  gap: 18px;
+  padding-right: 18px;
+}
+
+.populer-oge {
+  flex: 0 0 240px;
+  width: 240px;
+  display: flex;
+}
+
+.populer-oge .urun-kart {
+  width: 100%;
+}
+
+.populer-yol:hover .populer-iz,
+.populer-iz:focus-within,
+.populer.durdu .populer-iz {
+  animation-play-state: paused;
+}
+
+@keyframes populer-sag {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+/* Hareketi azaltmak isteyenler: kayma yok, elle yatay kaydırılır */
+@media (prefers-reduced-motion: reduce) {
+  .populer-yol {
+    overflow-x: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .populer-grup.kopya {
+    display: none;
+  }
+
+  .populer-durdur {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .populer-grup {
+    gap: 12px;
+    padding-right: 12px;
+  }
+
+  .populer-oge {
+    flex: 0 0 170px;
+    width: 170px;
+  }
+
+  .populer-sag {
+    gap: 10px;
+  }
+
+  .populer .bolum-baslik {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}

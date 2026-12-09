@@ -7,7 +7,7 @@ import { useProducts } from '../hooks/useProducts'
 import './Home.css'
 import { useSayfaBasligi } from '../hooks/useSayfaBasligi'
 import CategoryStrip from '../components/CategoryStrip'
-import DuoBanners from '../components/DuoBanners'
+import PopularProducts from '../components/PopularProducts'
 import TrustBand from '../components/TrustBand'
 
 const DEGERLER = [
@@ -30,7 +30,7 @@ function Home() {
     <>
       <HeroSlider />
       <CategoryStrip />
-      <DuoBanners />
+      <PopularProducts />
       <TrustBand />
 
       <section className="marka bolum" id="marka">

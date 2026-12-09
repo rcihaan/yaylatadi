@@ -6,7 +6,7 @@ import ConfirmDialog from './ConfirmDialog'
 const bos = (d) => (d ?? '').trim() || null
 
 function BannerForm({ banner, onKaydet, onIptal, kaydediliyor, hata, varsayilanYer = 'hero' }) {
-  const [yer, setYer] = useState(banner?.placement ?? varsayilanYer)
+  const [yer] = useState(banner?.placement ?? varsayilanYer)
   const [baslik, setBaslik] = useState(banner?.title ?? '')
   const [altyazi, setAltyazi] = useState(banner?.subtitle ?? '')
   const [dugme, setDugme] = useState(banner?.button_text ?? '')
@@ -69,13 +69,7 @@ function BannerForm({ banner, onKaydet, onIptal, kaydediliyor, hata, varsayilanY
     <form className="admin-kutu form" onSubmit={gonder}>
       <h3>{banner ? 'Banner düzenle' : 'Yeni banner'}</h3>
 
-      <label>
-        Yer
-        <select value={yer} onChange={(e) => setYer(e.target.value)}>
-          <option value="hero">Ana slider (sayfanın en üstü)</option>
-          <option value="duo">İkili kampanya bölümü (en fazla 2 tane görünür)</option>
-        </select>
-      </label>
+
 
       <label>
         Başlık *
