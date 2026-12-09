@@ -8,64 +8,125 @@
   margin-bottom: 14px;
 }
 
-/* Marka alanı */
-.marka {
+.bolum-metin {
+  color: var(--renk-yazi-soluk);
+  margin-top: 4px;
+}
+
+/* Neden YaylaTadı */
+.neden {
   scroll-margin-top: 70px;
 }
 
-.marka-ic {
+.neden-ic {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 56px;
   align-items: start;
-  padding-top: 20px;
-    border-top: 1px solid #080705;
+  padding-top: 22px;
+  padding-bottom: 26px;
+  border-top: 2px solid var(--renk-ana);
+  border-bottom: 2px solid var(--renk-ana);
 }
 
-.marka-ic h2 {
-  font-size: 2.8rem;
+.neden-ic.tek {
+  grid-template-columns: 1fr;
+  max-width: 820px;
 }
 
-.marka-ic p {
-  font-size: 1.1rem;
+.neden-yazi h2 {
+  font-size: 2.6rem;
+  margin-bottom: 16px;
+}
+
+.neden-yazi p {
+  font-size: 1.08rem;
   color: var(--renk-yazi-soluk);
-  padding-top: 34px;
+  line-height: 1.8;
+  margin-bottom: 14px;
+  white-space: pre-line;
 }
 
-/* Kategori ızgarası (ana sayfada 3 sütun) */
-.kategori-grid.uc-sutun {
-  grid-template-columns: repeat(3, 1fr);
+.neden-liste {
+  list-style: none;
 }
 
-/* Değerler */
-.degerler {
+.neden-liste li {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 28px;
+  grid-template-columns: 48px 1fr;
+  gap: 12px;
+  padding: 16px 0;
+  border-top: 1px solid var(--cizgi);
 }
 
-.deger {
-  border-top: 1px solid var(--yazi, #080705);
-  padding-top: 16px;
+.neden-liste li:first-child {
+  border-top: none;
+  padding-top: 0;
 }
 
-.deger span {
+.neden-no {
   font-family: var(--font-baslik);
-  font-size: 1.1rem;
+  font-size: 1.3rem;
   color: var(--renk-ana-koyu);
+  line-height: 1.4;
 }
 
-.deger h3 {
+.neden-liste h3 {
   font-size: 1.4rem;
-  margin: 8px 0;
+  margin-bottom: 2px;
 }
 
-.deger p {
-  font-size: 0.92rem;
+.neden-liste p {
   color: var(--renk-yazi-soluk);
+  font-size: 0.95rem;
 }
 
-/* Kapanış */
+/* Hikâye */
+.hikaye-ic {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 40px;
+  background: var(--renk-arka-acik);
+  border: 1px solid var(--cizgi);
+  padding: 44px;
+}
+
+.hikaye-ic.gorselli {
+  grid-template-columns: 0.85fr 1.15fr;
+  align-items: center;
+}
+
+.hikaye-gorsel {
+  aspect-ratio: 4 / 5;
+  max-height: 520px;
+  background: var(--renk-arka);
+  overflow: hidden;
+}
+
+.hikaye-gorsel img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hikaye-yazi h2 {
+  font-size: 2.6rem;
+  margin-bottom: 18px;
+}
+
+.hikaye-metin p {
+  color: var(--renk-yazi-soluk);
+  font-size: 1.05rem;
+  line-height: 1.85;
+  margin-bottom: 14px;
+  white-space: pre-line;
+}
+
+.hikaye-ic:not(.gorselli) .hikaye-yazi {
+  max-width: 800px;
+}
+
+/* Sayfa sonu bandı (Hakkımızda sayfasında kullanılır) */
 .kapanis {
   background: var(--renk-arka);
   margin-top: 70px;
@@ -90,35 +151,44 @@
 }
 
 @media (max-width: 900px) {
-  .marka-ic {
+  .neden-ic {
     grid-template-columns: 1fr;
-    gap: 16px;
+    gap: 24px;
   }
 
-  .marka-ic h2 {
+  .neden-yazi h2,
+  .hikaye-yazi h2 {
     font-size: 2.1rem;
   }
 
-  .marka-ic p {
-    padding-top: 0;
+  .hikaye-ic {
+    padding: 28px;
+    gap: 28px;
   }
 
-  .kategori-grid.uc-sutun {
-    grid-template-columns: repeat(2, 1fr);
+  .hikaye-ic.gorselli {
+    grid-template-columns: 1fr;
   }
 
-  .degerler {
-    grid-template-columns: repeat(2, 1fr);
+  .hikaye-gorsel {
+    aspect-ratio: 4 / 3;
+    max-height: 340px;
   }
 }
 
 @media (max-width: 600px) {
-  .degerler {
-    gap: 20px;
+  .neden-yazi h2,
+  .hikaye-yazi h2 {
+    font-size: 1.8rem;
   }
 
-  .deger h3 {
-    font-size: 1.15rem;
+  .neden-yazi p,
+  .hikaye-metin p {
+    font-size: 1rem;
+  }
+
+  .hikaye-ic {
+    padding: 22px 18px;
   }
 
   .kapanis {
