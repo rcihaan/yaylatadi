@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useBanners } from '../hooks/useBanners'
 import { baglantiTuru } from '../utils/baglanti'
@@ -24,11 +24,35 @@ function HeroSlider() {
   const { bannerlar, yukleniyor } = useBanners('hero')
   const yol = useRef(null)
   const [aktif, setAktif] = useState(0)
-
-  if (yukleniyor) return <div className="slider-iskelet" aria-hidden="true" />
-  if (bannerlar.length === 0) return <Hero />
+  const [bekle, setBekle] = useState(false)
+  const [durdu, setDurdu] = useState(false)
+  const [azalt] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
 
   const n = bannerlar.length
+
+  // Kendiliğinden geçiş: üstüne gelince, dokununca ya da durdurulunca bekler
+  useEffect(() => {
+    if (n < 2 || bekle || durdu || azalt) return
+    const z = setInterval(() => {
+      const el = yol.current
+      if (!el || document.hidden || el.clientWidth === 0) return
+      const simdiki = Math.round(el.scrollLeft / el.clientWidth)
+      const sonraki = (simdiki + 1) % n
+      el.scrollTo({
+        left: sonraki * el.clientWidth,
+        behavior: sonraki === 0 ? 'auto' : 'smooth',
+      })
+    }, 5500)
+    return () => clearInterval(z)
+  }, [n, bekle, durdu, azalt])
+
+  if (yukleniyor) return <div className="slider-iskelet" aria-hidden="true" />
+  if (n === 0) return <Hero />
 
   const kaydirildi = () => {
     const el = yol.current
@@ -43,7 +67,17 @@ function HeroSlider() {
   }
 
   return (
-    <section className="slider" aria-roledescription="carousel" aria-label="Kampanyalar">
+    <section
+      className="slider"
+      aria-roledescription="carousel"
+      aria-label="Kampanyalar"
+      onMouseEnter={() => setBekle(true)}
+      onMouseLeave={() => setBekle(false)}
+      onFocus={() => setBekle(true)}
+      onBlur={() => setBekle(false)}
+      onTouchStart={() => setBekle(true)}
+      onTouchEnd={() => setBekle(false)}
+    >
       <h1 className="sr-only">YaylaTadı doğal ürünler kataloğu</h1>
 
       <div className="slider-yol" ref={yol} onScroll={kaydirildi}>
@@ -102,6 +136,18 @@ function HeroSlider() {
               />
             ))}
           </div>
+
+          {!azalt && (
+            <button
+              type="button"
+              className="slider-durdur"
+              onClick={() => setDurdu((d) => !d)}
+              aria-pressed={durdu}
+              aria-label={durdu ? 'Otomatik geçişi başlat' : 'Otomatik geçişi durdur'}
+            >
+              {durdu ? '▶' : '❚❚'}
+            </button>
+          )}
         </>
       )}
     </section>

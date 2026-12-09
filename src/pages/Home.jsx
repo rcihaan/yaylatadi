@@ -1,30 +1,46 @@
 import { Link } from 'react-router-dom'
 import HeroSlider from '../components/HeroSlider'
-import CategoryCard from '../components/CategoryCard'
-import ProductCard from '../components/ProductCard'
-import { useCategories } from '../hooks/useCategories'
-import { useProducts } from '../hooks/useProducts'
-import './Home.css'
-import { useSayfaBasligi } from '../hooks/useSayfaBasligi'
 import CategoryStrip from '../components/CategoryStrip'
 import PopularProducts from '../components/PopularProducts'
 import TrustBand from '../components/TrustBand'
+import ThinBanners from '../components/ThinBanners'
+import ProductCard from '../components/ProductCard'
+import { useProducts } from '../hooks/useProducts'
+import { useSiteSettings } from '../hooks/useSiteSettings'
+import { useSayfaBasligi } from '../hooks/useSayfaBasligi'
+import './Home.css'
 
-const DEGERLER = [
-  { no: '01', baslik: 'Geleneksel Üretim Anlayışı', metin: 'Gelenekten ilham alan, sabırlı bir üretim yaklaşımı.' },
-  { no: '02', baslik: 'Doğadan İlham Alan Ürünler', metin: 'Meyveler, bitkiler ve doğanın sunduğu çeşitlilik.' },
-  { no: '03', baslik: 'Özenli Hazırlık', metin: 'Her ürün için özen ve dikkatle yürütülen hazırlık.' },
-  { no: '04', baslik: "YaylaTadı'na Özgü Seçki", metin: 'Markamıza özel olarak bir araya getirilmiş ürünler.' },
-]
+// Boş satırla ayrılan metni paragraflara böler
+function Paragraflar({ metin }) {
+  return metin
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .map((p, i) => <p key={i}>{p}</p>)
+}
 
 function Home() {
-    useSayfaBasligi(
+  useSayfaBasligi(
     'YaylaTadı | Doğal Ürünler Kataloğu',
     'Doğadan gelen, gelenekten ilham alan ürünlerimizi keşfedin.'
   )
-  const kat = useCategories()
-  const oneCikan = useProducts({ sadeceOneCikan: true, limit: 6 })
+
+  const ayar = useSiteSettings()
   const tumu = useProducts({ limit: 8 })
+
+  const nedenBaslik = (ayar.why_title || '').trim()
+  const nedenMetin = (ayar.why_text || '').trim()
+  const nedenOgeler = (Array.isArray(ayar.why_items) ? ayar.why_items : [])
+    .filter((i) => i && typeof i.title === 'string' && i.title.trim())
+    .slice(0, 4)
+  const nedenVar = ayar.yuklendi && (nedenBaslik || nedenMetin || nedenOgeler.length > 0)
+
+  const kesfetBaslik = (ayar.discover_title || '').trim() || 'Ürünlerimizi Keşfedin'
+  const kesfetMetin = (ayar.discover_text || '').trim()
+
+  const hikayeMetin = (ayar.story_text || '').trim()
+  const hikayeBaslik = (ayar.story_title || '').trim() || "YaylaTadı'nın Hikâyesi"
+  const hikayeVar = ayar.yuklendi && hikayeMetin
 
   return (
     <>
@@ -33,87 +49,70 @@ function Home() {
       <PopularProducts />
       <TrustBand />
 
-      <section className="marka bolum" id="marka">
-        <div className="marka-ic">
-          <div>
-            <span className="kucuk-ust">Marka</span>
-            <h2>Doğallığın Değerini Yaşatıyoruz.</h2>
-          </div>
-          <p>
-            YaylaTadı, geleneksel üretim anlayışını ve doğanın sunduğu çeşitliliği bir araya
-            getiren bir markadır. Her ürünümüzde doğallığa, özenli üretime ve özgün lezzetlere
-            önem veriyoruz.
-          </p>
-        </div>
-      </section>
+      {nedenVar && (
+        <section className="neden bolum" id="marka">
+          <div className={`neden-ic ${nedenOgeler.length === 0 ? 'tek' : ''}`}>
+            <div className="neden-yazi">
+              {nedenBaslik && <h2>{nedenBaslik}</h2>}
+              {nedenMetin && <Paragraflar metin={nedenMetin} />}
+            </div>
 
-      {(kat.yukleniyor || kat.hata || kat.kategoriler.length > 0) && (
-        <section className="bolum">
-          <div className="bolum-baslik">
-            <h2>Kategoriler</h2>
-            <Link to="/kategoriler">Tümünü gör →</Link>
-          </div>
-          {kat.yukleniyor && <p>Yükleniyor...</p>}
-          {kat.hata && <p>Kategoriler yüklenemedi: {kat.hata}</p>}
-          <div className="kategori-grid uc-sutun">
-            {kat.kategoriler.slice(0, 6).map((k) => (
-              <CategoryCard key={k.id} kategori={k} />
-            ))}
+            {nedenOgeler.length > 0 && (
+              <ul className="neden-liste">
+                {nedenOgeler.map((o, i) => (
+                  <li key={i}>
+                    <span className="neden-no">{String(i + 1).padStart(2, '0')}</span>
+                    <div>
+                      <h3>{o.title}</h3>
+                      {typeof o.text === 'string' && o.text.trim() && <p>{o.text}</p>}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </section>
       )}
 
-      {(oneCikan.yukleniyor || oneCikan.urunler.length > 0) && (
+      <ThinBanners />
+
+      {(tumu.yukleniyor || tumu.urunler.length > 0) && (
         <section className="bolum">
           <div className="bolum-baslik">
-            <h2>Öne Çıkan Ürünler</h2>
+            <div>
+              <h2>{kesfetBaslik}</h2>
+              {kesfetMetin && <p className="bolum-metin">{kesfetMetin}</p>}
+            </div>
+            <Link to="/urunler">Tümünü gör →</Link>
           </div>
-          {oneCikan.yukleniyor && <p>Yükleniyor...</p>}
-          {oneCikan.hata && <p>Ürünler yüklenemedi: {oneCikan.hata}</p>}
+          {tumu.yukleniyor && <p>Yükleniyor...</p>}
+          {tumu.hata && <p>Ürünler yüklenemedi: {tumu.hata}</p>}
           <div className="urun-grid">
-            {oneCikan.urunler.map((u) => (
+            {tumu.urunler.map((u) => (
               <ProductCard key={u.id} urun={u} />
             ))}
           </div>
         </section>
       )}
 
-      <section className="bolum">
-        <div className="bolum-baslik">
-          <h2>Tüm Ürünler</h2>
-          <Link to="/urunler">Tümünü gör →</Link>
-        </div>
-        {tumu.yukleniyor && <p>Yükleniyor...</p>}
-        {tumu.hata && <p>Ürünler yüklenemedi: {tumu.hata}</p>}
-        {!tumu.yukleniyor && !tumu.hata && tumu.urunler.length === 0 && (
-          <p>Henüz ürün eklenmedi.</p>
-        )}
-        <div className="urun-grid">
-          {tumu.urunler.map((u) => (
-            <ProductCard key={u.id} urun={u} />
-          ))}
-        </div>
-      </section>
-
-      <section className="bolum">
-        <div className="degerler">
-          {DEGERLER.map((d) => (
-            <div className="deger" key={d.no}>
-              <span>{d.no}</span>
-              <h3>{d.baslik}</h3>
-              <p>{d.metin}</p>
+      {hikayeVar && (
+        <section className="hikaye bolum">
+          <div className={`hikaye-ic ${ayar.story_image_url ? 'gorselli' : ''}`}>
+            {ayar.story_image_url && (
+              <div className="hikaye-gorsel">
+                <img src={ayar.story_image_url} alt="" loading="lazy" />
+              </div>
+            )}
+            <div className="hikaye-yazi">
+              <span className="kucuk-ust">Hikâyemiz</span>
+              <h2>{hikayeBaslik}</h2>
+              <div className="hikaye-metin">
+                <Paragraflar metin={hikayeMetin} />
+              </div>
             </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="kapanis">
-        <div className="kapanis-ic">
-          <h2>YaylaTadı dünyasını keşfedin.</h2>
-          <p>Doğadan gelen ürünlerimizi inceleyin ve sizin için hazırladığımız seçkiyi keşfedin.</p>
-          <Link to="/urunler" className="btn btn-ana">Ürünleri Keşfet</Link>
-        </div>
-      </section>
+          </div>
+        </section>
+      )}
     </>
   )
 }

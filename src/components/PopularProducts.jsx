@@ -39,7 +39,7 @@ function PopularProducts() {
   const baslik = (ayar.popular_title || '').trim() || VARSAYILAN_BASLIK
   const metin = (ayar.popular_text || '').trim()
 
-  const kayar = urunler.length >= 4
+  const kayar = urunler.length >= 2
   // Bir grup, ekran genişliğinden geniş olacak kadar ürün içermeli
   const tekrar = Math.max(1, Math.ceil(6 / urunler.length))
   const liste = Array.from({ length: tekrar }).flatMap(() => urunler)

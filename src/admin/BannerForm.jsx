@@ -6,7 +6,7 @@ import ConfirmDialog from './ConfirmDialog'
 const bos = (d) => (d ?? '').trim() || null
 
 function BannerForm({ banner, onKaydet, onIptal, kaydediliyor, hata, varsayilanYer = 'hero' }) {
-  const [yer] = useState(banner?.placement ?? varsayilanYer)
+  const [yer, setYer] = useState(banner?.placement ?? varsayilanYer)
   const [baslik, setBaslik] = useState(banner?.title ?? '')
   const [altyazi, setAltyazi] = useState(banner?.subtitle ?? '')
   const [dugme, setDugme] = useState(banner?.button_text ?? '')
@@ -69,6 +69,14 @@ function BannerForm({ banner, onKaydet, onIptal, kaydediliyor, hata, varsayilanY
     <form className="admin-kutu form" onSubmit={gonder}>
       <h3>{banner ? 'Banner düzenle' : 'Yeni banner'}</h3>
 
+      <label>
+        Yer
+        <select value={yer} onChange={(e) => setYer(e.target.value)}>
+          <option value="hero">Ana slider (sayfanın en üstü)</option>
+          <option value="duo">İnce banner (Neden YaylaTadı'nın altı)</option>
+        </select>
+      </label>
+
 
 
       <label>
@@ -103,7 +111,7 @@ function BannerForm({ banner, onKaydet, onIptal, kaydediliyor, hata, varsayilanY
       </label>
 
       <p className="gorsel-etiket">
-        Görsel (önerilen {duo ? '800 × 400' : '1600 × 360'})
+        Görsel (önerilen {duo ? '1000 × 200' : '1600 × 360'})
       </p>
       <ImageUpload
         mevcutUrl={banner?.image_url}

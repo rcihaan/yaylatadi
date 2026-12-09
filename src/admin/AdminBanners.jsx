@@ -8,7 +8,7 @@ import Toast from './Toast'
 import './AdminProducts.css'
 import './AdminMessages.css'
 
-const YERLER = { hero: 'Ana slider' }
+const YERLER = { hero: 'Ana slider', duo: "İnce banner (2'li)" }
 
 function AdminBanners() {
   const [bannerlar, setBannerlar] = useState([])
@@ -170,7 +170,7 @@ function AdminBanners() {
     )
   }
 
-  const aktifDuo = bannerlar.filter((b) => b.placement === 'duo' && b.is_active).length
+
 
   return (
     <>
@@ -197,14 +197,9 @@ function AdminBanners() {
 
       <p className="sonuc-bilgi">
         {sekme === 'hero'
-          ? 'Yayındaki bannerlar ana sayfanın en üstünde bu sırayla kayar. Hiç banner yoksa şimdiki vitrin görünür.'
-          : 'Ana sayfada kategori şeridinin altında yan yana görünür. Yayındaki ilk 2 banner gösterilir.'}
+          ? 'Yayındaki bannerlar ana sayfanın en üstünde kendiliğinden döner. Hiç banner yoksa şimdiki vitrin görünür.'
+          : 'Ana sayfada "Neden YaylaTadı?" bölümünün altında ince şerit olarak kendiliğinden akar. Masaüstünde aynı anda 2, telefonda 1 banner görünür.'}
       </p>
-      {sekme === 'duo' && aktifDuo > 2 && (
-        <p className="login-hata" style={{ marginBottom: '14px' }}>
-          Yayında {aktifDuo} banner var, sitede yalnızca ilk 2'si görünür. Fazlasını taslağa al ya da sırala.
-        </p>
-      )}
 
       {yukleniyor && <p>Yükleniyor...</p>}
       {!yukleniyor && liste.length === 0 && (
