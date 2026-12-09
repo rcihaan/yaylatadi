@@ -6,14 +6,18 @@ import { useSiteSettings } from '../hooks/useSiteSettings'
 import './PopularProducts.css'
 
 const VARSAYILAN_BASLIK = 'Çok Tercih Edilen Ürünler'
-const BEKLEME_MS = 3500
+const BEKLEME_MS = 2500 // iki ilerleme arasındaki süre
+const GECIS_MS = 700 // kayma süresi
+const ADIM = 2 // her seferinde ilerleyen kart sayısı
 
-function PopularProducts() {
-  const ayar = useSiteSettings()
-  const { urunler, yukleniyor } = useProducts({ sadecePopuler: true, limit: 12 })
-
+function Kayan({ urunler }) {
+  const pencere = useRef(null)
   const yol = useRef(null)
-  const [tasma, setTasma] = useState(false)
+  const dokunBaslangic = useRef(null)
+
+  const [pos, setPos] = useState(0)
+  const [anim, setAnim] = useState(true)
+  const [olcu, setOlcu] = useState({ adim: 0, gorunen: 6 })
   const [bekle, setBekle] = useState(false)
   const [azalt] = useState(
     () =>
@@ -23,51 +27,144 @@ function PopularProducts() {
   )
 
   const adet = urunler.length
+  const hareketli = adet >= 2 && !azalt
 
-  // Kartlar ekrana sığmıyorsa hareket ve oklar devreye girer
+  // Bir grup, ekranda görünen karttan fazla karta sahip olmalı ki sağda boşluk kalmasın
+  const tekrar = Math.ceil((olcu.gorunen + 4) / adet)
+  const m = adet * tekrar
+  const grup = Array.from({ length: tekrar }).flatMap(() => urunler)
+
+  // Kart adımını ve ekranda kaç kart göründüğünü ölç
   useEffect(() => {
+    const kap = pencere.current
     const el = yol.current
-    if (!el || typeof ResizeObserver === 'undefined') return
-    const olc = () => setTasma(el.scrollWidth > el.clientWidth + 4)
-    const gozlem = new ResizeObserver(olc)
-    gozlem.observe(el)
+    if (!hareketli || !kap || !el || typeof ResizeObserver === 'undefined') return
+    const gozlem = new ResizeObserver(() => {
+      const kartlar = el.querySelectorAll('.populer-oge')
+      if (kartlar.length < 2) return
+      const adim = kartlar[1].offsetLeft - kartlar[0].offsetLeft
+      if (adim <= 0) return
+      setOlcu({ adim, gorunen: Math.ceil(kap.clientWidth / adim) + 1 })
+    })
+    gozlem.observe(kap)
     return () => gozlem.disconnect()
-  }, [adet])
-
-  const adimBoyu = () => {
-    const el = yol.current
-    const kartlar = el ? el.querySelectorAll('.populer-oge') : []
-    if (kartlar.length < 2) return el ? el.clientWidth : 0
-    return kartlar[1].offsetLeft - kartlar[0].offsetLeft
-  }
-
-  const ilerle = (yon) => {
-    const el = yol.current
-    if (!el) return
-    const adim = adimBoyu()
-    const sonda = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4
-
-    if (yon > 0 && sonda) {
-      el.scrollTo({ left: 0, behavior: 'auto' })
-    } else if (yon < 0 && el.scrollLeft <= 4) {
-      el.scrollTo({ left: el.scrollWidth, behavior: 'auto' })
-    } else {
-      el.scrollBy({ left: yon * adim, behavior: 'smooth' })
-    }
-  }
+  }, [hareketli])
 
   // Kendiliğinden ilerleme: üstüne gelince ya da dokununca bekler
   useEffect(() => {
-    if (!tasma || bekle || azalt) return
+    if (!hareketli || bekle) return
     const z = setInterval(() => {
-      if (document.hidden) return
-      ilerle(1)
+      if (!document.hidden) setPos((p) => p + ADIM)
     }, BEKLEME_MS)
     return () => clearInterval(z)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tasma, bekle, azalt, adet])
+  }, [hareketli, bekle])
 
-  if (yukleniyor || adet === 0) return null
+  // İkinci kopyaya geçince, görünmez şekilde başa atla (döngü kesintisiz görünür)
+  useEffect(() => {
+    if (!hareketli || pos < m) return
+    const z = setTimeout(() => {
+      setAnim(false)
+      setPos((p) => p - m)
+      requestAnimationFrame(() => requestAnimationFrame(() => setAnim(true)))
+    }, GECIS_MS + 60)
+    return () => clearTimeout(z)
+  }, [pos, m, hareketli])
+
+  const git = (yon) => {
+    if (yon < 0 && pos < ADIM) {
+      // Başın gerisine giderken önce görünmez şekilde ikinci kopyaya geç
+      setAnim(false)
+      setPos(pos + m)
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          setAnim(true)
+          setPos((p) => p - ADIM)
+        })
+      )
+      return
+    }
+    setPos((p) => p + yon * ADIM)
+  }
+
+  if (!hareketli) {
+    return (
+      <div className="populer-basit">
+        {urunler.map((u) => (
+          <div className="populer-oge" key={u.id}>
+            <ProductCard urun={u} />
+          </div>
+        ))}
+      </div>
+    )
+  }
+
+  return (
+    <div className="populer-sarmal">
+      <div
+        className="populer-pencere"
+        ref={pencere}
+        onMouseEnter={() => setBekle(true)}
+        onMouseLeave={() => setBekle(false)}
+        onFocus={() => setBekle(true)}
+        onBlur={() => setBekle(false)}
+        onTouchStart={(e) => {
+          dokunBaslangic.current = e.touches[0].clientX
+          setBekle(true)
+        }}
+        onTouchEnd={(e) => {
+          const x0 = dokunBaslangic.current
+          dokunBaslangic.current = null
+          setBekle(false)
+          if (x0 == null) return
+          const dx = e.changedTouches[0].clientX - x0
+          if (Math.abs(dx) > 40) git(dx < 0 ? 1 : -1)
+        }}
+      >
+        <div
+          className="populer-yol"
+          ref={yol}
+          style={{
+            transform: `translateX(${-pos * olcu.adim}px)`,
+            transition: anim ? `transform ${GECIS_MS}ms ease` : 'none',
+          }}
+        >
+          {[...grup, ...grup].map((u, i) => {
+            const kopya = i >= m
+            return (
+              <div
+                className="populer-oge"
+                key={`${u.id}-${i}`}
+                aria-hidden={kopya ? 'true' : undefined}
+                ref={
+                  kopya
+                    ? (el) => {
+                        if (el) el.inert = true // kopyadaki bağlantılara klavye ile gidilmesin
+                      }
+                    : undefined
+                }
+              >
+                <ProductCard urun={u} />
+              </div>
+            )
+          })}
+        </div>
+      </div>
+
+      <button type="button" className="populer-ok sol" onClick={() => git(-1)} aria-label="Önceki ürünler">
+        ‹
+      </button>
+      <button type="button" className="populer-ok sag" onClick={() => git(1)} aria-label="Sonraki ürünler">
+        ›
+      </button>
+    </div>
+  )
+}
+
+function PopularProducts() {
+  const ayar = useSiteSettings()
+  const { urunler, yukleniyor } = useProducts({ sadecePopuler: true, limit: 12 })
+
+  if (yukleniyor || urunler.length === 0) return null
 
   const baslik = (ayar.popular_title || '').trim() || VARSAYILAN_BASLIK
   const metin = (ayar.popular_text || '').trim()
@@ -82,44 +179,8 @@ function PopularProducts() {
         <Link to="/urunler">Tümünü gör →</Link>
       </div>
 
-      <div
-        className="populer-sarmal"
-        onMouseEnter={() => setBekle(true)}
-        onMouseLeave={() => setBekle(false)}
-        onFocus={() => setBekle(true)}
-        onBlur={() => setBekle(false)}
-        onTouchStart={() => setBekle(true)}
-        onTouchEnd={() => setBekle(false)}
-      >
-        <div className="populer-yol" ref={yol}>
-          {urunler.map((u) => (
-            <div className="populer-oge" key={u.id}>
-              <ProductCard urun={u} />
-            </div>
-          ))}
-        </div>
-
-        {tasma && (
-          <>
-            <button
-              type="button"
-              className="populer-ok sol"
-              onClick={() => ilerle(-1)}
-              aria-label="Önceki ürünler"
-            >
-              ‹
-            </button>
-            <button
-              type="button"
-              className="populer-ok sag"
-              onClick={() => ilerle(1)}
-              aria-label="Sonraki ürünler"
-            >
-              ›
-            </button>
-          </>
-        )}
-      </div>
+      {/* Ürün listesi değişince (ekleme, çıkarma, sıra) bileşen sıfırdan kurulur */}
+      <Kayan key={urunler.map((u) => u.id).join(',')} urunler={urunler} />
     </section>
   )
 }

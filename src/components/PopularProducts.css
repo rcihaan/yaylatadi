@@ -7,28 +7,34 @@
   position: relative;
 }
 
-.populer-yol {
-  display: flex;
-  gap: 18px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
+.populer-pencere {
+  overflow: hidden;
+  touch-action: pan-y;
 }
 
-.populer-yol::-webkit-scrollbar {
-  display: none;
+.populer-yol {
+  position: relative;
+  display: flex;
+  gap: 18px;
+  width: max-content;
+  will-change: transform;
 }
 
 .populer-oge {
   flex: 0 0 240px;
   width: 240px;
   display: flex;
-  scroll-snap-align: start;
 }
 
 .populer-oge .urun-kart {
   width: 100%;
+}
+
+/* Tek ürün ya da hareketi azaltma tercihi: sabit / elle kaydırılan liste */
+.populer-basit {
+  display: flex;
+  gap: 18px;
+  overflow-x: auto;
 }
 
 .populer-ok {
@@ -72,7 +78,8 @@
 }
 
 @media (max-width: 600px) {
-  .populer-yol {
+  .populer-yol,
+  .populer-basit {
     gap: 12px;
   }
 
@@ -81,7 +88,7 @@
     width: 170px;
   }
 
-  /* Telefonda parmakla kaydırılır */
+  /* Telefonda parmakla sağa ya da sola çekilir */
   .populer-ok {
     display: none;
   }
