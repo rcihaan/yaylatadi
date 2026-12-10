@@ -4,7 +4,6 @@ import CategoryStrip from '../components/CategoryStrip'
 import PopularProducts from '../components/PopularProducts'
 import TrustBand from '../components/TrustBand'
 import ThinBanners from '../components/ThinBanners'
-import CategoryCards from '../components/CategoryCards'
 import ProductCard from '../components/ProductCard'
 import { useProducts } from '../hooks/useProducts'
 import { useSiteSettings } from '../hooks/useSiteSettings'
@@ -76,7 +75,6 @@ function Home() {
       <PopularProducts />
       <TrustBand />
       <ThinBanners />
-      <CategoryCards />
 
       {yeniListe.length > 0 && (
         <section className="bolum">
