@@ -2,7 +2,7 @@
 
 export const SUPABASE_URL = process.env.VITE_SUPABASE_URL
 export const ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY
-export const SITE = (process.env.VITE_SITE_URL || 'https://yaylatadi.vercel.app').replace(/\/$/, '')
+export const SITE = (process.env.VITE_SITE_URL || 'https://yaylatadi.com').replace(/\/$/, '')
 
 export function kacis(metin) {
   return String(metin ?? '')

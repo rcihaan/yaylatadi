@@ -5,4 +5,4 @@ Disallow: /sepet
 Disallow: /favoriler
 Disallow: /odeme
 Disallow: /siparis/
-Sitemap: https://yaylatadi.vercel.app/sitemap.xml
+Sitemap: https://yaylatadi.com/sitemap.xml

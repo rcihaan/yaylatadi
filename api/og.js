@@ -1,7 +1,7 @@
 /* global process */
 
 const SITE =
-  (process.env.VITE_SITE_URL || 'https://yaylatadi.vercel.app').replace(/\/$/, '')
+  (process.env.VITE_SITE_URL || 'https://yaylatadi.com').replace(/\/$/, '')
 
 function kacis(metin) {
   return String(metin ?? '')
