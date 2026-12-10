@@ -33,7 +33,7 @@ export async function adminMi(token) {
   }
 }
 
-export async function eposta({ to, subject, html, text }) {
+export async function eposta({ to, subject, html, text, replyTo }) {
   const anahtar = process.env.RESEND_API_KEY
   const gonderen = process.env.EPOSTA_GONDEREN
   if (!anahtar || !gonderen) {
@@ -41,7 +41,8 @@ export async function eposta({ to, subject, html, text }) {
   }
 
   const govde = { from: gonderen, to: [to], subject, html, text }
-  if (process.env.YANIT_EPOSTA) govde.reply_to = process.env.YANIT_EPOSTA
+  const yanitAdresi = replyTo || process.env.YANIT_EPOSTA
+  if (yanitAdresi) govde.reply_to = yanitAdresi
 
   const yanit = await fetch('https://api.resend.com/emails', {
     method: 'POST',
