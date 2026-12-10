@@ -54,12 +54,14 @@
 
 .slayt picture img {
   object-fit: cover;
-  transform: scale(calc(var(--yakin, 1) * 1.08));
+  object-position: var(--fx, 50%) var(--fy, 50%);
+  transform-origin: var(--fx, 50%) var(--fy, 50%);
+  transform: scale(calc(var(--z, 1) * 1.08));
   transition: transform 6s ease-out;
 }
 
 .slayt.aktif picture img {
-  transform: scale(var(--yakin, 1));
+  transform: scale(var(--z, 1));
 }
 
 .slayt.gorselli::after {
@@ -224,8 +226,41 @@
   }
 
   .slayt picture img {
-    transform: scale(var(--yakin, 1));
+    object-position: var(--mfx, 50%) var(--mfy, 50%);
+    transform-origin: var(--mfx, 50%) var(--mfy, 50%);
+    transform: scale(var(--mz, 1));
     transition: none;
+  }
+
+  .slayt.aktif picture img {
+    transform: scale(var(--mz, 1));
+  }
+
+  /* Telefon için ayrı görsel yüklendiyse: görselin üstünde yazı, alt kısımda */
+  .slayt.mobil-ozel {
+    height: 250px;
+    flex-direction: row;
+    align-items: flex-end;
+  }
+
+  .slayt.mobil-ozel picture {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    aspect-ratio: auto;
+  }
+
+  .slayt.mobil-ozel.gorselli::after {
+    display: block;
+    background: linear-gradient(0deg, rgba(42, 33, 24, 0.75) 0%, rgba(42, 33, 24, 0.1) 70%, transparent 100%);
+  }
+
+  .slayt.mobil-ozel.gorselli .slayt-yazi {
+    background: transparent;
+  }
+
+  .slayt.mobil-ozel .slayt-yazi p {
+    -webkit-line-clamp: 1;
   }
 
   .slayt.gorselli::after {

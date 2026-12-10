@@ -17,7 +17,7 @@ export function useBanners(yer = 'hero') {
     if (!onbellekler[yer]) {
       onbellekler[yer] = supabase
         .from('banners')
-        .select('id, title, subtitle, button_text, link_url, image_url, image_focus_x, image_focus_y, image_zoom')
+        .select('id, title, subtitle, button_text, link_url, image_url, image_focus_x, image_focus_y, image_zoom, mobile_image_url, mobile_focus_x, mobile_focus_y, mobile_zoom')
         .eq('is_active', true)
         .eq('placement', yer)
         .order('sort_order', { ascending: true })

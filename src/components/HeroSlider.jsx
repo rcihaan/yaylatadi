@@ -83,20 +83,26 @@ function HeroSlider() {
         {bannerlar.map((b, i) => (
           <article
             key={b.id}
-            className={`slayt ${b.image_url ? 'gorselli' : ''} ${i === aktif ? 'aktif' : ''}`}
+            className={`slayt ${b.image_url ? 'gorselli' : ''} ${b.image_url && b.mobile_image_url ? 'mobil-ozel' : ''} ${i === aktif ? 'aktif' : ''}`}
             aria-roledescription="slide"
             aria-label={`${i + 1} / ${n}`}
           >
             {b.image_url && (
               <picture>
+                {b.mobile_image_url && (
+                  <source media="(max-width: 700px)" srcSet={b.mobile_image_url} />
+                )}
                 <img
                   src={b.image_url}
                   alt=""
                   loading={i === 0 ? 'eager' : 'lazy'}
                   style={{
-                    objectPosition: `${b.image_focus_x ?? 50}% ${b.image_focus_y ?? 50}%`,
-                    transformOrigin: `${b.image_focus_x ?? 50}% ${b.image_focus_y ?? 50}%`,
-                    '--yakin': Number(b.image_zoom ?? 1),
+                    '--fx': `${b.image_focus_x ?? 50}%`,
+                    '--fy': `${b.image_focus_y ?? 50}%`,
+                    '--z': Number(b.image_zoom ?? 1),
+                    '--mfx': `${b.mobile_image_url ? (b.mobile_focus_x ?? 50) : (b.image_focus_x ?? 50)}%`,
+                    '--mfy': `${b.mobile_image_url ? (b.mobile_focus_y ?? 50) : (b.image_focus_y ?? 50)}%`,
+                    '--mz': Number(b.mobile_image_url ? (b.mobile_zoom ?? 1) : (b.image_zoom ?? 1)),
                   }}
                 />
               </picture>

@@ -18,11 +18,20 @@ function BannerForm({ banner, onKaydet, onIptal, kaydediliyor, hata, varsayilanY
 
   const [masaDosya, setMasaDosya] = useState(null)
   const [masaKaldir, setMasaKaldir] = useState(false)
+  const [mobilDosya, setMobilDosya] = useState(null)
+  const [mobilKaldir, setMobilKaldir] = useState(false)
   const [kadraj, setKadraj] = useState({
     x: banner?.image_focus_x ?? 50,
     y: banner?.image_focus_y ?? 50,
     yakin: Number(banner?.image_zoom ?? 1),
   })
+  const [mkadraj, setMkadraj] = useState({
+    x: banner?.mobile_focus_x ?? 50,
+    y: banner?.mobile_focus_y ?? 50,
+    yakin: Number(banner?.mobile_zoom ?? 1),
+  })
+  const mobilOnizleme = useMemo(() => (mobilDosya ? URL.createObjectURL(mobilDosya) : ''), [mobilDosya])
+  const mobilUrl = mobilOnizleme || (mobilKaldir ? '' : banner?.mobile_image_url ?? '')
   const masaOnizleme = useMemo(() => (masaDosya ? URL.createObjectURL(masaDosya) : ''), [masaDosya])
   const kadrajUrl = masaOnizleme || (masaKaldir ? '' : banner?.image_url ?? '')
 
@@ -40,7 +49,12 @@ function BannerForm({ banner, onKaydet, onIptal, kaydediliyor, hata, varsayilanY
     masaKaldir ||
     kadraj.x !== (banner?.image_focus_x ?? 50) ||
     kadraj.y !== (banner?.image_focus_y ?? 50) ||
-    kadraj.yakin !== Number(banner?.image_zoom ?? 1)
+    kadraj.yakin !== Number(banner?.image_zoom ?? 1) ||
+    !!mobilDosya ||
+    mobilKaldir ||
+    mkadraj.x !== (banner?.mobile_focus_x ?? 50) ||
+    mkadraj.y !== (banner?.mobile_focus_y ?? 50) ||
+    mkadraj.yakin !== Number(banner?.mobile_zoom ?? 1)
 
   const vazgec = () => {
     if (degisti) setVazgecOnay(true)
@@ -69,9 +83,12 @@ function BannerForm({ banner, onKaydet, onIptal, kaydediliyor, hata, varsayilanY
         image_focus_x: Math.round(kadraj.x),
         image_focus_y: Math.round(kadraj.y),
         image_zoom: kadraj.yakin,
+        mobile_focus_x: Math.round(mkadraj.x),
+        mobile_focus_y: Math.round(mkadraj.y),
+        mobile_zoom: mkadraj.yakin,
       },
       { dosya: masaDosya, kaldir: masaKaldir },
-      { dosya: null, kaldir: false }
+      yer === 'hero' ? { dosya: mobilDosya, kaldir: mobilKaldir } : { dosya: null, kaldir: false }
     )
   }
 
@@ -123,7 +140,7 @@ function BannerForm({ banner, onKaydet, onIptal, kaydediliyor, hata, varsayilanY
           />
         </label>
 
-        <p className="gorsel-etiket">Görsel, bilgisayar ve telefonda aynı (önerilen {duo ? '1200 × 300' : '1600 × 534'})</p>
+        <p className="gorsel-etiket">Görsel (önerilen {duo ? '1200 × 300' : '1600 × 534'})</p>
         <ImageUpload
           mevcutUrl={banner?.image_url}
           dosya={masaDosya}
@@ -147,6 +164,38 @@ function BannerForm({ banner, onKaydet, onIptal, kaydediliyor, hata, varsayilanY
           yakin={kadraj.yakin}
           onDegis={setKadraj}
         />
+
+        {!duo && (
+          <>
+            <p className="gorsel-etiket">
+              Telefon görseli (isteğe bağlı, önerilen 900 × 600). Yüklemezsen yukarıdaki görsel telefonda da kullanılır.
+            </p>
+            <ImageUpload
+              mevcutUrl={banner?.mobile_image_url}
+              dosya={mobilDosya}
+              kaldir={mobilKaldir}
+              onDosya={(d) => {
+                setMobilDosya(d)
+                setMobilKaldir(false)
+              }}
+              onKaldir={() => {
+                setMobilDosya(null)
+                setMobilKaldir(true)
+              }}
+              onHata={setYerelHata}
+            />
+            <GorselKadraj
+              url={mobilUrl}
+              oran="39 / 25"
+              x={mkadraj.x}
+              y={mkadraj.y}
+              yakin={mkadraj.yakin}
+              onDegis={setMkadraj}
+              baslik="Telefon kadrajı"
+              not="Telefonda yazı görselin alt kısmına gelir, ürünü üst kısma koy."
+            />
+          </>
+        )}
 
         <small>
           Görsel yüklemezsen banner, marka renginde zemin ve metinle görünür. Önemli içeriği görselin

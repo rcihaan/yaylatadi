@@ -4,7 +4,7 @@ import './GorselKadraj.css'
 const sinirla = (n, a, b) => Math.min(b, Math.max(a, n))
 
 // Banner görselini sitede göründüğü oranda gösterir: sürükle = konum, kaydırıcı = yakınlaştırma
-function GorselKadraj({ url, oran, x, y, yakin, onDegis }) {
+function GorselKadraj({ url, oran, x, y, yakin, onDegis, baslik = 'Kadraj: görseli sürükleyip yakınlaştır', not }) {
   const kutu = useRef(null)
   const son = useRef(null)
   const [boyut, setBoyut] = useState(null)
@@ -44,7 +44,7 @@ function GorselKadraj({ url, oran, x, y, yakin, onDegis }) {
 
   return (
     <div className="kadraj">
-      <p className="gorsel-etiket">Kadraj: görseli sürükleyip yakınlaştır</p>
+      <p className="gorsel-etiket">{baslik}</p>
       <div
         ref={kutu}
         className={`kadraj-kutu ${tutuyor ? 'tut' : ''}`}
@@ -84,7 +84,7 @@ function GorselKadraj({ url, oran, x, y, yakin, onDegis }) {
         </button>
       </div>
       <small>
-        Önizleme sitedeki oranı gösterir. Çok geniş bilgisayar ekranlarında üst ve alt kısım biraz kesilebilir.
+        {not ?? 'Önizleme sitedeki oranı gösterir. Çok geniş bilgisayar ekranlarında üst ve alt kısım biraz kesilebilir.'}
       </small>
     </div>
   )
