@@ -35,9 +35,9 @@
   position: relative;
   flex: 0 0 100%;
   scroll-snap-align: start;
-  aspect-ratio: 4.5 / 1;
-  min-height: 190px;
-  max-height: 300px;
+  aspect-ratio: 3 / 1;
+  min-height: 220px;
+  max-height: 400px;
   display: flex;
   align-items: center;
   overflow: hidden;
@@ -54,12 +54,12 @@
 
 .slayt picture img {
   object-fit: cover;
-  transform: scale(1.08);
+  transform: scale(calc(var(--yakin, 1) * 1.08));
   transition: transform 6s ease-out;
 }
 
 .slayt.aktif picture img {
-  transform: scale(1);
+  transform: scale(var(--yakin, 1));
 }
 
 .slayt.gorselli::after {
@@ -199,19 +199,46 @@
 
 @media (max-width: 700px) {
   .slider-iskelet {
-    height: 250px;
+    height: 220px;
   }
 
+  /* Telefonda görsel tam görünür (masaüstüyle aynı 3:1 oran), yazı görselin altına gelir */
   .slayt {
     aspect-ratio: auto;
-    height: 250px;
+    height: auto;
     min-height: 0;
     max-height: none;
-    align-items: flex-end;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+  }
+
+  .slayt picture {
+    position: relative;
+    inset: auto;
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 1;
+    overflow: hidden;
+  }
+
+  .slayt picture img {
+    transform: scale(var(--yakin, 1));
+    transition: none;
   }
 
   .slayt.gorselli::after {
-    background: linear-gradient(0deg, rgba(42, 33, 24, 0.75) 0%, rgba(42, 33, 24, 0.1) 70%, transparent 100%);
+    display: none;
+  }
+
+  .slayt.gorselli .slayt-yazi {
+    background: #2a2118;
+  }
+
+  .slayt:not(.gorselli) {
+    min-height: 220px;
+    justify-content: flex-end;
   }
 
   .slayt-yazi {
@@ -226,7 +253,7 @@
   .slayt-yazi p {
     font-size: 0.92rem;
     margin-bottom: 10px;
-    -webkit-line-clamp: 1;
+    -webkit-line-clamp: 2;
   }
 
   .slider-ok {

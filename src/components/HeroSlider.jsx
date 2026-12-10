@@ -89,10 +89,16 @@ function HeroSlider() {
           >
             {b.image_url && (
               <picture>
-                {b.mobile_image_url && (
-                  <source media="(max-width: 700px)" srcSet={b.mobile_image_url} />
-                )}
-                <img src={b.image_url} alt="" loading={i === 0 ? 'eager' : 'lazy'} />
+                <img
+                  src={b.image_url}
+                  alt=""
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  style={{
+                    objectPosition: `${b.image_focus_x ?? 50}% ${b.image_focus_y ?? 50}%`,
+                    transformOrigin: `${b.image_focus_x ?? 50}% ${b.image_focus_y ?? 50}%`,
+                    '--yakin': Number(b.image_zoom ?? 1),
+                  }}
+                />
               </picture>
             )}
 

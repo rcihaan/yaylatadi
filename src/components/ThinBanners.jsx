@@ -12,7 +12,17 @@ function Kart({ banner, sira, genislik }) {
 
   const icerik = (
     <>
-      {banner.image_url && <img className="ince-gorsel" src={banner.image_url} alt="" loading="lazy" />}
+      {banner.image_url && <img
+          className="ince-gorsel"
+          src={banner.image_url}
+          alt=""
+          loading="lazy"
+          style={{
+            objectPosition: `${banner.image_focus_x ?? 50}% ${banner.image_focus_y ?? 50}%`,
+            transformOrigin: `${banner.image_focus_x ?? 50}% ${banner.image_focus_y ?? 50}%`,
+            transform: `scale(${Number(banner.image_zoom ?? 1)})`,
+          }}
+        />}
       <div className="ince-yazi">
         <h3>{banner.title}</h3>
         {banner.subtitle && <p>{banner.subtitle}</p>}

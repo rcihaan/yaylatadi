@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { baglantiTuru } from '../utils/baglanti'
 import ImageUpload from './ImageUpload'
+import GorselKadraj from './GorselKadraj'
 import ConfirmDialog from './ConfirmDialog'
 import './AdminProducts.css'
 import './ProductAdmin.css'
@@ -17,8 +18,13 @@ function BannerForm({ banner, onKaydet, onIptal, kaydediliyor, hata, varsayilanY
 
   const [masaDosya, setMasaDosya] = useState(null)
   const [masaKaldir, setMasaKaldir] = useState(false)
-  const [mobilDosya, setMobilDosya] = useState(null)
-  const [mobilKaldir, setMobilKaldir] = useState(false)
+  const [kadraj, setKadraj] = useState({
+    x: banner?.image_focus_x ?? 50,
+    y: banner?.image_focus_y ?? 50,
+    yakin: Number(banner?.image_zoom ?? 1),
+  })
+  const masaOnizleme = useMemo(() => (masaDosya ? URL.createObjectURL(masaDosya) : ''), [masaDosya])
+  const kadrajUrl = masaOnizleme || (masaKaldir ? '' : banner?.image_url ?? '')
 
   const [yerelHata, setYerelHata] = useState('')
   const [vazgecOnay, setVazgecOnay] = useState(false)
@@ -32,8 +38,9 @@ function BannerForm({ banner, onKaydet, onIptal, kaydediliyor, hata, varsayilanY
     aktif !== (banner?.is_active ?? true) ||
     !!masaDosya ||
     masaKaldir ||
-    !!mobilDosya ||
-    mobilKaldir
+    kadraj.x !== (banner?.image_focus_x ?? 50) ||
+    kadraj.y !== (banner?.image_focus_y ?? 50) ||
+    kadraj.yakin !== Number(banner?.image_zoom ?? 1)
 
   const vazgec = () => {
     if (degisti) setVazgecOnay(true)
@@ -59,9 +66,12 @@ function BannerForm({ banner, onKaydet, onIptal, kaydediliyor, hata, varsayilanY
         button_text: bos(dugme),
         link_url: bos(baglanti),
         is_active: aktif,
+        image_focus_x: Math.round(kadraj.x),
+        image_focus_y: Math.round(kadraj.y),
+        image_zoom: kadraj.yakin,
       },
       { dosya: masaDosya, kaldir: masaKaldir },
-      yer === 'hero' ? { dosya: mobilDosya, kaldir: mobilKaldir } : { dosya: null, kaldir: false }
+      { dosya: null, kaldir: false }
     )
   }
 
@@ -113,7 +123,7 @@ function BannerForm({ banner, onKaydet, onIptal, kaydediliyor, hata, varsayilanY
           />
         </label>
 
-        <p className="gorsel-etiket">Görsel (önerilen {duo ? '1200 × 300' : '1600 × 360'})</p>
+        <p className="gorsel-etiket">Görsel, bilgisayar ve telefonda aynı (önerilen {duo ? '1200 × 300' : '1600 × 534'})</p>
         <ImageUpload
           mevcutUrl={banner?.image_url}
           dosya={masaDosya}
@@ -129,29 +139,18 @@ function BannerForm({ banner, onKaydet, onIptal, kaydediliyor, hata, varsayilanY
           onHata={setYerelHata}
         />
 
-        {!duo && (
-          <>
-            <p className="gorsel-etiket">Telefon görseli (isteğe bağlı, önerilen 900 × 600)</p>
-            <ImageUpload
-              mevcutUrl={banner?.mobile_image_url}
-              dosya={mobilDosya}
-              kaldir={mobilKaldir}
-              onDosya={(d) => {
-                setMobilDosya(d)
-                setMobilKaldir(false)
-              }}
-              onKaldir={() => {
-                setMobilDosya(null)
-                setMobilKaldir(true)
-              }}
-              onHata={setYerelHata}
-            />
-          </>
-        )}
+        <GorselKadraj
+          url={kadrajUrl}
+          oran={duo ? '4 / 1' : '3 / 1'}
+          x={kadraj.x}
+          y={kadraj.y}
+          yakin={kadraj.yakin}
+          onDegis={setKadraj}
+        />
 
         <small>
           Görsel yüklemezsen banner, marka renginde zemin ve metinle görünür. Önemli içeriği görselin
-          ortasına koy, kenarlar kırpılabilir. Yazıyı görselin içine gömme, metni yukarıdaki alanlara yaz.
+          sağ yarısına ve dikeyde ortasına koy; solu yazı için boş bırak. Yazıyı görselin içine gömme, metni yukarıdaki alanlara yaz.
         </small>
 
         <div className="pf-secenekler">
