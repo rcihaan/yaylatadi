@@ -14,11 +14,15 @@ const SEKMELER = [
   { id: 'duyuru', ad: 'Duyurular' },
   { id: 'neden', ad: 'Neden YaylaTadı' },
   { id: 'kesfet', ad: 'Keşfet' },
+  { id: 'nasil', ad: 'Nasıl kullanılır' },
+  { id: 'sss', ad: 'SSS' },
   { id: 'hikaye', ad: 'Hikâye' },
 ]
 
 const bos = (d) => (d ?? '').trim() || null
 const BOS_OGELER = [0, 1, 2, 3].map(() => ({ title: '', text: '' }))
+const BOS_ADIMLAR = [0, 1, 2, 3].map(() => ({ title: '', text: '' }))
+const BOS_SSS = [0, 1, 2, 3, 4, 5, 6, 7].map(() => ({ q: '', a: '' }))
 const BOS_DUYURULAR = [0, 1, 2].map(() => ({ text: '', link: '' }))
 
 function AdminHome() {
@@ -33,6 +37,11 @@ function AdminHome() {
   const [kesfetMetin, setKesfetMetin] = useState('')
   const [hikayeBaslik, setHikayeBaslik] = useState('')
   const [hikayeMetin, setHikayeMetin] = useState('')
+  const [nasilBaslik, setNasilBaslik] = useState('')
+  const [nasilMetin, setNasilMetin] = useState('')
+  const [nasilAdimlar, setNasilAdimlar] = useState(BOS_ADIMLAR)
+  const [sssBaslik, setSssBaslik] = useState('')
+  const [sssListe, setSssListe] = useState(BOS_SSS)
   const [dosya, setDosya] = useState(null)
   const [kaldir, setKaldir] = useState(false)
 
@@ -55,6 +64,13 @@ function AdminHome() {
     setKesfetMetin(a.discover_text ?? '')
     setHikayeBaslik(a.story_title ?? '')
     setHikayeMetin(a.story_text ?? '')
+    setNasilBaslik(a.howto_title ?? '')
+    setNasilMetin(a.howto_text ?? '')
+    const h = Array.isArray(a.howto_steps) ? a.howto_steps : []
+    setNasilAdimlar([0, 1, 2, 3].map((i) => ({ title: h[i]?.title ?? '', text: h[i]?.text ?? '' })))
+    setSssBaslik(a.faq_title ?? '')
+    const f = Array.isArray(a.faq_items) ? a.faq_items : []
+    setSssListe([0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ q: f[i]?.q ?? '', a: f[i]?.a ?? '' })))
     setDosya(null)
     setKaldir(false)
   }
@@ -80,6 +96,12 @@ function AdminHome() {
   const kaydet = async (e) => {
     e.preventDefault()
     setHata('')
+
+    const yarim = sssListe.findIndex((x) => !!x.q.trim() !== !!x.a.trim())
+    if (yarim >= 0) {
+      setSekme('sss')
+      return setHata(`${yarim + 1}. soruda soru ya da cevap eksik. İkisini de doldur ya da ikisini de boş bırak.`)
+    }
 
     for (const d of duyurular) {
       if (d.text.trim() && d.link.trim() && !baglantiTuru(d.link)) {
@@ -114,6 +136,15 @@ function AdminHome() {
       discover_text: bos(kesfetMetin),
       story_title: bos(hikayeBaslik),
       story_text: bos(hikayeMetin),
+      howto_title: bos(nasilBaslik),
+      howto_text: bos(nasilMetin),
+      howto_steps: nasilAdimlar
+        .filter((o) => o.title.trim())
+        .map((o) => ({ title: o.title.trim(), text: o.text.trim() })),
+      faq_title: bos(sssBaslik),
+      faq_items: sssListe
+        .filter((x) => x.q.trim() && x.a.trim())
+        .map((x) => ({ q: x.q.trim(), a: x.a.trim() })),
       updated_at: new Date().toISOString(),
     }
     if (g.imageUrl !== undefined) veri.story_image_url = g.imageUrl
@@ -140,6 +171,12 @@ function AdminHome() {
 
   const ogeDegistir = (i, alan, deger) =>
     setNedenOgeler((l) => l.map((o, n) => (n === i ? { ...o, [alan]: deger } : o)))
+
+  const adimDegistir = (i, alan, deger) =>
+    setNasilAdimlar((l) => l.map((o, n) => (n === i ? { ...o, [alan]: deger } : o)))
+
+  const sssDegistir = (i, alan, deger) =>
+    setSssListe((l) => l.map((o, n) => (n === i ? { ...o, [alan]: deger } : o)))
 
   const duyuruDegistir = (i, alan, deger) =>
     setDuyurular((l) => l.map((d, n) => (n === i ? { ...d, [alan]: deger } : d)))
@@ -260,6 +297,78 @@ function AdminHome() {
                 Alt metin (isteğe bağlı)
                 <input value={kesfetMetin} onChange={(e) => setKesfetMetin(e.target.value)} maxLength={200} />
               </label>
+            </div>
+          )}
+
+          {sekme === 'nasil' && (
+            <div className="pf-icerik">
+              <h3>Nasıl kullanılır? bölümü</h3>
+              <small>
+                En fazla 4 adım. Hiç adım yazmazsan bölüm sitede görünmez. Yalnızca doğrulanmış bilgi
+                yaz, tıbbi iddia ya da kesin sağlık vaadi yazma.
+              </small>
+
+              <label>
+                Başlık
+                <input
+                  value={nasilBaslik}
+                  onChange={(e) => setNasilBaslik(e.target.value)}
+                  maxLength={80}
+                  placeholder="Nasıl Kullanılır?"
+                />
+              </label>
+
+              <label>
+                Alt metin (isteğe bağlı)
+                <input value={nasilMetin} onChange={(e) => setNasilMetin(e.target.value)} maxLength={200} />
+              </label>
+
+              {nasilAdimlar.map((o, i) => (
+                <div className="hp-cift" key={i}>
+                  <label>
+                    {i + 1}. adım başlığı
+                    <input value={o.title} onChange={(e) => adimDegistir(i, 'title', e.target.value)} maxLength={50} />
+                  </label>
+                  <label>
+                    {i + 1}. adım açıklaması
+                    <input value={o.text} onChange={(e) => adimDegistir(i, 'text', e.target.value)} maxLength={160} />
+                  </label>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {sekme === 'sss' && (
+            <div className="pf-icerik">
+              <h3>Sık sorulan sorular</h3>
+              <small>
+                En fazla 8 soru. Soru ve cevabı birlikte doldur, boş bıraktığın satır görünmez. Yalnızca
+                doğru ve doğrulanabilir cevap yaz (kargo süresi, iade koşulu gibi bilgileri gerçekten
+                geçerliyse yaz).
+              </small>
+
+              <label>
+                Başlık
+                <input
+                  value={sssBaslik}
+                  onChange={(e) => setSssBaslik(e.target.value)}
+                  maxLength={80}
+                  placeholder="Sık Sorulan Sorular"
+                />
+              </label>
+
+              {sssListe.map((o, i) => (
+                <div className="pf-secenekler" key={i}>
+                  <label>
+                    {i + 1}. soru
+                    <input value={o.q} onChange={(e) => sssDegistir(i, 'q', e.target.value)} maxLength={140} />
+                  </label>
+                  <label>
+                    {i + 1}. cevap
+                    <textarea rows={3} value={o.a} onChange={(e) => sssDegistir(i, 'a', e.target.value)} maxLength={600} />
+                  </label>
+                </div>
+              ))}
             </div>
           )}
 

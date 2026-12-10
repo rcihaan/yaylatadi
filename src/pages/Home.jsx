@@ -42,6 +42,21 @@ function Home() {
   const hikayeBaslik = (ayar.story_title || '').trim() || "YaylaTadı'nın Hikâyesi"
   const hikayeVar = ayar.yuklendi && hikayeMetin
 
+  const nasilBaslik = (ayar.howto_title || '').trim() || 'Nasıl Kullanılır?'
+  const nasilMetin = (ayar.howto_text || '').trim()
+  const nasilAdimlar = (Array.isArray(ayar.howto_steps) ? ayar.howto_steps : [])
+    .filter((i) => i && typeof i.title === 'string' && i.title.trim())
+    .slice(0, 4)
+  const nasilVar = ayar.yuklendi && nasilAdimlar.length > 0
+
+  const sssBaslik = (ayar.faq_title || '').trim() || 'Sık Sorulan Sorular'
+  const sssListe = (Array.isArray(ayar.faq_items) ? ayar.faq_items : [])
+    .filter(
+      (i) => i && typeof i.q === 'string' && i.q.trim() && typeof i.a === 'string' && i.a.trim()
+    )
+    .slice(0, 8)
+  const sssVar = ayar.yuklendi && sssListe.length > 0
+
   return (
     <>
       <HeroSlider />
@@ -94,6 +109,24 @@ function Home() {
         </section>
       )}
 
+      {nasilVar && (
+        <section className="nasil bolum">
+          <div className="nasil-ust">
+            <h2>{nasilBaslik}</h2>
+            {nasilMetin && <p className="bolum-metin">{nasilMetin}</p>}
+          </div>
+          <ol className="nasil-liste">
+            {nasilAdimlar.map((a, i) => (
+              <li key={i}>
+                <span className="nasil-no">{i + 1}</span>
+                <h3>{a.title}</h3>
+                {typeof a.text === 'string' && a.text.trim() && <p>{a.text}</p>}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
       {hikayeVar && (
         <section className="hikaye bolum">
           <div className={`hikaye-ic ${ayar.story_image_url ? 'gorselli' : ''}`}>
@@ -108,6 +141,22 @@ function Home() {
               <div className="hikaye-metin">
                 <Paragraflar metin={hikayeMetin} />
               </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {sssVar && (
+        <section className="sss bolum">
+          <div className="sss-ic">
+            <h2>{sssBaslik}</h2>
+            <div className="sss-liste">
+              {sssListe.map((s, i) => (
+                <details key={i} className="sss-oge">
+                  <summary>{s.q}</summary>
+                  <p>{s.a}</p>
+                </details>
+              ))}
             </div>
           </div>
         </section>
