@@ -310,3 +310,36 @@
     font-size: 1.9rem;
   }
 }
+
+/* Ürünlerimizi Keşfedin: her kategori kendi satırında */
+.kat-satir + .kat-satir {
+  margin-top: 34px;
+}
+
+.kat-satir-baslik {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.kat-satir-baslik h3 {
+  font-size: 1.55rem;
+}
+
+.kat-satir-baslik a {
+  color: var(--renk-ana-koyu);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 600px) {
+  .kat-satir + .kat-satir {
+    margin-top: 26px;
+  }
+
+  .kat-satir-baslik h3 {
+    font-size: 1.3rem;
+  }
+}

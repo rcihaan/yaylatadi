@@ -1,11 +1,12 @@
+import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import HeroSlider from '../components/HeroSlider'
 import CategoryStrip from '../components/CategoryStrip'
 import PopularProducts, { Kayan } from '../components/PopularProducts'
 import TrustBand from '../components/TrustBand'
 import ThinBanners from '../components/ThinBanners'
-import ProductCard from '../components/ProductCard'
 import { useProducts } from '../hooks/useProducts'
+import { useCategories } from '../hooks/useCategories'
 import { useSiteSettings } from '../hooks/useSiteSettings'
 import { useSayfaBasligi } from '../hooks/useSayfaBasligi'
 import './Home.css'
@@ -26,7 +27,23 @@ function Home() {
   )
 
   const ayar = useSiteSettings()
-  const tumu = useProducts({ limit: 8 })
+  const tumu = useProducts({ limit: 300 })
+  const { kategoriler } = useCategories()
+
+  // Her kategori kendi satırında: yönetimdeki sıraya göre alt alta, yeni kategori otomatik altına eklenir
+  const satirlar = useMemo(() => {
+    const gruplar = new Map()
+    for (const u of tumu.urunler) {
+      const slug = u.categories?.slug ?? null
+      if (!gruplar.has(slug)) gruplar.set(slug, [])
+      gruplar.get(slug).push(u)
+    }
+    const liste = kategoriler
+      .filter((k) => gruplar.has(k.slug))
+      .map((k) => ({ slug: k.slug, ad: k.name, urunler: gruplar.get(k.slug).slice(0, 12) }))
+    if (gruplar.has(null)) liste.push({ slug: null, ad: 'Diğer Ürünler', urunler: gruplar.get(null).slice(0, 12) })
+    return liste
+  }, [tumu.urunler, kategoriler])
   // Elle "Yeni" işaretlenen ürün varsa onlar, yoksa son 45 günde eklenenler gösterilir
   const yeniElle = useProducts({ sadeceYeni: true, limit: 6 })
   const yeniOtomatik = useProducts({ limit: 6, siralama: 'yeni', yeniGun: 45 })
@@ -116,7 +133,7 @@ function Home() {
       )}
 
       {(tumu.yukleniyor || tumu.urunler.length > 0) && (
-        <section className="bolum">
+        <section className="bolum populer">
           <div className="bolum-baslik">
             <div>
               <h2>{kesfetBaslik}</h2>
@@ -126,11 +143,15 @@ function Home() {
           </div>
           {tumu.yukleniyor && <p>Yükleniyor...</p>}
           {tumu.hata && <p>Ürünler yüklenemedi: {tumu.hata}</p>}
-          <div className="urun-grid">
-            {tumu.urunler.map((u) => (
-              <ProductCard key={u.id} urun={u} />
-            ))}
-          </div>
+          {satirlar.map((satir) => (
+            <div className="kat-satir" key={satir.slug ?? 'diger'}>
+              <div className="kat-satir-baslik">
+                <h3>{satir.ad}</h3>
+                {satir.slug && <Link to={`/urunler?kategori=${satir.slug}`}>Tümü →</Link>}
+              </div>
+              <Kayan key={satir.urunler.map((u) => u.id).join(',')} urunler={satir.urunler} />
+            </div>
+          ))}
         </section>
       )}
 
