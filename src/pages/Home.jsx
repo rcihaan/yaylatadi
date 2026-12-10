@@ -4,6 +4,7 @@ import CategoryStrip from '../components/CategoryStrip'
 import PopularProducts from '../components/PopularProducts'
 import TrustBand from '../components/TrustBand'
 import ThinBanners from '../components/ThinBanners'
+import CategoryCards from '../components/CategoryCards'
 import ProductCard from '../components/ProductCard'
 import { useProducts } from '../hooks/useProducts'
 import { useSiteSettings } from '../hooks/useSiteSettings'
@@ -27,6 +28,7 @@ function Home() {
 
   const ayar = useSiteSettings()
   const tumu = useProducts({ limit: 8 })
+  const yeniler = useProducts({ limit: 3, siralama: 'yeni', yeniGun: 45 })
 
   const nedenBaslik = (ayar.why_title || '').trim()
   const nedenMetin = (ayar.why_text || '').trim()
@@ -37,6 +39,9 @@ function Home() {
 
   const kesfetBaslik = (ayar.discover_title || '').trim() || 'Ürünlerimizi Keşfedin'
   const kesfetMetin = (ayar.discover_text || '').trim()
+
+  const yeniBaslik = (ayar.new_title || '').trim() || 'Yeni Gelenler'
+  const yeniMetin = (ayar.new_text || '').trim()
 
   const hikayeMetin = (ayar.story_text || '').trim()
   const hikayeBaslik = (ayar.story_title || '').trim() || "YaylaTadı'nın Hikâyesi"
@@ -64,6 +69,24 @@ function Home() {
       <PopularProducts />
       <TrustBand />
       <ThinBanners />
+      <CategoryCards />
+
+      {yeniler.urunler.length > 0 && (
+        <section className="bolum">
+          <div className="bolum-baslik">
+            <div>
+              <h2>{yeniBaslik}</h2>
+              {yeniMetin && <p className="bolum-metin">{yeniMetin}</p>}
+            </div>
+            <Link to="/urunler">Tümünü gör →</Link>
+          </div>
+          <div className="urun-grid yeni-grid">
+            {yeniler.urunler.map((u) => (
+              <ProductCard key={u.id} urun={u} yeni />
+            ))}
+          </div>
+        </section>
+      )}
 
       {nedenVar && (
         <section className="neden bolum" id="marka">

@@ -1,0 +1,88 @@
+.kat-kartlar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 18px;
+}
+
+.kat-kart {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--renk-arka);
+  border: 1px solid var(--cizgi);
+}
+
+.kat-kart img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s;
+}
+
+.kat-kart:hover img {
+  transform: scale(1.04);
+}
+
+.kat-harf {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-baslik);
+  font-size: 6rem;
+  color: var(--renk-ana-koyu);
+  opacity: 0.35;
+}
+
+.kat-alt {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 36px 18px 16px;
+  background: linear-gradient(to top, rgba(8, 7, 5, 0.72), rgba(8, 7, 5, 0));
+  color: #fff;
+}
+
+.kat-alt strong {
+  font-family: var(--font-baslik);
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.kat-alt span {
+  font-size: 0.85rem;
+  opacity: 0.9;
+}
+
+/* Fotoğrafsız kartta yazı koyu görünsün */
+.kat-kart:not(:has(img)) .kat-alt {
+  background: none;
+  color: var(--renk-yazi);
+}
+
+@media (max-width: 600px) {
+  .kat-kartlar {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .kat-alt strong {
+    font-size: 1.2rem;
+  }
+
+  .kat-alt {
+    padding: 28px 12px 12px;
+  }
+
+  .kat-harf {
+    font-size: 4rem;
+  }
+}

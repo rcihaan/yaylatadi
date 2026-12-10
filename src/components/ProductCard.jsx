@@ -5,7 +5,7 @@ import { useSiteSettings } from '../hooks/useSiteSettings'
 import { useCart } from '../hooks/useCart'
 import './ProductCard.css'
 
-function ProductCard({ urun }) {
+function ProductCard({ urun, yeni = false }) {
   const [gorselHata, setGorselHata] = useState(false)
   const [eklendi, setEklendi] = useState(false)
   const ayar = useSiteSettings()
@@ -42,6 +42,7 @@ function ProductCard({ urun }) {
             </div>
           )}
           {tukendi && <span className="urun-rozet">Tükendi</span>}
+          {yeni && !tukendi && <span className="urun-rozet yeni">Yeni</span>}
         </div>
 
         <div className="urun-bilgi">

@@ -37,6 +37,8 @@ function AdminHome() {
   const [kesfetMetin, setKesfetMetin] = useState('')
   const [hikayeBaslik, setHikayeBaslik] = useState('')
   const [hikayeMetin, setHikayeMetin] = useState('')
+  const [yeniBaslik, setYeniBaslik] = useState('')
+  const [yeniMetin, setYeniMetin] = useState('')
   const [nasilBaslik, setNasilBaslik] = useState('')
   const [nasilMetin, setNasilMetin] = useState('')
   const [nasilAdimlar, setNasilAdimlar] = useState(BOS_ADIMLAR)
@@ -64,6 +66,8 @@ function AdminHome() {
     setKesfetMetin(a.discover_text ?? '')
     setHikayeBaslik(a.story_title ?? '')
     setHikayeMetin(a.story_text ?? '')
+    setYeniBaslik(a.new_title ?? '')
+    setYeniMetin(a.new_text ?? '')
     setNasilBaslik(a.howto_title ?? '')
     setNasilMetin(a.howto_text ?? '')
     const h = Array.isArray(a.howto_steps) ? a.howto_steps : []
@@ -136,6 +140,8 @@ function AdminHome() {
       discover_text: bos(kesfetMetin),
       story_title: bos(hikayeBaslik),
       story_text: bos(hikayeMetin),
+      new_title: bos(yeniBaslik),
+      new_text: bos(yeniMetin),
       howto_title: bos(nasilBaslik),
       howto_text: bos(nasilMetin),
       howto_steps: nasilAdimlar
@@ -296,6 +302,27 @@ function AdminHome() {
               <label>
                 Alt metin (isteğe bağlı)
                 <input value={kesfetMetin} onChange={(e) => setKesfetMetin(e.target.value)} maxLength={200} />
+              </label>
+
+              <h3 style={{ marginTop: 10, paddingTop: 20, borderTop: '1px solid #eee7da' }}>Yeni gelenler bölümü</h3>
+              <small>
+                Son 45 günde eklenen en yeni 3 ürünü gösterir. O sürede yeni ürün yoksa bölüm kendiliğinden
+                gizlenir.
+              </small>
+
+              <label>
+                Başlık
+                <input
+                  value={yeniBaslik}
+                  onChange={(e) => setYeniBaslik(e.target.value)}
+                  maxLength={80}
+                  placeholder="Yeni Gelenler"
+                />
+              </label>
+
+              <label>
+                Alt metin (isteğe bağlı)
+                <input value={yeniMetin} onChange={(e) => setYeniMetin(e.target.value)} maxLength={200} />
               </label>
             </div>
           )}
