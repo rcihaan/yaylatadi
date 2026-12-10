@@ -28,7 +28,6 @@ function ProductForm({ urun, galeri = [], kategoriler, onKaydet, onIptal, kayded
   const [kisa, setKisa] = useState(urun?.short_description ?? '')
   const [aciklama, setAciklama] = useState(urun?.description ?? '')
   const [aktif, setAktif] = useState(urun?.is_active ?? true)
-  const [oneCikan, setOneCikan] = useState(urun?.is_featured ?? false)
   const [populer, setPopuler] = useState(urun?.is_popular ?? false)
   const [yeni, setYeni] = useState(urun?.is_new ?? false)
 
@@ -58,7 +57,6 @@ function ProductForm({ urun, galeri = [], kategoriler, onKaydet, onIptal, kayded
     kisa !== (urun?.short_description ?? '') ||
     aciklama !== (urun?.description ?? '') ||
     aktif !== (urun?.is_active ?? true) ||
-    oneCikan !== (urun?.is_featured ?? false) ||
     populer !== (urun?.is_popular ?? false) ||
     yeni !== (urun?.is_new ?? false) ||
     !!gorselDosya ||
@@ -125,7 +123,6 @@ function ProductForm({ urun, galeri = [], kategoriler, onKaydet, onIptal, kayded
         short_description: bos(kisa),
         description: bos(aciklama),
         is_active: aktif,
-        is_featured: oneCikan,
         is_popular: populer,
         is_new: yeni,
         ingredients: bos(icerik),
@@ -226,10 +223,6 @@ function ProductForm({ urun, galeri = [], kategoriler, onKaydet, onIptal, kayded
             <label className="onay">
               <input type="checkbox" checked={aktif} onChange={(e) => setAktif(e.target.checked)} />
               Yayında (kapalıysa taslak, sitede görünmez)
-            </label>
-            <label className="onay">
-              <input type="checkbox" checked={oneCikan} onChange={(e) => setOneCikan(e.target.checked)} />
-              Öne çıkan ürün
             </label>
             <label className="onay">
               <input type="checkbox" checked={populer} onChange={(e) => setPopuler(e.target.checked)} />

@@ -372,17 +372,6 @@ function AdminProducts() {
 
                     <button
                       type="button"
-                      className={`u-chip ${u.is_featured ? 'acik vurgu' : ''}`}
-                      onClick={() =>
-                        alanDegistir(u, 'is_featured', 'Öne çıkan yapıldı', 'Öne çıkandan çıkarıldı')
-                      }
-                      title="Öne çıkan ürün"
-                    >
-                      {u.is_featured ? '★' : '☆'} Öne çıkan
-                    </button>
-
-                    <button
-                      type="button"
                       className={`u-chip ${u.is_popular ? 'acik vurgu' : ''}`}
                       onClick={() =>
                         alanDegistir(
