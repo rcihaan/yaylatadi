@@ -13,7 +13,10 @@ const ADIM = 2 // her seferinde ilerleyen kart sayısı
 export function Kayan({ urunler, yeni = false }) {
   const pencere = useRef(null)
   const yol = useRef(null)
-  const dokunBaslangic = useRef(null)
+  const surukBas = useRef(null)
+  const engelle = useRef(false)
+  const [suruk, setSuruk] = useState(0)
+  const [surukte, setSurukte] = useState(false)
 
   const [pos, setPos] = useState(0)
   const [anim, setAnim] = useState(true)
@@ -70,20 +73,69 @@ export function Kayan({ urunler, yeni = false }) {
     return () => clearTimeout(z)
   }, [pos, m, hareketli])
 
-  const git = (yon) => {
-    if (yon < 0 && pos < ADIM) {
-      // Başın gerisine giderken önce görünmez şekilde ikinci kopyaya geç
+  // n kart/banner kadar kaydırır (negatifse geri). Başın gerisinde önce görünmez şekilde ikinci kopyaya geçer
+  const kaydir = (n) => {
+    if (n === 0) {
+      setSuruk(0)
+      return
+    }
+    if (pos + n < 0) {
       setAnim(false)
       setPos(pos + m)
       requestAnimationFrame(() =>
         requestAnimationFrame(() => {
           setAnim(true)
-          setPos((p) => p - ADIM)
+          setSuruk(0)
+          setPos((p) => p + n)
         })
       )
       return
     }
-    setPos((p) => p + yon * ADIM)
+    setSuruk(0)
+    setPos((p) => p + n)
+  }
+
+  const git = (yon) => kaydir(yon * ADIM)
+
+  // Parmakla tutup sürükleme: yol parmağı takip eder, bırakınca en yakın karta oturur
+  const dokunBasla = (e) => {
+    const t = e.touches[0]
+    surukBas.current = { x: t.clientX, y: t.clientY, yatay: false }
+    setBekle(true)
+  }
+
+  const dokunHareket = (e) => {
+    const b = surukBas.current
+    if (!b) return
+    const t = e.touches[0]
+    const dx = t.clientX - b.x
+    const dy = t.clientY - b.y
+    if (!b.yatay) {
+      if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)) return
+      b.yatay = true
+      setSurukte(true)
+    }
+    setSuruk(dx)
+  }
+
+  const dokunBitir = (e) => {
+    const b = surukBas.current
+    surukBas.current = null
+    setBekle(false)
+    if (!b || !b.yatay) return
+    setSurukte(false)
+
+    const dx = e.changedTouches[0].clientX - b.x
+    if (Math.abs(dx) > 10) {
+      engelle.current = true
+      setTimeout(() => {
+        engelle.current = false
+      }, 400)
+    }
+
+    let n = olcu && olcu.adim > 0 ? Math.round(-dx / olcu.adim) : 0
+    if (n === 0 && Math.abs(dx) > 40) n = dx < 0 ? 1 : -1
+    kaydir(Math.max(-4, Math.min(4, n)))
   }
 
   if (!hareketli) {
@@ -107,25 +159,24 @@ export function Kayan({ urunler, yeni = false }) {
         onMouseLeave={() => setBekle(false)}
         onFocus={() => setBekle(true)}
         onBlur={() => setBekle(false)}
-        onTouchStart={(e) => {
-          dokunBaslangic.current = e.touches[0].clientX
-          setBekle(true)
-        }}
-        onTouchEnd={(e) => {
-          const x0 = dokunBaslangic.current
-          dokunBaslangic.current = null
-          setBekle(false)
-          if (x0 == null) return
-          const dx = e.changedTouches[0].clientX - x0
-          if (Math.abs(dx) > 40) git(dx < 0 ? 1 : -1)
+        onTouchStart={dokunBasla}
+        onTouchMove={dokunHareket}
+        onTouchEnd={dokunBitir}
+        onTouchCancel={dokunBitir}
+        onClickCapture={(e) => {
+          // Sürüklemenin sonunda yanlışlıkla bağlantıya tıklanmasın
+          if (engelle.current) {
+            e.preventDefault()
+            e.stopPropagation()
+          }
         }}
       >
         <div
           className="populer-yol"
           ref={yol}
           style={{
-            transform: `translateX(${-pos * olcu.adim}px)`,
-            transition: anim ? `transform ${GECIS_MS}ms ease` : 'none',
+            transform: `translateX(${-pos * olcu.adim + suruk}px)`,
+            transition: anim && !surukte ? `transform ${GECIS_MS}ms ease` : 'none',
           }}
         >
           {[...grup, ...grup].map((u, i) => {
