@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import HeroSlider from '../components/HeroSlider'
 import CategoryStrip from '../components/CategoryStrip'
-import PopularProducts from '../components/PopularProducts'
+import PopularProducts, { Kayan } from '../components/PopularProducts'
 import TrustBand from '../components/TrustBand'
 import ThinBanners from '../components/ThinBanners'
 import ProductCard from '../components/ProductCard'
@@ -29,7 +29,7 @@ function Home() {
   const tumu = useProducts({ limit: 8 })
   // Elle "Yeni" işaretlenen ürün varsa onlar, yoksa son 45 günde eklenenler gösterilir
   const yeniElle = useProducts({ sadeceYeni: true, limit: 6 })
-  const yeniOtomatik = useProducts({ limit: 3, siralama: 'yeni', yeniGun: 45 })
+  const yeniOtomatik = useProducts({ limit: 6, siralama: 'yeni', yeniGun: 45 })
   const yeniListe = yeniElle.yukleniyor
     ? []
     : yeniElle.urunler.length > 0
@@ -77,7 +77,7 @@ function Home() {
       <ThinBanners />
 
       {yeniListe.length > 0 && (
-        <section className="bolum">
+        <section className="bolum populer">
           <div className="bolum-baslik">
             <div>
               <h2>{yeniBaslik}</h2>
@@ -85,11 +85,8 @@ function Home() {
             </div>
             <Link to="/urunler">Tümünü gör →</Link>
           </div>
-          <div className="urun-grid yeni-grid">
-            {yeniListe.map((u) => (
-              <ProductCard key={u.id} urun={u} yeni />
-            ))}
-          </div>
+          {/* Liste değişince bileşen sıfırdan kurulur */}
+          <Kayan key={yeniListe.map((u) => u.id).join(',')} urunler={yeniListe} yeni />
         </section>
       )}
 

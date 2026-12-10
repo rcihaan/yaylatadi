@@ -231,13 +231,6 @@
   white-space: pre-line;
 }
 
-/* Yeni gelenler: iki sütunda tek kalan kart gizlenir */
-@media (max-width: 900px) {
-  .yeni-grid > :last-child:nth-child(odd) {
-    display: none;
-  }
-}
-
 /* Sayfa sonu bandı (Hakkımızda sayfasında kullanılır) */
 .kapanis {
   background: var(--renk-arka);

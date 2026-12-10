@@ -10,7 +10,7 @@ const BEKLEME_MS = 3500 // iki ilerleme arasındaki süre
 const GECIS_MS = 700 // kayma süresi
 const ADIM = 2 // her seferinde ilerleyen kart sayısı
 
-function Kayan({ urunler }) {
+export function Kayan({ urunler, yeni = false }) {
   const pencere = useRef(null)
   const yol = useRef(null)
   const dokunBaslangic = useRef(null)
@@ -91,7 +91,7 @@ function Kayan({ urunler }) {
       <div className="populer-basit">
         {urunler.map((u) => (
           <div className="populer-oge" key={u.id}>
-            <ProductCard urun={u} />
+            <ProductCard urun={u} yeni={yeni} />
           </div>
         ))}
       </div>
@@ -143,7 +143,7 @@ function Kayan({ urunler }) {
                     : undefined
                 }
               >
-                <ProductCard urun={u} />
+                <ProductCard urun={u} yeni={yeni} />
               </div>
             )
           })}
