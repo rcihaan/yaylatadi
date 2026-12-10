@@ -30,6 +30,7 @@ function ProductForm({ urun, galeri = [], kategoriler, onKaydet, onIptal, kayded
   const [aktif, setAktif] = useState(urun?.is_active ?? true)
   const [oneCikan, setOneCikan] = useState(urun?.is_featured ?? false)
   const [populer, setPopuler] = useState(urun?.is_popular ?? false)
+  const [yeni, setYeni] = useState(urun?.is_new ?? false)
 
   const [gorselDosya, setGorselDosya] = useState(null)
   const [gorselKaldir, setGorselKaldir] = useState(false)
@@ -59,6 +60,7 @@ function ProductForm({ urun, galeri = [], kategoriler, onKaydet, onIptal, kayded
     aktif !== (urun?.is_active ?? true) ||
     oneCikan !== (urun?.is_featured ?? false) ||
     populer !== (urun?.is_popular ?? false) ||
+    yeni !== (urun?.is_new ?? false) ||
     !!gorselDosya ||
     gorselKaldir ||
     galeriSilinen.length > 0 ||
@@ -125,6 +127,7 @@ function ProductForm({ urun, galeri = [], kategoriler, onKaydet, onIptal, kayded
         is_active: aktif,
         is_featured: oneCikan,
         is_popular: populer,
+        is_new: yeni,
         ingredients: bos(icerik),
         volume: bos(hacim),
         storage_info: bos(saklama),
@@ -231,6 +234,10 @@ function ProductForm({ urun, galeri = [], kategoriler, onKaydet, onIptal, kayded
             <label className="onay">
               <input type="checkbox" checked={populer} onChange={(e) => setPopuler(e.target.checked)} />
               Ana sayfadaki "Çok tercih edilen" bölümünde göster
+            </label>
+            <label className="onay">
+              <input type="checkbox" checked={yeni} onChange={(e) => setYeni(e.target.checked)} />
+              Ana sayfadaki "Yeni gelenler" bölümünde göster
             </label>
           </div>
         </div>

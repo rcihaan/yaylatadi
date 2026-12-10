@@ -24,6 +24,7 @@ export function useProducts({
   kategoriSlug = null,
   sadeceOneCikan = false,
   sadecePopuler = false,
+  sadeceYeni = false,
   sadeceStokta = false,
   limit = null,
   yeniGun = null,
@@ -58,6 +59,7 @@ export function useProducts({
       if (kategoriSlug) sorgu = sorgu.eq('categories.slug', kategoriSlug)
       if (sadeceOneCikan) sorgu = sorgu.eq('is_featured', true)
       if (sadecePopuler) sorgu = sorgu.eq('is_popular', true)
+      if (sadeceYeni) sorgu = sorgu.eq('is_new', true)
       if (sadeceStokta) sorgu = sorgu.eq('in_stock', true)
       if (yeniGun) {
         const sinir = new Date(Date.now() - yeniGun * 24 * 60 * 60 * 1000).toISOString()
@@ -83,7 +85,7 @@ export function useProducts({
     return () => {
       iptal = true
     }
-  }, [kategoriSlug, sadeceOneCikan, sadecePopuler, sadeceStokta, limit, yeniGun, arama, siralama])
+  }, [kategoriSlug, sadeceOneCikan, sadecePopuler, sadeceYeni, sadeceStokta, limit, yeniGun, arama, siralama])
 
   return { urunler, yukleniyor, hata }
 }

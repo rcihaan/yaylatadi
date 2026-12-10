@@ -306,8 +306,9 @@ function AdminHome() {
 
               <h3 style={{ marginTop: 10, paddingTop: 20, borderTop: '1px solid #eee7da' }}>Yeni gelenler bölümü</h3>
               <small>
-                Son 45 günde eklenen en yeni 3 ürünü gösterir. O sürede yeni ürün yoksa bölüm kendiliğinden
-                gizlenir.
+                Ürünler sayfasında "Yeni" işaretlediğin ürünler (en fazla 6) gösterilir. Hiçbirini
+                işaretlemezsen son 45 günde eklenen en yeni 3 ürün otomatik gösterilir. İkisi de yoksa
+                bölüm gizlenir.
               </small>
 
               <label>

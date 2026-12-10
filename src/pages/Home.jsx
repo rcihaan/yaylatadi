@@ -28,7 +28,14 @@ function Home() {
 
   const ayar = useSiteSettings()
   const tumu = useProducts({ limit: 8 })
-  const yeniler = useProducts({ limit: 3, siralama: 'yeni', yeniGun: 45 })
+  // Elle "Yeni" işaretlenen ürün varsa onlar, yoksa son 45 günde eklenenler gösterilir
+  const yeniElle = useProducts({ sadeceYeni: true, limit: 6 })
+  const yeniOtomatik = useProducts({ limit: 3, siralama: 'yeni', yeniGun: 45 })
+  const yeniListe = yeniElle.yukleniyor
+    ? []
+    : yeniElle.urunler.length > 0
+      ? yeniElle.urunler
+      : yeniOtomatik.urunler
 
   const nedenBaslik = (ayar.why_title || '').trim()
   const nedenMetin = (ayar.why_text || '').trim()
@@ -71,7 +78,7 @@ function Home() {
       <ThinBanners />
       <CategoryCards />
 
-      {yeniler.urunler.length > 0 && (
+      {yeniListe.length > 0 && (
         <section className="bolum">
           <div className="bolum-baslik">
             <div>
@@ -81,7 +88,7 @@ function Home() {
             <Link to="/urunler">Tümünü gör →</Link>
           </div>
           <div className="urun-grid yeni-grid">
-            {yeniler.urunler.map((u) => (
+            {yeniListe.map((u) => (
               <ProductCard key={u.id} urun={u} yeni />
             ))}
           </div>

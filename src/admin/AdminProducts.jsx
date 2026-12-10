@@ -396,6 +396,16 @@ function AdminProducts() {
                     >
                       {u.is_popular ? '★' : '☆'} Çok tercih edilen
                     </button>
+                    <button
+                      type="button"
+                      className={`u-chip ${u.is_new ? 'acik vurgu' : ''}`}
+                      onClick={() =>
+                        alanDegistir(u, 'is_new', 'Yeni gelenler bölümüne eklendi', 'Yeni gelenler bölümünden çıkarıldı')
+                      }
+                      title="Ana sayfadaki yeni gelenler bölümü"
+                    >
+                      {u.is_new ? '★' : '☆'} Yeni
+                    </button>
                   </div>
                 </div>
 

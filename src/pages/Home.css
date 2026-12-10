@@ -233,7 +233,7 @@
 
 /* Yeni gelenler: iki sütunda tek kalan kart gizlenir */
 @media (max-width: 900px) {
-  .yeni-grid > :nth-child(3) {
+  .yeni-grid > :last-child:nth-child(odd) {
     display: none;
   }
 }
