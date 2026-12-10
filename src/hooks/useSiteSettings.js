@@ -34,6 +34,8 @@ export const VARSAYILAN_AYARLAR = {
   howto_steps: [],
   faq_title: null,
   faq_items: [],
+  seller_info: {},
+  kvkk_info: {},
   yuklendi: false,
 }
 
@@ -44,7 +46,7 @@ function ayarlariGetir() {
     onbellek = supabase
       .from('site_settings')
       .select(
-        'hero_title, hero_text, hero_image_url, footer_text, contact_whatsapp, contact_phone, contact_email, contact_instagram, shop_enabled, shipping_fee, free_shipping_threshold, announcement_text, announcement_link, announcements, trust_items, popular_title, popular_text, why_title, why_text, why_items, discover_title, discover_text, story_title, story_text, story_image_url, new_title, new_text, howto_title, howto_text, howto_steps, faq_title, faq_items'
+        'hero_title, hero_text, hero_image_url, footer_text, contact_whatsapp, contact_phone, contact_email, contact_instagram, shop_enabled, shipping_fee, free_shipping_threshold, announcement_text, announcement_link, announcements, trust_items, popular_title, popular_text, why_title, why_text, why_items, discover_title, discover_text, story_title, story_text, story_image_url, new_title, new_text, howto_title, howto_text, howto_steps, faq_title, faq_items, seller_info, kvkk_info'
       )
       .eq('id', 1)
       .maybeSingle()
@@ -75,4 +77,36 @@ export function useSiteSettings() {
   }, [])
 
   return ayarlar
+}
+
+const metin = (d) => (typeof d === 'string' ? d : '')
+
+// Ayarlardaki satıcı bilgilerini güvenli bir nesneye çevirir
+export function saticiOku(ayar) {
+  const d = ayar?.seller_info && typeof ayar.seller_info === 'object' ? ayar.seller_info : {}
+  return {
+    unvan: metin(d.unvan),
+    adres: metin(d.adres),
+    vergiDairesi: metin(d.vergiDairesi),
+    vergiNo: metin(d.vergiNo),
+    mersis: metin(d.mersis),
+    telefon: metin(d.telefon),
+    eposta: metin(d.eposta),
+    kargoFirmasi: metin(d.kargoFirmasi),
+    kargoyaVerme: metin(d.kargoyaVerme),
+    iadeKargoNotu: metin(d.iadeKargoNotu),
+    iadeDisi: Array.isArray(d.iadeDisi) ? d.iadeDisi.filter((x) => typeof x === 'string' && x.trim()) : [],
+    sonGuncelleme: metin(d.sonGuncelleme),
+  }
+}
+
+// Ayarlardaki KVKK (veri sorumlusu) bilgilerini güvenli bir nesneye çevirir
+export function kvkkOku(ayar) {
+  const d = ayar?.kvkk_info && typeof ayar.kvkk_info === 'object' ? ayar.kvkk_info : {}
+  return {
+    unvan: metin(d.unvan),
+    adres: metin(d.adres),
+    eposta: metin(d.eposta),
+    sonGuncelleme: metin(d.sonGuncelleme),
+  }
 }

@@ -1,5 +1,5 @@
 import { useSayfaBasligi } from '../hooks/useSayfaBasligi'
-import { KVKK } from '../utils/kvkkBilgi'
+import { useSiteSettings, kvkkOku } from '../hooks/useSiteSettings'
 import './About.css'
 import './Privacy.css'
 
@@ -21,6 +21,9 @@ function Privacy() {
     'Kişisel verilerin işlenmesine ilişkin aydınlatma metni.'
   )
 
+  const ayar = useSiteSettings()
+  const KVKK = kvkkOku(ayar)
+
   const eksik = !KVKK.unvan.trim() || !KVKK.eposta.trim()
   const sorumlu = KVKK.unvan.trim() || 'YaylaTadı'
 
@@ -37,7 +40,7 @@ function Privacy() {
         <div className="metin-sayfa">
           {import.meta.env.DEV && eksik && (
             <p className="metin-uyari">
-              Geliştirici uyarısı: <code>src/utils/kvkkBilgi.js</code> dosyasında veri sorumlusu
+              Geliştirici uyarısı: Yönetim → Ayarlar → Yasal bilgiler bölümünde veri sorumlusu
               unvanı ve e-posta alanları boş. Canlıya almadan önce doldur. Bu uyarı yalnızca
               bilgisayarında görünür.
             </p>

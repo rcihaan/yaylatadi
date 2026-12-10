@@ -87,6 +87,24 @@ function AdminOrders() {
       liste.map((s) => (s.id === siparis.id ? { ...s, status: data.status, paid_at: data.paid_at } : s))
     )
     bildir('Durum güncellendi ✓')
+
+    // İlk kez "Ödendi" yapılınca müşteriye ve yöneticiye e-posta gider
+    if (yeni === 'paid' && !siparis.confirmation_sent_at) siparisEpostasi(siparis, false)
+  }
+
+  const siparisEpostasi = async (siparis, zorla) => {
+    try {
+      const sonuc = await yoneticiApi('/api/siparis-eposta', { orderId: siparis.id, zorla })
+      if (sonuc.atlandi) return bildir('Bu sipariş için e-posta daha önce gönderilmiş.')
+      setSiparisler((liste) =>
+        liste.map((x) =>
+          x.id === siparis.id ? { ...x, confirmation_sent_at: new Date().toISOString() } : x
+        )
+      )
+      bildir(sonuc.uyari ? sonuc.uyari : 'Sipariş e-postaları gönderildi ✓', sonuc.uyari ? 'hata' : 'basari')
+    } catch (e) {
+      bildir('Sipariş e-postası gönderilemedi: ' + e.message, 'hata')
+    }
   }
 
   const durumSec = (siparis, yeni) => {
@@ -281,6 +299,11 @@ function AdminOrders() {
                       </label>
 
                       <div className="islemler">
+                        {['paid', 'preparing', 'shipped', 'delivered'].includes(s.status) && (
+                          <button onClick={() => siparisEpostasi(s, !!s.confirmation_sent_at)}>
+                            {s.confirmation_sent_at ? 'Sipariş e-postasını tekrar gönder' : 'Sipariş e-postası gönder'}
+                          </button>
+                        )}
                         {s.status === 'shipped' && (
                           <button onClick={() => setKargoDialog({ siparis: s, takip: '', gonderiliyor: false })}>
                             Kargo e-postası gönder
@@ -295,6 +318,9 @@ function AdminOrders() {
                     </div>
 
                     {s.paid_at && <small className="o-odeme">Ödeme zamanı: {tarih(s.paid_at)}</small>}
+                    {s.confirmation_sent_at && (
+                      <small className="o-odeme">Sipariş e-postası: {tarih(s.confirmation_sent_at)}</small>
+                    )}
                   </div>
                 )}
               </li>

@@ -1,15 +1,20 @@
 import { Link } from 'react-router-dom'
 import { useSayfaBasligi } from '../hooks/useSayfaBasligi'
-import { useSiteSettings } from '../hooks/useSiteSettings'
-import { SATICI } from '../utils/saticiBilgi'
+import { useSiteSettings, saticiOku } from '../hooks/useSiteSettings'
 import './About.css'
 import './Privacy.css'
+
+function useSatici() {
+  return saticiOku(useSiteSettings())
+}
 
 const dolu = (d) => (d ?? '').trim() !== ''
 const para = (n) =>
   Number(n).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺'
 
 function Duzen({ ust, baslik, children }) {
+  const ayar = useSiteSettings()
+  const SATICI = saticiOku(ayar)
   const eksik = !dolu(SATICI.unvan) || !dolu(SATICI.adres) || !dolu(SATICI.eposta) || !dolu(SATICI.vergiNo)
 
   return (
@@ -25,12 +30,12 @@ function Duzen({ ust, baslik, children }) {
         <div className="metin-sayfa">
           {import.meta.env.DEV && eksik && (
             <p className="metin-uyari">
-              Geliştirici uyarısı: <code>src/utils/saticiBilgi.js</code> dosyasında unvan, adres,
+              Geliştirici uyarısı: Yönetim → Ayarlar → Yasal bilgiler bölümünde unvan, adres,
               e-posta ya da vergi numarası boş. Canlıya almadan önce doldur. Bu uyarı yalnızca
               bilgisayarında görünür.
             </p>
           )}
-          {children}
+          {ayar.yuklendi ? children : <p>Yükleniyor...</p>}
           {dolu(SATICI.sonGuncelleme) && (
             <p className="metin-tarih">Son güncelleme: {SATICI.sonGuncelleme}</p>
           )}
@@ -41,6 +46,7 @@ function Duzen({ ust, baslik, children }) {
 }
 
 function SaticiBlok() {
+  const SATICI = useSatici()
   const vergi = [SATICI.vergiDairesi, SATICI.vergiNo].filter(dolu).join(' / ')
   const satirlar = [
     ['Unvan', SATICI.unvan],
@@ -63,6 +69,7 @@ function SaticiBlok() {
 }
 
 function Istisnalar() {
+  const SATICI = useSatici()
   return (
     <>
       <p>
@@ -87,6 +94,7 @@ function Istisnalar() {
 }
 
 function IadeAdimlari() {
+  const SATICI = useSatici()
   return (
     <>
       <p>
@@ -107,6 +115,7 @@ function IadeAdimlari() {
 }
 
 export function SalesContract() {
+  const SATICI = useSatici()
   useSayfaBasligi('Mesafeli Satış Sözleşmesi | YaylaTadı', 'Mesafeli satış sözleşmesi.')
 
   return (
@@ -242,6 +251,7 @@ export function PreInfo() {
 export function ReturnsDelivery() {
   useSayfaBasligi('İade ve Teslimat Koşulları | YaylaTadı', 'Teslimat, iade ve iptal koşulları.')
   const ayar = useSiteSettings()
+  const SATICI = saticiOku(ayar)
 
   const ucret = Number(ayar.shipping_fee)
   const esik = ayar.free_shipping_threshold
