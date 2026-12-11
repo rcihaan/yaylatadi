@@ -48,8 +48,8 @@ export default async function handler(req, res) {
   const slug = String(req.query.slug || '').toLowerCase()
 
   const genel = {
-    baslik: 'YaylaTadı | Yaylanın Doğal Tadı',
-    aciklama: 'Yayla otlarından ve meyvelerden doğal fermente sirkeler.',
+    baslik: 'YaylaTadı | Doğal Yaşamın Tadında',
+    aciklama: "Fermente sirkeler, doğal yağlar, yöresel lezzetler ve bakım ürünlerini YaylaTadı'nda keşfedin. Doğallık ve lezzet bir arada.",
     adres: `${SITE}/urunler`,
     gorsel: `${SITE}/logo.png`,
     buyukGorsel: false,
