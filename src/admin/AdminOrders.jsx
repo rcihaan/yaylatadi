@@ -318,6 +318,15 @@ function AdminOrders() {
                     </div>
 
                     {s.paid_at && <small className="o-odeme">Ödeme zamanı: {tarih(s.paid_at)}</small>}
+                    {s.payment_provider && (
+                      <small className="o-odeme">
+                        Ödeme yolu: {s.payment_provider === 'paytr' ? 'PayTR' : 'Deneme (sahte)'} · Deneme sayısı:{' '}
+                        {s.payment_attempts}
+                      </small>
+                    )}
+                    {s.status === 'payment_failed' && s.payment_failed_msg && (
+                      <small className="o-odeme">Başarısızlık nedeni: {s.payment_failed_msg}</small>
+                    )}
                     {s.confirmation_sent_at && (
                       <small className="o-odeme">Sipariş e-postası: {tarih(s.confirmation_sent_at)}</small>
                     )}

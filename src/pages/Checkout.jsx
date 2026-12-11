@@ -136,7 +136,7 @@ function Checkout() {
     const siparis = Array.isArray(data) ? data[0] : data
     if (!siparis?.o_token) return setHata('Sipariş oluşturulamadı. Lütfen tekrar deneyin.')
 
-    navigate(`/siparis/${siparis.o_token}`)
+    navigate(`/siparis/${siparis.o_token}?odeme=basla`)
   }
 
   return (

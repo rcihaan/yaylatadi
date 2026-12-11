@@ -1,0 +1,26 @@
+.odeme-kutu {
+  margin: 18px 0;
+}
+.odeme-kutu-not {
+  margin: 18px 0;
+  color: var(--renk-yazi-soluk);
+}
+.odeme-hata {
+  margin-bottom: 12px;
+  color: #b3261e;
+}
+.odeme-sahte {
+  padding: 16px;
+  border: 2px dashed #c9a227;
+  border-radius: 10px;
+  background: #fff8dc;
+}
+.odeme-sahte p {
+  margin: 8px 0;
+}
+.odeme-sahte-dugmeler {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}

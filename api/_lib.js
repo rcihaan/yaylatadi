@@ -2,6 +2,7 @@
 
 export const SUPABASE_URL = process.env.VITE_SUPABASE_URL
 export const ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY
+export const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY
 export const SITE = (process.env.VITE_SITE_URL || 'https://yaylatadi.com').replace(/\/$/, '')
 
 export function kacis(metin) {
@@ -64,4 +65,32 @@ export function sablon(baslik, icerikHtml) {
 ${icerikHtml}
 <p style="margin-top:28px;font-size:12px;color:#5C5347">YaylaTadı · ${kacis(SITE)}</p>
 </div></body></html>`
+}
+
+// Yalnızca sunucuda: yönetici yetkisiyle (service_role) Supabase REST çağrısı.
+// Bu anahtar tarayıcıya asla gitmez; Vercel'de "Secret" olarak saklanır.
+export async function servis(yol, { yontem = 'GET', govde, donus } = {}) {
+  if (!SERVICE_KEY) throw new Error('SUPABASE_SERVICE_ROLE_KEY tanımlı değil.')
+  const baslik = {
+    apikey: SERVICE_KEY,
+    Authorization: `Bearer ${SERVICE_KEY}`,
+    'Content-Type': 'application/json',
+  }
+  if (donus) baslik.Prefer = `return=${donus}`
+  const yanit = await fetch(`${SUPABASE_URL}/rest/v1/${yol}`, {
+    method: yontem,
+    headers: baslik,
+    body: govde === undefined ? undefined : JSON.stringify(govde),
+  })
+  if (!yanit.ok) {
+    const detay = await yanit.text().catch(() => '')
+    throw new Error(`Veritabanı hatası (${yanit.status}) ${detay.slice(0, 200)}`)
+  }
+  const metin = await yanit.text()
+  return metin ? JSON.parse(metin) : null
+}
+
+export function istemciIp(req) {
+  const xff = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim()
+  return xff || req.socket?.remoteAddress || '127.0.0.1'
 }
