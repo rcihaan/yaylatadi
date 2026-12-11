@@ -22,7 +22,7 @@ function Paragraflar({ metin }) {
 
 function Home() {
   useSayfaBasligi(
-    'YaylaTadı | Doğal Ürünler Kataloğu',
+    'YaylaTadı',
     'Doğadan gelen, gelenekten ilham alan ürünlerimizi keşfedin.'
   )
 
