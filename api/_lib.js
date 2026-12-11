@@ -41,7 +41,13 @@ export async function eposta({ to, subject, html, text, replyTo }) {
     throw new Error('E-posta ayarları eksik (RESEND_API_KEY, EPOSTA_GONDEREN).')
   }
 
-  const govde = { from: gonderen, to: [to], subject, html, text }
+  // Birden fazla alıcı: virgülle ayrılmış metin ya da dizi (örn. "a@x.com, b@y.com")
+  const alicilar = (Array.isArray(to) ? to : String(to).split(','))
+    .map((a) => String(a).trim())
+    .filter(Boolean)
+  if (alicilar.length === 0) throw new Error('E-posta alıcısı yok.')
+
+  const govde = { from: gonderen, to: alicilar, subject, html, text }
   const yanitAdresi = replyTo || process.env.YANIT_EPOSTA
   if (yanitAdresi) govde.reply_to = yanitAdresi
 
@@ -73,9 +79,10 @@ export async function servis(yol, { yontem = 'GET', govde, donus } = {}) {
   if (!SERVICE_KEY) throw new Error('SUPABASE_SERVICE_ROLE_KEY tanımlı değil.')
   const baslik = {
     apikey: SERVICE_KEY,
-    Authorization: `Bearer ${SERVICE_KEY}`,
     'Content-Type': 'application/json',
   }
+  // Eski (JWT) service_role anahtarı Bearer ister; yeni sb_secret_ anahtarı yalnızca apikey ile çalışır.
+  if (SERVICE_KEY.startsWith('eyJ')) baslik.Authorization = `Bearer ${SERVICE_KEY}`
   if (donus) baslik.Prefer = `return=${donus}`
   const yanit = await fetch(`${SUPABASE_URL}/rest/v1/${yol}`, {
     method: yontem,
