@@ -23,7 +23,7 @@ function Paragraflar({ metin }) {
 function Home() {
   useSayfaBasligi(
     'YaylaTadı',
-    'Doğadan gelen, gelenekten ilham alan ürünlerimizi keşfedin.'
+    'YaylaTadı: yayla otlarından ve meyvelerden doğal fermente sirkeler. Ürünleri inceleyin.'
   )
 
   const ayar = useSiteSettings()

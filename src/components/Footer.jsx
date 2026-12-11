@@ -41,7 +41,7 @@ function Footer() {
 
   return (
     <footer className="footer">
-      <div className="footer-ic">
+      <div className="footer-ic" data-nosnippet>
         <div className="footer-marka">
           <img src="/logo.png" alt="YaylaTadı logosu" />
           <div>

@@ -45,7 +45,7 @@ function AnnouncementBar() {
   // Hareketi azaltmak isteyenler için hepsi birlikte gösterilir
   if (azalt) {
     return (
-      <div className="duyuru duyuru-hepsi" role="note">
+      <div className="duyuru duyuru-hepsi" role="note" data-nosnippet>
         {liste.map((o, k) => (
           <Oge key={k} oge={o} />
         ))}
@@ -59,6 +59,7 @@ function AnnouncementBar() {
     <div
       className="duyuru"
       role="note"
+      data-nosnippet
       onMouseEnter={() => setBekle(true)}
       onMouseLeave={() => setBekle(false)}
       onFocus={() => setBekle(true)}

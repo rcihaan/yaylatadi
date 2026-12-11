@@ -19,7 +19,7 @@ function Header() {
 
   return (
     <header className="header">
-      <div className="header-ic">
+      <div className="header-ic" data-nosnippet>
         <div className="header-sol">
           <button
             className="menu-dugme"

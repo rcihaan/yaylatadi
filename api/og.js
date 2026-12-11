@@ -49,7 +49,7 @@ export default async function handler(req, res) {
 
   const genel = {
     baslik: 'YaylaTadı',
-    aciklama: 'Doğadan gelen, gelenekten ilham alan ürünlerimizi keşfedin.',
+    aciklama: 'Yayla otlarından ve meyvelerden doğal fermente sirkeler.',
     adres: `${SITE}/urunler`,
     gorsel: `${SITE}/logo.png`,
     buyukGorsel: false,
