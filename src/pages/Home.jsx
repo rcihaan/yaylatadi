@@ -22,7 +22,7 @@ function Paragraflar({ metin }) {
 
 function Home() {
   useSayfaBasligi(
-    'YaylaTadı',
+    'YaylaTadı | Yaylanın Doğal Tadı',
     'YaylaTadı: yayla otlarından ve meyvelerden doğal fermente sirkeler. Ürünleri inceleyin.'
   )
 
