@@ -285,3 +285,49 @@
     bottom: 84px;
   }
 }
+
+/* Ürün seçenekleri (250 ml | 500 ml | 1 lt) */
+.secenek-sec {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 12px;
+}
+
+.secenek-btn {
+  min-width: 72px;
+  padding: 8px 14px;
+  border: 1px solid var(--renk-toprak);
+  border-radius: 8px;
+  background: var(--renk-beyaz);
+  color: var(--renk-yazi);
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.secenek-btn:hover:not(:disabled) {
+  border-color: var(--renk-ana);
+}
+
+.secenek-btn.secili {
+  border: 2px solid var(--renk-ana);
+  padding: 7px 13px;
+  background: var(--renk-arka-acik);
+  color: var(--renk-ana-koyu);
+  font-weight: 600;
+}
+
+.secenek-btn:focus-visible {
+  outline: 2px solid var(--renk-ana-koyu);
+  outline-offset: 2px;
+}
+
+.secenek-btn.tukendi-secenek,
+.secenek-btn:disabled {
+  color: var(--renk-yazi-soluk);
+  text-decoration: line-through;
+  opacity: 0.55;
+  cursor: not-allowed;
+}

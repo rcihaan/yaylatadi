@@ -6,6 +6,19 @@ Kayıt, işle birlikte aynı dalda yazılır. GitHub'daki `main` dalında görü
 
 ---
 
+## 2026-12-12 — Ürün seçenekleri (250 ml / 500 ml / 1 lt)
+- **İstek:** Bir ürünün boyut gibi seçenekleri olsun, her seçeneğin kendi fiyatı olsun.
+- **Yapılan:**
+  - Ürün sayfasında fiyatın üstünde seçenek düğmeleri var. Varsayılan seçenek seçili gelir, seçim değişince fiyat değişir. Tükenen seçenek üstü çizili ve seçilemez.
+  - Sepet satırı artık ürün + seçenektir. Aynı ürünün iki boyutu ayrı satırdır. Eski sepetler bozulmadan okunur.
+  - Sepet, çekmece ve ödeme sayfasında ürün adının yanında seçenek görünür. Fiyat seçenekten gelir. Seçeneği kalkmış ya da tükenmiş satır uyarıyla gösterilir, toplama katılmaz.
+  - Seçenekli ürünlerde katalog kartındaki düğme "Seçenek Seç" olur ve ürün sayfasına götürür.
+  - Yönetim panelinde ürün formunun "Satış" sekmesine "Seçenekler" bölümü eklendi (etiket, fiyat, stokta, varsayılan, sıralama, silme). Seçenek varken ürünün kendi fiyat alanı kapalıdır, fiyat varsayılan seçenekten gelir. Ürün listesinde seçenek sayısı görünür.
+  - Siparişte ürün adı "Elma Sirkesi (500 ml)" olarak kaydedilir. Yönetim siparişleri, e-postalar ve PayTR bunu olduğu gibi kullanır, ek değişiklik gerekmedi.
+- **Veritabanı:** `sql/2026-12-12-urun-secenekleri.sql` (yeni `product_variants` tablosu, `create_order` güncellemesi). **Önce bu SQL Supabase'de çalıştırılmalı**, preview de ancak ondan sonra çalışır.
+- **Dosyalar:** `src/utils/sepetSatir.js` (yeni), `src/lib/CartProvider.jsx`, `src/lib/cartContext.js`, `src/hooks/useProduct.js`, `src/hooks/useProducts.js`, `src/pages/ProductDetail.jsx`, `src/pages/ProductDetail.css`, `src/pages/Cart.jsx`, `src/pages/Cart.css`, `src/components/CartDrawer.jsx`, `src/pages/Checkout.jsx`, `src/components/ProductCard.jsx`, `src/pages/Favorites.jsx`, `src/admin/ProductForm.jsx`, `src/admin/AdminProducts.jsx`, `src/admin/ProductAdmin.css`, `sql/2026-12-12-urun-secenekleri.sql`
+- **Dal:** `urun-secenekleri`
+
 ## 2026-12-12 — Değişiklik günlüğü
 - **İstek:** claude.ai'deki sohbetin, Claude Code'da yapılan işleri görebilmesi.
 - **Yapılan:** Bu dosya oluşturuldu. `CLAUDE.md`'ye "her iş bitince günlüğe kayıt ekle" kuralı eklendi.

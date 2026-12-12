@@ -16,6 +16,16 @@ const SEKMELER = [
 
 const bos = (d) => (d ?? '').trim() || null
 
+// Formdaki seçenek satırlarına React anahtarı vermek için sayaç
+let sonAnahtar = 0
+const yeniAnahtar = () => `yeni-${++sonAnahtar}`
+
+// "125,50" gibi yazılan fiyatı sayıya çevirir, geçersizse NaN döner
+const sayiyaCevir = (d) => {
+  const metin = String(d ?? '').trim()
+  return metin === '' ? NaN : Number(metin.replace(',', '.'))
+}
+
 function ProductForm({ urun, galeri = [], kategoriler, onKaydet, onIptal, kaydediliyor, hata }) {
   const duzenleme = !!urun
 
@@ -45,6 +55,21 @@ function ProductForm({ urun, galeri = [], kategoriler, onKaydet, onIptal, kayded
   const [satisaAcik, setSatisaAcik] = useState(urun?.is_sellable ?? false)
   const [stokta, setStokta] = useState(urun?.in_stock ?? true)
 
+  // Seçenekler (250 ml / 500 ml / 1 lt): her birinin kendi fiyatı ve stok durumu var
+  const [ilkSecenekler] = useState(() =>
+    (urun?.product_variants ?? []).map((v) => ({
+      anahtar: v.id,
+      id: v.id,
+      label: v.label,
+      price: String(v.price),
+      in_stock: v.in_stock,
+      is_default: v.is_default,
+    }))
+  )
+  const [secenekler, setSecenekler] = useState(ilkSecenekler)
+  const secenekVar = secenekler.length > 0
+  const varsayilanSecenek = secenekler.find((s) => s.is_default)
+
   const [seoBaslik, setSeoBaslik] = useState(urun?.seo_title ?? '')
   const [seoAciklama, setSeoAciklama] = useState(urun?.seo_description ?? '')
 
@@ -72,6 +97,7 @@ function ProductForm({ urun, galeri = [], kategoriler, onKaydet, onIptal, kayded
     stokta !== (urun?.in_stock ?? true) ||
     seoBaslik !== (urun?.seo_title ?? '') ||
     seoAciklama !== (urun?.seo_description ?? '') ||
+    JSON.stringify(secenekler) !== JSON.stringify(ilkSecenekler) ||
     (!duzenleme && slug !== '')
 
   const vazgec = () => {
@@ -84,6 +110,45 @@ function ProductForm({ urun, galeri = [], kategoriler, onKaydet, onIptal, kayded
     setAd(yeni)
     if (!duzenleme && !slugElle) setSlug(slugOlustur(yeni))
   }
+
+  const secenekDegistir = (anahtar, alan, deger) =>
+    setSecenekler((liste) => liste.map((s) => (s.anahtar === anahtar ? { ...s, [alan]: deger } : s)))
+
+  const varsayilanYap = (anahtar) =>
+    setSecenekler((liste) => liste.map((s) => ({ ...s, is_default: s.anahtar === anahtar })))
+
+  const secenekEkle = () =>
+    setSecenekler((liste) => [
+      ...liste,
+      {
+        anahtar: yeniAnahtar(),
+        id: null,
+        label: '',
+        // İlk seçenek eklenirken ürünün mevcut fiyatı öneri olarak gelir
+        price: liste.length === 0 ? String(fiyat ?? '') : '',
+        in_stock: true,
+        is_default: liste.length === 0,
+      },
+    ])
+
+  const secenekSil = (anahtar) =>
+    setSecenekler((liste) => {
+      const kalan = liste.filter((s) => s.anahtar !== anahtar)
+      // Varsayılan silindiyse ilk kalan seçenek varsayılan olur
+      if (kalan.length > 0 && !kalan.some((s) => s.is_default)) {
+        return kalan.map((s, i) => ({ ...s, is_default: i === 0 }))
+      }
+      return kalan
+    })
+
+  const secenekTasi = (i, yon) =>
+    setSecenekler((liste) => {
+      const j = i + yon
+      if (j < 0 || j >= liste.length) return liste
+      const yeni = [...liste]
+      ;[yeni[i], yeni[j]] = [yeni[j], yeni[i]]
+      return yeni
+    })
 
   const gonder = (e) => {
     e.preventDefault()
@@ -101,8 +166,48 @@ function ProductForm({ urun, galeri = [], kategoriler, onKaydet, onIptal, kayded
       return setYerelHata('Ürün adresi (slug) boş olamaz.')
     }
 
+    // Seçenek kontrolleri
+    const temizSecenekler = []
+    if (secenekVar) {
+      const gorulen = new Set()
+      for (const [i, s] of secenekler.entries()) {
+        const etiket = s.label.trim()
+        const sira = `${i + 1}. seçenek`
+        if (!etiket || etiket.length > 30) {
+          setSekme('satis')
+          return setYerelHata(`${sira}: etiket 1-30 karakter olmalı (örn. 500 ml).`)
+        }
+        const kucuk = etiket.toLowerCase()
+        if (gorulen.has(kucuk)) {
+          setSekme('satis')
+          return setYerelHata(`"${etiket}" etiketi birden fazla kez kullanılmış.`)
+        }
+        gorulen.add(kucuk)
+        const fiyatS = sayiyaCevir(s.price)
+        if (!(fiyatS > 0)) {
+          setSekme('satis')
+          return setYerelHata(`${sira} (${etiket}): fiyat 0'dan büyük bir sayı olmalı (örn. 125,50).`)
+        }
+        temizSecenekler.push({
+          id: s.id,
+          label: etiket,
+          price: Math.round(fiyatS * 100) / 100,
+          in_stock: s.in_stock,
+          is_default: s.is_default,
+          sort_order: i,
+        })
+      }
+      if (temizSecenekler.filter((s) => s.is_default).length !== 1) {
+        setSekme('satis')
+        return setYerelHata('Seçenekli üründe tam olarak bir varsayılan seçenek işaretlenmeli.')
+      }
+    }
+
     let fiyatSayi = null
-    if (String(fiyat).trim() !== '') {
+    if (secenekVar) {
+      // Ürün fiyatı varsayılan seçenekten gelir (veritabanı da aynı şekilde eşitler)
+      fiyatSayi = temizSecenekler.find((s) => s.is_default).price
+    } else if (String(fiyat).trim() !== '') {
       fiyatSayi = Number(String(fiyat).replace(',', '.'))
       if (Number.isNaN(fiyatSayi) || fiyatSayi < 0) {
         setSekme('satis')
@@ -139,7 +244,8 @@ function ProductForm({ urun, galeri = [], kategoriler, onKaydet, onIptal, kayded
       {
         silinecekler: galeri.filter((g) => galeriSilinen.includes(g.id)),
         yeniler: galeriYeni,
-      }
+      },
+      temizSecenekler
     )
   }
 
@@ -302,13 +408,107 @@ function ProductForm({ urun, galeri = [], kategoriler, onKaydet, onIptal, kayded
           <label>
             Fiyat (₺, KDV dahil)
             <input
-              value={fiyat}
+              value={secenekVar ? varsayilanSecenek?.price ?? '' : fiyat}
               onChange={(e) => setFiyat(e.target.value)}
               inputMode="decimal"
               placeholder="örn. 125,50"
+              disabled={secenekVar}
             />
-            <small>Katalogda boş bırakılabilir. Satışa açık ürünlerde zorunludur.</small>
+            <small>
+              {secenekVar
+                ? 'Fiyat varsayılan seçenekten gelir. Değiştirmek için aşağıdaki seçenekleri düzenle.'
+                : 'Katalogda boş bırakılabilir. Satışa açık ürünlerde zorunludur.'}
+            </small>
           </label>
+
+          <fieldset className="pf-varyant">
+            <legend>Seçenekler</legend>
+            <small>
+              Ürünün 250 ml / 500 ml / 1 lt gibi seçenekleri varsa buraya ekle. Her seçeneğin kendi
+              fiyatı olur, müşteri ürün sayfasında seçer. Seçenek yoksa boş bırak.
+            </small>
+
+            {secenekVar && (
+              <div className="pf-varyant-liste">
+                <div className="pf-varyant-baslik" aria-hidden="true">
+                  <span />
+                  <span>Etiket</span>
+                  <span>Fiyat (₺)</span>
+                  <span>Stokta</span>
+                  <span>Varsayılan</span>
+                  <span />
+                </div>
+                {secenekler.map((s, i) => (
+                  <div key={s.anahtar} className="pf-varyant-satir">
+                    <div className="pf-varyant-sira">
+                      <button
+                        type="button"
+                        className="sira-btn"
+                        onClick={() => secenekTasi(i, -1)}
+                        disabled={i === 0}
+                        aria-label="Yukarı taşı"
+                      >
+                        ▲
+                      </button>
+                      <button
+                        type="button"
+                        className="sira-btn"
+                        onClick={() => secenekTasi(i, 1)}
+                        disabled={i === secenekler.length - 1}
+                        aria-label="Aşağı taşı"
+                      >
+                        ▼
+                      </button>
+                    </div>
+                    <input
+                      value={s.label}
+                      onChange={(e) => secenekDegistir(s.anahtar, 'label', e.target.value)}
+                      maxLength={30}
+                      placeholder="örn. 500 ml"
+                      aria-label={`${i + 1}. seçenek etiketi`}
+                    />
+                    <input
+                      value={s.price}
+                      onChange={(e) => secenekDegistir(s.anahtar, 'price', e.target.value)}
+                      inputMode="decimal"
+                      placeholder="örn. 125,50"
+                      aria-label={`${i + 1}. seçenek fiyatı`}
+                    />
+                    <label className="pf-varyant-kutu">
+                      <input
+                        type="checkbox"
+                        checked={s.in_stock}
+                        onChange={(e) => secenekDegistir(s.anahtar, 'in_stock', e.target.checked)}
+                      />
+                      <span className="pf-varyant-mobil">Stokta</span>
+                    </label>
+                    <label className="pf-varyant-kutu">
+                      <input
+                        type="radio"
+                        name="varsayilan-secenek"
+                        checked={s.is_default}
+                        onChange={() => varsayilanYap(s.anahtar)}
+                      />
+                      <span className="pf-varyant-mobil">Varsayılan</span>
+                    </label>
+                    <button type="button" className="pf-varyant-sil" onClick={() => secenekSil(s.anahtar)}>
+                      Sil
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <button type="button" className="btn btn-ikinci pf-varyant-ekle" onClick={secenekEkle}>
+              + Seçenek ekle
+            </button>
+            {secenekVar && (
+              <small>
+                Varsayılan seçenek ürün sayfası açılınca seçili gelir; katalogdaki fiyat onun fiyatıdır.
+                Tüm seçenekleri silersen ürünün kendi fiyatı yeniden düzenlenebilir.
+              </small>
+            )}
+          </fieldset>
 
           <div className="pf-secenekler">
             <label className="onay">

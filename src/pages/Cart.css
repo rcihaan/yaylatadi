@@ -206,3 +206,18 @@ a.sepet-ad:hover {
     font-size: 1.15rem;
   }
 }
+
+/* Ürün adının yanındaki seçenek etiketi (örn. 500 ml) */
+.sepet-secenek {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 8px;
+  border: 1px solid var(--renk-toprak);
+  border-radius: 999px;
+  background: var(--renk-arka-acik);
+  color: var(--renk-ana-koyu);
+  font-family: var(--font-metin);
+  font-size: 0.75rem;
+  font-weight: 600;
+  vertical-align: middle;
+}

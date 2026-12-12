@@ -10,6 +10,51 @@ import './ProductAdmin.css'
 const tl = (n) =>
   Number(n).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺'
 
+// Ürün seçeneklerini (250 ml / 500 ml...) formdaki listeyle eşitler.
+// Sıra önemli: aynı anda iki varsayılan olamayacağı için (tekil indeks) önce eski
+// varsayılan kaldırılır, sonra güncellemeler ve yeni kayıtlar yazılır.
+// products.price veritabanındaki tetikleyiciyle varsayılan seçeneğin fiyatına eşitlenir.
+async function secenekleriKaydet(urunId, eskiler, yeniler) {
+  const kalanIdler = new Set(yeniler.filter((s) => s.id).map((s) => s.id))
+  const silinecek = eskiler.filter((e) => !kalanIdler.has(e.id)).map((e) => e.id)
+
+  if (silinecek.length > 0) {
+    const { error } = await supabase.from('product_variants').delete().in('id', silinecek)
+    if (error) return error.message
+  }
+
+  // Varsayılanlığı kaldırılacak eski kayıtlar
+  const varsayilanBirakan = yeniler.filter(
+    (s) => s.id && !s.is_default && eskiler.find((e) => e.id === s.id)?.is_default
+  )
+  for (const s of varsayilanBirakan) {
+    const { error } = await supabase.from('product_variants').update({ is_default: false }).eq('id', s.id)
+    if (error) return error.message
+  }
+
+  // Önce varsayılan olmayanlar (mevcutlar, sonra yeniler), en son varsayılan yazılır
+  const puan = (s) => (s.is_default ? 2 : 0) + (s.id ? 0 : 1)
+  const sirali = [...yeniler].sort((a, b) => puan(a) - puan(b))
+  for (const s of sirali) {
+    const veri = {
+      label: s.label,
+      price: s.price,
+      in_stock: s.in_stock,
+      is_default: s.is_default,
+      sort_order: s.sort_order,
+    }
+    const { error } = s.id
+      ? await supabase.from('product_variants').update(veri).eq('id', s.id)
+      : await supabase.from('product_variants').insert({ ...veri, product_id: urunId })
+    if (error) {
+      return error.code === '23505'
+        ? `"${s.label}" etiketi bu üründe birden fazla kez kullanılmış olabilir.`
+        : error.message
+    }
+  }
+  return ''
+}
+
 function AdminProducts() {
   const [urunler, setUrunler] = useState([])
   const [galeriler, setGaleriler] = useState({}) // { urunId: [ {id, image_url, sort_order} ] }
@@ -36,7 +81,7 @@ function AdminProducts() {
       const [u, k, g] = await Promise.all([
         supabase
           .from('products')
-          .select('*, categories(name)')
+          .select('*, categories(name), product_variants(id, label, price, in_stock, is_default, sort_order)')
           .order('sort_order', { ascending: true })
           .order('created_at', { ascending: false }),
         supabase.from('categories').select('id, name, is_active').order('name'),
@@ -54,7 +99,12 @@ function AdminProducts() {
         const harita = {}
         for (const r of g.data) (harita[r.product_id] ||= []).push(r)
         setHata('')
-        setUrunler(u.data)
+        setUrunler(
+          u.data.map((x) => ({
+            ...x,
+            product_variants: [...(x.product_variants ?? [])].sort((a, b) => a.sort_order - b.sort_order),
+          }))
+        )
         setKategoriler(k.data)
         setGaleriler(harita)
       }
@@ -67,7 +117,7 @@ function AdminProducts() {
     }
   }, [yenile])
 
-  const kaydet = async (veri, gorsel, galeri) => {
+  const kaydet = async (veri, gorsel, galeri, secenekler) => {
     setKaydediliyor(true)
     setFormHata('')
 
@@ -110,6 +160,10 @@ function AdminProducts() {
 
     await gorselSil('products', g.silinecek)
 
+    // Seçenekler
+    const eskiSecenekler = form === 'yeni' ? [] : form.urun.product_variants ?? []
+    const secenekHata = await secenekleriKaydet(urunId, eskiSecenekler, secenekler)
+
     // Galeri: önce silinenler, sonra yeni fotoğraflar
     let galeriHata = ''
     const mevcutAdet = (galeriler[urunId] ?? []).length
@@ -145,7 +199,9 @@ function AdminProducts() {
     setForm(null)
     setYenile((n) => n + 1)
 
-    if (galeriHata) {
+    if (secenekHata) {
+      bildir('Ürün kaydedildi ama seçenekler kaydedilemedi: ' + secenekHata + ' Ürünü düzenleyip tekrar dene.', 'hata')
+    } else if (galeriHata) {
       bildir(
         'Ürün kaydedildi ama bazı ek fotoğraflar işlenemedi: ' + galeriHata + '. Ürünü düzenleyip tekrar dene.',
         'hata'
@@ -342,6 +398,12 @@ function AdminProducts() {
                     {u.categories?.name ?? 'Kategorisiz'}
                     {' · '}
                     {u.price !== null && u.price !== undefined ? tl(u.price) : 'Fiyat yok'}
+                    {u.product_variants?.length > 0 && (
+                      <span title="Fiyat varsayılan seçeneğin fiyatıdır">
+                        {' '}
+                        ({u.product_variants.find((v) => v.is_default)?.label ?? 'varsayılan'}, {u.product_variants.length} seçenek)
+                      </span>
+                    )}
                     {u.is_sellable && <span className="u-satista"> · Satışa açık</span>}
                   </span>
 

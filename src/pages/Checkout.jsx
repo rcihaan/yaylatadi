@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import { useCart } from '../hooks/useCart'
 import { useSiteSettings } from '../hooks/useSiteSettings'
 import { useSayfaBasligi } from '../hooks/useSayfaBasligi'
+import { SEPET_URUN_ALANLARI, satirAnahtari, satirCoz, uygun, urunIdAnahtari } from '../utils/sepetSatir'
 import './About.css'
 import './Contact.css'
 import './Cart.css'
@@ -16,7 +17,7 @@ const tl = (k) =>
 const HATALAR = {
   SATIS_KAPALI: 'Online satış şu an kapalı.',
   URUN_UYGUN_DEGIL:
-    'Sepetinizdeki bir ürün artık satışta değil ya da tükendi. Lütfen sepetinizi kontrol edin.',
+    'Sepetinizdeki bir ürün ya da seçenek artık satışta değil veya tükendi. Lütfen sepetinizi kontrol edin.',
   SEPET_GECERSIZ: 'Sepetiniz geçersiz. Lütfen sepetinizi kontrol edin.',
   COK_FAZLA_ISTEK: 'Kısa sürede çok fazla sipariş alındı. Lütfen biraz sonra tekrar deneyin.',
 }
@@ -41,14 +42,14 @@ function Checkout() {
   const [gonderiliyor, setGonderiliyor] = useState(false)
   const [hata, setHata] = useState('')
 
-  const idAnahtar = items.map((o) => o.id).sort().join(',')
+  const idAnahtar = urunIdAnahtari(items)
 
   useEffect(() => {
     if (!idAnahtar) return
     let iptal = false
     supabase
       .from('products')
-      .select('id, name, price, is_sellable, in_stock')
+      .select(SEPET_URUN_ALANLARI)
       .in('id', idAnahtar.split(','))
       .then(({ data, error }) => {
         if (iptal) return
@@ -92,11 +93,10 @@ function Checkout() {
     )
   }
 
-  const satirlar = items.map((o) => ({ ...o, p: urunler[o.id] }))
-  const uygun = (s) => s.p && s.p.is_sellable && s.p.in_stock && Number(s.p.price) > 0
+  const satirlar = items.map((o) => satirCoz(o, urunler[o.id]))
   const sorunluVar = yuklendi && satirlar.some((s) => !uygun(s))
 
-  const araToplam = satirlar.filter(uygun).reduce((t, s) => t + kurus(s.p.price) * s.qty, 0)
+  const araToplam = satirlar.filter(uygun).reduce((t, s) => t + kurus(s.fiyat) * s.qty, 0)
   const esik = ayar.free_shipping_threshold != null ? kurus(ayar.free_shipping_threshold) : null
   const kargo = araToplam === 0 ? 0 : esik !== null && araToplam >= esik ? 0 : kurus(ayar.shipping_fee)
 
@@ -117,7 +117,8 @@ function Checkout() {
 
     setGonderiliyor(true)
     const { data, error } = await supabase.rpc('create_order', {
-      p_items: items.map(({ id, qty }) => ({ id, qty })),
+      // Fiyat gönderilmez: tutarı veritabanı seçenekten/üründen hesaplar
+      p_items: items.map(({ id, variantId, qty }) => ({ id, variant_id: variantId ?? null, qty })),
       p_name: ad.trim(),
       p_email: eposta.trim(),
       p_phone: telefon.trim(),
@@ -237,11 +238,12 @@ function Checkout() {
             <h2>Siparişiniz</h2>
             <ul className="odeme-liste">
               {satirlar.map((s) => (
-                <li key={s.id}>
+                <li key={satirAnahtari(s)}>
                   <span>
-                    {s.p?.name ?? 'Ürün'} × {s.qty}
+                    {s.p?.name ?? 'Ürün'}
+                    {s.v && ` (${s.v.label})`} × {s.qty}
                   </span>
-                  <span>{uygun(s) ? tl(kurus(s.p.price) * s.qty) : '—'}</span>
+                  <span>{uygun(s) ? tl(kurus(s.fiyat) * s.qty) : '—'}</span>
                 </li>
               ))}
             </ul>

@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase'
 import { useCart } from '../hooks/useCart'
 import { useSiteSettings } from '../hooks/useSiteSettings'
 import { MAKS_ADET } from '../lib/cartContext'
+import { SEPET_URUN_ALANLARI, satirAnahtari, satirCoz, uygun, urunIdAnahtari } from '../utils/sepetSatir'
 import './CartDrawer.css'
 
 // Para hesabı kuruş (tam sayı) üzerinden yapılır, ondalık hatası olmaz
@@ -19,7 +20,7 @@ function CartDrawer() {
   const kapatDugme = useRef(null)
 
   const acik = cekmeceAcik && ayar.shop_enabled
-  const anahtar = items.map((o) => o.id).sort().join(',')
+  const anahtar = urunIdAnahtari(items)
 
   // Çekmece açılınca sepetteki ürünlerin güncel bilgilerini oku
   useEffect(() => {
@@ -27,7 +28,7 @@ function CartDrawer() {
     let iptal = false
     supabase
       .from('products')
-      .select('id, name, slug, price, image_url, is_sellable, in_stock')
+      .select(SEPET_URUN_ALANLARI)
       .in('id', anahtar.split(','))
       .then(({ data }) => {
         if (iptal) return
@@ -57,10 +58,9 @@ function CartDrawer() {
   if (!acik) return null
 
   const hazir = sonuc.anahtar === anahtar
-  const satirlar = items.map((o) => ({ ...o, p: sonuc.urunler[o.id] }))
-  const uygun = (s) => s.p && s.p.is_sellable && s.p.in_stock && Number(s.p.price) > 0
+  const satirlar = items.map((o) => satirCoz(o, sonuc.urunler[o.id]))
 
-  const araToplam = satirlar.filter(uygun).reduce((t, s) => t + kurus(s.p.price) * s.qty, 0)
+  const araToplam = satirlar.filter(uygun).reduce((t, s) => t + kurus(s.fiyat) * s.qty, 0)
   const esik = ayar.free_shipping_threshold != null ? kurus(ayar.free_shipping_threshold) : null
   const kargo = araToplam === 0 ? 0 : esik !== null && araToplam >= esik ? 0 : kurus(ayar.shipping_fee)
   const kalan = esik !== null && araToplam > 0 && araToplam < esik ? esik - araToplam : 0
@@ -116,15 +116,9 @@ function CartDrawer() {
 
             <ul className="cekmece-liste">
               {satirlar.map((s) => {
-                const sorun = !hazir
-                  ? ''
-                  : !s.p || !s.p.is_sellable
-                    ? 'Bu ürün artık satışta değil.'
-                    : !s.p.in_stock
-                      ? 'Bu ürün şu an tükendi.'
-                      : ''
+                const sorun = hazir ? s.sorun : ''
                 return (
-                  <li key={s.id} className={sorun ? 'sorunlu' : ''}>
+                  <li key={satirAnahtari(s)} className={sorun ? 'sorunlu' : ''}>
                     <div className="cekmece-gorsel">
                       {s.p?.image_url ? (
                         <img src={s.p.image_url} alt="" loading="lazy" />
@@ -137,6 +131,7 @@ function CartDrawer() {
                       {s.p ? (
                         <Link to={`/urunler/${s.p.slug}`} className="cekmece-ad" onClick={cekmeceKapat}>
                           {s.p.name}
+                          {s.v && <span className="sepet-secenek">{s.v.label}</span>}
                         </Link>
                       ) : (
                         <span className="cekmece-ad">{hazir ? 'Ürün' : '...'}</span>
@@ -145,15 +140,15 @@ function CartDrawer() {
                       {sorun ? (
                         <p className="cekmece-sorun">{sorun}</p>
                       ) : (
-                        s.p && <p className="cekmece-birim">{tl(kurus(s.p.price))}</p>
+                        s.fiyat !== null && <p className="cekmece-birim">{tl(kurus(s.fiyat))}</p>
                       )}
 
                       <div className="cekmece-islem">
-                        {!sorun && s.p && (
+                        {!sorun && s.fiyat !== null && (
                           <div className="adet-sec" role="group" aria-label="Adet">
                             <button
                               type="button"
-                              onClick={() => adetAyarla(s.id, s.qty - 1)}
+                              onClick={() => adetAyarla(s.id, s.qty - 1, s.variantId)}
                               disabled={s.qty <= 1}
                               aria-label="Azalt"
                             >
@@ -162,7 +157,7 @@ function CartDrawer() {
                             <span>{s.qty}</span>
                             <button
                               type="button"
-                              onClick={() => adetAyarla(s.id, s.qty + 1)}
+                              onClick={() => adetAyarla(s.id, s.qty + 1, s.variantId)}
                               disabled={s.qty >= MAKS_ADET}
                               aria-label="Arttır"
                             >
@@ -170,13 +165,13 @@ function CartDrawer() {
                             </button>
                           </div>
                         )}
-                        <button type="button" className="sepet-kaldir" onClick={() => cikar(s.id)}>
+                        <button type="button" className="sepet-kaldir" onClick={() => cikar(s.id, s.variantId)}>
                           Kaldır
                         </button>
                       </div>
                     </div>
 
-                    {!sorun && s.p && <strong className="cekmece-toplam">{tl(kurus(s.p.price) * s.qty)}</strong>}
+                    {!sorun && s.fiyat !== null && <strong className="cekmece-toplam">{tl(kurus(s.fiyat) * s.qty)}</strong>}
                   </li>
                 )
               })}

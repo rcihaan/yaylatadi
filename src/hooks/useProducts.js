@@ -46,8 +46,8 @@ export function useProducts({
         .from('products')
         .select(
           kategoriSlug
-            ? 'id, name, slug, description, short_description, price, image_url, is_featured, is_sellable, in_stock, categories!inner(name, slug)'
-            : 'id, name, slug, description, short_description, price, image_url, is_featured, is_sellable, in_stock, categories(name, slug)'
+            ? 'id, name, slug, description, short_description, price, image_url, is_featured, is_sellable, in_stock, categories!inner(name, slug), product_variants(id)'
+            : 'id, name, slug, description, short_description, price, image_url, is_featured, is_sellable, in_stock, categories(name, slug), product_variants(id)'
         )
         .eq('is_active', true)
 
