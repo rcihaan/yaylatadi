@@ -20,7 +20,20 @@ function ProductDetail() {
   const [adet, setAdet] = useState(1)
   const [eklendi, setEklendi] = useState(false)
   const [altBar, setAltBar] = useState(false)
+  const [secimId, setSecimId] = useState(null)
   const satinAlmaRef = useRef(null)
+
+  // Seçenekler: kullanıcının seçtiği, yoksa varsayılan (stokta değilse stoktaki ilk) seçenek
+  const secenekler = urun?.secenekler ?? []
+  const secenekli = secenekler.length > 0
+  const stoktakiler = secenekler.filter((v) => v.in_stock)
+  const seciliSecenek = secenekli
+    ? stoktakiler.find((v) => v.id === secimId) ??
+      stoktakiler.find((v) => v.is_default) ??
+      stoktakiler[0] ??
+      null
+    : null
+  const gosterilenFiyat = seciliSecenek ? seciliSecenek.price : urun?.price
 
   useUrunJsonLd(urun)
 
@@ -47,7 +60,8 @@ function ProductDetail() {
     ayar.shop_enabled &&
     urun.is_sellable === true &&
     urun.in_stock === true &&
-    Number(urun.price) > 0
+    (!secenekli || !!seciliSecenek) &&
+    Number(gosterilenFiyat) > 0
 
   useEffect(() => {
     const el = satinAlmaRef.current
@@ -73,7 +87,8 @@ function ProductDetail() {
   }
 
   const sepeteEkle = () => {
-    ekle(urun.id, adet)
+    if (secenekli && !seciliSecenek) return
+    ekle(urun.id, adet, seciliSecenek?.id ?? null)
     cekmeceAc()
     setEklendi(true)
     setTimeout(() => setEklendi(false), 2500)
@@ -133,9 +148,12 @@ function ProductDetail() {
   ].filter((o) => o.deger && o.deger.trim())
 
   const fiyatMetni =
-    urun.price !== null && urun.price !== undefined
-      ? Number(urun.price).toLocaleString('tr-TR', { minimumFractionDigits: 2 }) + ' ₺'
+    gosterilenFiyat !== null && gosterilenFiyat !== undefined
+      ? Number(gosterilenFiyat).toLocaleString('tr-TR', { minimumFractionDigits: 2 }) + ' ₺'
       : ''
+
+  // Seçenekli ürünün tüm seçenekleri tükendiyse ürün tükenmiş sayılır
+  const stokVar = urun.in_stock && (!secenekli || !!seciliSecenek)
 
   return (
     <section className="bolum">
@@ -167,6 +185,28 @@ function ProductDetail() {
 
           {urun.short_description && <p className="detay-kisa">{urun.short_description}</p>}
 
+          {secenekli && (
+            <div className="secenek-sec" role="radiogroup" aria-label="Seçenek">
+              {secenekler.map((v) => {
+                const secili = seciliSecenek?.id === v.id
+                return (
+                  <button
+                    key={v.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={secili}
+                    className={`secenek-btn ${secili ? 'secili' : ''} ${v.in_stock ? '' : 'tukendi-secenek'}`}
+                    disabled={!v.in_stock}
+                    onClick={() => setSecimId(v.id)}
+                    title={v.in_stock ? v.label : `${v.label} (tükendi)`}
+                  >
+                    {v.label}
+                  </button>
+                )
+              })}
+            </div>
+          )}
+
           {fiyatMetni && <strong className="detay-fiyat">{fiyatMetni}</strong>}
 
           {urun.description && <p className="detay-aciklama">{urun.description}</p>}
@@ -184,7 +224,7 @@ function ProductDetail() {
 
           {ayar.shop_enabled && urun.is_sellable && (
             <div className="satin-alma" ref={satinAlmaRef}>
-              {urun.in_stock ? (
+              {stokVar ? (
                 <>
                   <div className="adet-sec" role="group" aria-label="Adet">
                     <button
@@ -232,7 +272,10 @@ function ProductDetail() {
       {satisVar && altBar && (
         <div className="yapisik-bar">
           <div className="yapisik-bilgi">
-            <strong>{urun.name}</strong>
+            <strong>
+              {urun.name}
+              {seciliSecenek && ` (${seciliSecenek.label})`}
+            </strong>
             {fiyatMetni && <span>{fiyatMetni}</span>}
           </div>
           <button type="button" className="btn btn-ana" onClick={sepeteEkle}>

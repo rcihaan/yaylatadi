@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import FavoriteButton from './FavoriteButton'
 import { useSiteSettings } from '../hooks/useSiteSettings'
 import { useCart } from '../hooks/useCart'
@@ -10,6 +10,10 @@ function ProductCard({ urun, yeni = false }) {
   const [eklendi, setEklendi] = useState(false)
   const ayar = useSiteSettings()
   const { ekle, cekmeceAc } = useCart()
+  const navigate = useNavigate()
+
+  // Seçenekli ürün (250 ml / 500 ml...) karttan doğrudan eklenmez, seçim ürün sayfasında yapılır
+  const secenekli = (urun.product_variants?.length ?? 0) > 0
 
   const gorselVar = urun.image_url && !gorselHata
 
@@ -18,6 +22,7 @@ function ProductCard({ urun, yeni = false }) {
   const tukendi = satista && urun.in_stock === false
 
   const sepeteEkle = () => {
+    if (secenekli) return navigate(`/urunler/${urun.slug}`)
     ekle(urun.id, 1)
     cekmeceAc()
     setEklendi(true)
@@ -69,7 +74,7 @@ function ProductCard({ urun, yeni = false }) {
           disabled={tukendi}
           onClick={sepeteEkle}
         >
-          {tukendi ? 'Tükendi' : eklendi ? 'Sepete eklendi ✓' : 'Sepete Ekle'}
+          {tukendi ? 'Tükendi' : secenekli ? 'Seçenek Seç' : eklendi ? 'Sepete eklendi ✓' : 'Sepete Ekle'}
         </button>
       )}
     </div>

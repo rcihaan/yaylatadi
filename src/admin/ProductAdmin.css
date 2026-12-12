@@ -263,3 +263,111 @@
     flex: 1 1 calc(50% - 10px);
   }
 }
+
+/* Ürün seçenekleri (250 ml / 500 ml / 1 lt) */
+.pf-varyant {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 1.5px solid var(--cizgi);
+  border-radius: 10px;
+  padding: 14px 16px 16px;
+}
+
+.pf-varyant legend {
+  padding: 0 6px;
+  font-weight: 700;
+}
+
+.pf-varyant-liste {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pf-varyant-baslik,
+.pf-varyant-satir {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1.4fr) minmax(0, 1fr) 64px 84px 56px;
+  gap: 10px;
+  align-items: center;
+}
+
+.pf-varyant-baslik {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--renk-yazi-soluk);
+}
+
+.pf-varyant-sira {
+  display: flex;
+  gap: 4px;
+}
+
+.pf-varyant-satir input:not([type]) {
+  min-width: 0;
+  width: 100%;
+}
+
+.form label.pf-varyant-kutu {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 500;
+}
+
+.pf-varyant-kutu input {
+  width: 18px;
+  height: 18px;
+}
+
+.pf-varyant-mobil {
+  display: none;
+}
+
+.pf-varyant-sil {
+  border: none;
+  background: none;
+  color: #b42318;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.pf-varyant-ekle {
+  align-self: flex-start;
+  cursor: pointer;
+}
+
+/* Dar ekranda her seçenek iki satıra yayılır */
+@media (max-width: 640px) {
+  .pf-varyant-baslik {
+    display: none;
+  }
+
+  .pf-varyant-satir {
+    grid-template-columns: 1fr 1fr;
+    padding: 10px;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+  }
+
+  .pf-varyant-sira {
+    grid-column: 1 / -1;
+  }
+
+  .form label.pf-varyant-kutu {
+    justify-content: flex-start;
+  }
+
+  .pf-varyant-mobil {
+    display: inline;
+  }
+
+  .pf-varyant-sil {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
