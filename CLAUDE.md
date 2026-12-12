@@ -13,6 +13,8 @@ Kullanıcı Türkçe konuşur, Windows + VS Code kullanır. Adım adım, sade T�
 3. Commit etmeden önce `git status` ile dosyaları göster. `.env` ve secret içeren hiçbir dosyayı commit etme.
 4. Veritabanı (Supabase) değişikliği gerekiyorsa `.sql` dosyası hazırla ve kullanıcıya göster. SQL'i kullanıcı Supabase SQL Editor'da çalıştırır. Sıra önemlidir: önce SQL, sonra kodu `main`e birleştirme. Bunu hatırlat. SQL'i tekrar çalıştırılabilir yaz (`if not exists`).
 5. Canlı veritabanında ve preview'da aynı Supabase kullanılır. Test verisi oluşturursan kullanıcıya haber ver, temizletmeyi unutma.
+6. **Değişiklik günlüğü:** Her iş bitince `DEGISIKLIKLER.md` dosyasının en üstüne kısa kayıt ekle (tarih, istek, yapılan, dosyalar, dal adı) ve aynı dalda commit et. Kayıt `main`e iş ile birlikte girer; `main`de görünen kayıt canlıdadır, ayrıca durum güncellemek için `main`e commit atma. Kullanıcı bu dosyayı claude.ai projesindeki sohbetle paylaşıyor; sade Türkçe yaz.
+7. Çalıştırılan SQL dosyaları `sql/` klasöründe `YYYY-AA-GG-konu.sql` adıyla saklanır.
 
 ## Güvenlik
 - Frontend'de yalnızca Supabase URL ve anon (publishable) anahtar bulunur (`VITE_` önekli).
